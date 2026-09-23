@@ -340,3 +340,25 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 .rp-faq__item.is-open .rp-faq__a > p { padding-bottom: 16px; }
 .template-contact .g-recaptcha, .template-contact [class*="recaptcha"] { min-height: 78px; }
 .section-main-products-grid, .template-home [id^="ns-section-quick_buy"] { padding-bottom: 48px !important; }
+
+/* ---------- listado: botón "Ver" + contador si ya está en el carrito ----------
+   Botón = el "Agregar" original de la UI: rounded-xl border-primary-light/60
+   py-2 text-xs font-bold uppercase tracking-wide, hover:bg-primary. */
+.template-category .js-item-product .product-item-quick-shop-container,
+.template-category .ridge-item-cart,
+.ridge-view { display: none !important; }
+.ridge-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; }
+.ridge-ver {
+  display: flex; flex: 1; align-items: center; justify-content: center;
+  padding: 8px 16px; border: 1px solid rgba(77, 132, 168, 0.6); border-radius: 12px;
+  background: transparent; color: var(--r-ink) !important; text-decoration: none !important;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.025em; line-height: 1rem; text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s;
+}
+.ridge-ver:hover { background: var(--r-primary); }
+.ridge-actions .ridge-stepper__btn { height: 34px; }
+@media (max-width: 767px) {
+  .template-category .js-item-product .product-item-information { grid-template-rows: 1fr auto; }
+  .template-category .ridge-actions { grid-row: 2; grid-column: 1 / -1; justify-content: flex-end; padding-top: 8px; }
+  .template-category .ridge-ver { flex: 0 0 auto; min-width: 88px; }
+}

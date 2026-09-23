@@ -166,6 +166,7 @@
 
       var badge = item.querySelector(".ridge-badge");
       var step = item.querySelector(".ridge-item-cart");
+      var isCatalog = document.body.classList.contains("template-category");
       if (qty > 0) {
         item.classList.add("ridge-in-cart");
         if (!badge) {
@@ -175,7 +176,7 @@
           if (img) img.appendChild(badge);
         }
         badge.textContent = qty + " en carrito";
-        if (!step && submit) {
+        if (!step && submit && !isCatalog) {
           step = document.createElement("div");
           step.className = "ridge-item-cart";
           submit.parentNode.insertBefore(step, submit.nextSibling);
@@ -191,7 +192,7 @@
       if (!item.classList.contains("ridge-clickable")) {
         item.classList.add("ridge-clickable");
         item.addEventListener("click", function (e) {
-          if (e.target.closest("form, button, input, .ridge-item-cart, a")) return;
+          if (e.target.closest("form, button, input, .ridge-item-cart, .ridge-actions, a")) return;
           var a = item.querySelector("a[href*='/productos/']");
           if (a) window.location.href = a.href;
         });
@@ -222,16 +223,19 @@
         }
       }
 
-      // "Ver producto" (mobile) — la card entera ya linkea, pero se explicita.
-      if (!item.querySelector(".ridge-view")) {
-        var link = item.querySelector("a.product-item-link, a[href*='/productos/']");
+      // Listado: [−/+ si está en el carrito] + botón "Ver".
+      if (isCatalog) {
         var info = item.querySelector(".product-item-information");
-        if (link && info) {
-          var view = document.createElement("a");
-          view.className = "ridge-view";
-          view.href = link.href;
-          view.textContent = "Ver producto →";
-          info.appendChild(view);
+        var link = item.querySelector("a.product-item-link, a[href*='/productos/']");
+        var actions = item.querySelector(".ridge-actions");
+        if (info && link && !actions) {
+          actions = document.createElement("div");
+          actions.className = "ridge-actions";
+          info.appendChild(actions);
+        }
+        if (actions && actions.getAttribute("data-qty") !== String(qty)) {
+          actions.setAttribute("data-qty", String(qty));
+          actions.innerHTML = (qty > 0 ? stepperHtml(qty) : "") + '<a class="ridge-ver" href="' + link.href + '">Ver</a>';
         }
       }
     });
