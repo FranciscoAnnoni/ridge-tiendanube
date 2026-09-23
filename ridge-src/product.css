@@ -72,3 +72,14 @@
 @media (min-width: 768px) {
   #single-product .product-columns { max-width: 1152px; margin: 0 auto; padding: 16px 48px 0; gap: 48px; }
 }
+/* Precio como el prototipo: "$ 34.990  $ 39.990  -13%" en una línea. */
+.template-product .product-price-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.template-product .product-price-main .product-price-row { display: contents; }
+.template-product .product-price-display { order: 0; }
+.template-product .product-price-compare { order: 1; font-size: 15px; color: var(--r-muted) !important; }
+.template-product .product-offer-label { order: 2; font-size: 15px; font-weight: 700; color: var(--r-accent) !important; }
+.template-product .js-price-container .product-price-main { display: flex !important; }
+.template-product .js-price-container .product-price-row { display: contents !important; }
+.template-product #product_form { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.template-product .product-purchase-info { margin-top: 8px !important; }
+.template-product .product-price-main > *, .template-product .product-price-row > * { flex: 0 0 auto !important; width: auto !important; display: inline-block !important; }

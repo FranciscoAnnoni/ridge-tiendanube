@@ -24,6 +24,11 @@ const writeJson = (f, o) => fs.writeFileSync(path.join(root, f), JSON.stringify(
 
 export const CATEGORY_ID = 41145948; // "Accesorios 4x4"
 export const FEATURED_PRODUCT_ID = 369263124; // Red para caja
+// Monto de la barra "te faltan $X para el envío gratis" del carrito. Tiene que
+// coincidir con el envío gratis configurado en el panel de Tiendanube (si allá
+// hay uno configurado, la barra usa ese y este queda de respaldo).
+export const FREE_SHIPPING_FROM = 80000;
+const LOGO = fs.readFileSync(path.join(root, "ridge-src", "logo.svg"), "utf8").trim();
 
 const C = {
   bg: "#080C11",
@@ -106,6 +111,19 @@ hdr.blocks.navigation.settings.nav_uppercase = false;
 hdr.blocks.navigation.settings.nav_alignment_desktop = "left";
 hdr.blocks.utilities.settings.cart_icon = "cart";
 hdr.blocks.utilities.settings.icon_size = 22;
+// Header propio (copia del prototipo): primero en el grupo del header.
+header.sections.ridge_header = {
+  type: "custom",
+  settings: { direction: "column", section_width: "full", vertical_padding: 0, horizontal_padding: 0 },
+  blocks: {
+    code: {
+      type: "code",
+      settings: { code: `<style>${minCss(src("header.css"))}</style>` + src("header.html").replace("{{LOGO}}", LOGO), width: "fill" },
+    },
+  },
+  block_order: ["code"],
+};
+header.order = ["ridge_header", ...header.order.filter((s) => s !== "ridge_header")];
 writeJson("templates/layout/header.json", header);
 
 // ---------------------------------------------------------------- footer
@@ -125,7 +143,7 @@ footer.sections.ridge_js = {
     code: {
       type: "code",
       settings: {
-        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID })};\n${src("ridge.js")}</script>`,
+        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM })};\n${src("ridge.js").replace("{{LOGO}}", LOGO)}</script>`,
         width: "fill",
       },
     },
@@ -192,6 +210,7 @@ writeJson("templates/pages/category.json", category);
 // ---------------------------------------------------------------- product
 const product = readJson("templates/pages/product.json");
 const info = product.sections.main_product.blocks.product_info;
+info.settings.gap = 16;
 info.blocks.purchase_info.blocks = {
   icon_shipping: { type: "icon-text-item", settings: { icon: "shipping", title: "Envíos a todo el país", description: "Calculá el costo con tu código postal." } },
   icon_security: { type: "icon-text-item", settings: { icon: "security", title: "Compra protegida", description: "Pagás de forma segura con Tiendanube." } },

@@ -11,8 +11,7 @@
 (function () {
   "use strict";
 
-  var LOGO_SVG =
-    '<svg viewBox="0 0 1123.67 226.06" role="img" aria-label="Ridge" fill="currentColor" class="ridge-logo"><path d="M793.58,173.73c-12.13,5.18-24.09,6.22-37.02,6.13l-67.24-.48.28-79.21-.32-60.73,80.57-.15c16.88-.03,32.28,7.16,44.67,18.21,15.11,15.09,21.71,35.56,20.35,57.1-1.68,26.55-16.96,49.06-41.29,59.14ZM796.66,116.01c3.91-24.4-12.51-45.78-36.35-47.71-11.08-.9-21.92-.06-33.28-.29l.05,81.61,32.1-.14c18.93-.08,34.34-13.82,37.49-33.46Z"/><path d="M608.98,179.18l-44.67-.02-27.46-42.7h-25.96s.08,42.32.08,42.32l-38.32-.1-.72-139.27,77.49-.41c13.55-.07,26.15,3,37.5,9.91,11.31,7.39,18.06,18.91,19.13,32.6,2.42,23.72-8.14,41.07-30.93,48.68l33.87,48.99ZM561.92,100.42c6-7.74,5.96-18.5.06-25.91-5.11-5.07-11.67-7.67-18.86-7.72l-32.4-.19v41.28s34.63-.29,34.63-.29c6.2-.05,11.8-2.88,16.57-7.18Z"/><path d="M1046.6,121.83l-.11,29.12,77.18.12-.25,30.21-116.34-.7-.08-110.84c0-11.05-.64-21.16-.2-31.75l114.21-1.24.19,29.5-74.51.33-.12,25.81,66.39.09v29.35s-66.36.02-66.36.02Z"/><path d="M947.31,144.8l-.02-41.81,38.28.24v60.95c-20.39,16.05-52.18,20.32-76.78,17.18-33.44-4.26-58.98-26.65-64.43-61.28-5.31-33.74,13.13-65.38,44.27-77.09,11.89-4.47,23.87-6.77,36.81-6.36,24.19.76,49.53,6.96,64.8,28.03l-26.71,19.94c-7.9-6.3-15.7-11.82-25.26-14.6-11.85-3.44-24.02-3.11-35,2.28-13.09,6.41-21.75,18.59-22.63,33.38-1.23,20.56,10.66,38.2,29.91,43.75,12.34,3.56,24.96,1.65,36.76-4.6Z"/><rect x="575.62" y="90.2" width="139.99" height="38.51" transform="translate(536 755.04) rotate(-89.99)"/><path d="M179.03,140.48l-14.94-67.07-48.41,66.1-63.18,86.48-52.5-.37,44.61-56.42,72.69-89.86L181.9,0l25.38,80.7,9.08,31.22c6.12-4.12,7.94-11.56,15.27-14.31-15.14,21.61-31.89,41.34-48.47,62.42-2.16-6.75-2.6-12.69-4.13-19.56Z"/><path d="M312.45,188.79l-10.02-51.55-12.04-60.13-92.07,133.46-10.76,15.49-48.51-.4,51.21-66.52,43.1-54.58L309.06,10.85l15.85,49.3,15.95,53.93,25.65-29.92,69.18,120.55c.34.59,1.15.65,1.26.97.08.24-.18,1-.45.99-.37-.02-1.18-.32-1.76-.83l-73.1-64.06-49.2,47.01Z"/><path d="M284.18,165.75l-26.14,18.6c-2.42,1.72-4.78,3.28-7.88,4.52,8.38-18.24,16.97-35.59,26.85-54.41l7.17,31.29Z"/><polygon points="160.23 159.61 127.25 183.25 153.28 128.49 160.23 159.61"/></svg>';
+  var LOGO_SVG = '{{LOGO}}';
 
   // Las fotos de los listados cargan en diferido: tomamos una del srcset.
   function imageUrl(img) {
@@ -101,10 +100,13 @@
       if (a.querySelector(".ridge-logo") || a.querySelector("img")) return;
       a.innerHTML = LOGO_SVG;
     });
-    document.querySelectorAll(".footer-logo, [data-store='footer-logo']").forEach(function (el) {
-      if (el.querySelector(".ridge-logo") || el.querySelector("img")) return;
-      el.innerHTML = LOGO_SVG;
-    });
+    var footer = document.querySelector(".section-footer .footer-content");
+    if (footer && !footer.querySelector(".ridge-footer-logo")) {
+      var logo = document.createElement("div");
+      logo.className = "ridge-footer-logo";
+      logo.innerHTML = LOGO_SVG;
+      footer.insertBefore(logo, footer.firstChild);
+    }
   }
 
   // ------------------------------------------------------------ tarjetas
@@ -166,6 +168,21 @@
         soon.className = "ridge-soon";
         soon.textContent = "Próximamente";
         (priceBox || item.querySelector(".product-item-link") || item).appendChild(soon);
+      }
+
+      // Oferta: etiqueta "-13%" sobre la foto y "-13%" en vez de "13% OFF".
+      var pct = item.querySelector(".js-offer-percentage");
+      var off = pct && pct.textContent.trim();
+      var discountEl = item.querySelector(".product-item-discount");
+      if (off && discountEl && getComputedStyle(discountEl).display !== "none") {
+        discountEl.textContent = "-" + off + "%";
+        var imgBox = item.querySelector(".product-item-image-container");
+        if (imgBox && !imgBox.querySelector(".ridge-off")) {
+          var tag = document.createElement("span");
+          tag.className = "ridge-off";
+          tag.textContent = "-" + off + "%";
+          imgBox.appendChild(tag);
+        }
       }
 
       // "Ver producto" (mobile) — la card entera ya linkea, pero se explicita.
@@ -302,6 +319,13 @@
       h1.parentNode.insertBefore(kicker, h1);
     }
 
+    // "13% OFF" -> "-13%", como en el sitio.
+    var offer = info.querySelector(".js-offer-label");
+    if (offer) {
+      var m = offer.textContent.match(/(\d+)\s*%/);
+      if (m) offer.textContent = "-" + m[1] + "%";
+    }
+
     var content = info.querySelector(".js-product-description");
     var descBlock = info.querySelector(".product-info-description");
     if (!content || !descBlock) return;
@@ -366,6 +390,94 @@
       item.innerHTML = "";
       item.appendChild(link);
       item.classList.remove("item-with-subitems");
+    });
+  }
+
+  // ------------------------------------------------------------ header propio
+  function ridgeHeader() {
+    var root = document.documentElement;
+    var burger = document.querySelector(".rh__burger");
+    var overlay = document.querySelector(".rh-overlay");
+    var panel = document.querySelector(".rh-panel");
+    var cartBtn = document.querySelector(".rh__cart");
+    if (!burger || !panel) return;
+
+    function setOpen(open) {
+      root.classList.toggle("rh-open", open);
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+      burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    }
+    burger.addEventListener("click", function () {
+      setOpen(!root.classList.contains("rh-open"));
+    });
+    if (overlay) overlay.addEventListener("click", function () { setOpen(false); });
+    panel.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { setOpen(false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+    if (cartBtn) {
+      cartBtn.addEventListener("click", function () {
+        setOpen(false);
+        openCart();
+      });
+    }
+  }
+
+  // Contador del carrito: lo toma del widget nativo (oculto) de Tiendanube.
+  function syncBadge() {
+    var native = document.querySelector(".js-cart-widget-amount");
+    var badge = document.querySelector(".rh__badge");
+    if (!badge) return;
+    var n = native ? parseInt(native.textContent, 10) || 0 : 0;
+    badge.textContent = n;
+    badge.hidden = n <= 0;
+    var title = document.querySelector("#modal-cart .modal-title");
+    if (title) title.innerHTML = "Tu carrito" + (n > 0 ? ' <span class="ridge-cart-count">(' + n + ")</span>" : "");
+  }
+
+  // ------------------------------------------------------------ envío gratis
+  // Barra del prototipo: "Te faltan $X para el envío gratis". El monto sale de
+  // la config de envío gratis de Tiendanube si existe; si no, del valor de
+  // Ridge (RIDGE.freeShippingFrom), que tiene que coincidir con el del panel.
+  function parseMoney(text) {
+    var clean = String(text || "").replace(/[^\d,]/g, "").replace(",", ".");
+    return parseFloat(clean) || 0;
+  }
+  function money(n) {
+    return "$ " + Math.round(n).toLocaleString("es-AR");
+  }
+  function freeShippingBar() {
+    var modal = document.querySelector("#modal-cart");
+    if (!modal) return;
+    var anchor = modal.querySelector(".cart-subtotals-container");
+    if (!anchor) return;
+    var bar = modal.querySelector(".ridge-progress");
+    var nativeMin = parseMoney((document.querySelector(".js-ship-free-min") || {}).textContent);
+    var threshold = nativeMin || (window.RIDGE && window.RIDGE.freeShippingFrom) || 0;
+    var subtotal = parseMoney((modal.querySelector(".js-ajax-cart-total") || {}).textContent);
+    var hasItems = modal.querySelectorAll(".js-cart-item").length > 0;
+    if (!threshold || !hasItems) {
+      if (bar) bar.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "ridge-progress";
+      anchor.parentNode.insertBefore(bar, anchor);
+    }
+    var missing = threshold - subtotal;
+    var pct = Math.max(0, Math.min(100, (subtotal / threshold) * 100));
+    bar.innerHTML =
+      '<p class="ridge-progress__text">' +
+      (missing > 0
+        ? "Te faltan <strong>" + money(missing) + '</strong> para el <strong class="ridge-accent">envío gratis</strong>'
+        : '<strong class="ridge-accent">¡Tenés envío gratis!</strong>') +
+      '</p><div class="ridge-progress__track"><div class="ridge-progress__fill" style="width:' + pct + '%"></div></div>';
+    // La barra nativa (si Tiendanube la muestra) queda oculta para no duplicar.
+    modal.querySelectorAll(".js-ship-free-rest").forEach(function (el) {
+      el.style.display = "none";
     });
   }
 
@@ -445,8 +557,6 @@
         h1.parentNode.insertBefore(p, h1.nextSibling);
       }
     }
-    var title = document.querySelector("#modal-cart .modal-title");
-    if (title) title.textContent = "Tu carrito";
   }
 
   // La banda de "Envíos a todo el país…" se esconde apenas se scrollea.
@@ -462,7 +572,9 @@
   function init() {
     document.documentElement.classList.add("ridge");
     paintLogo();
-    flatMenu();
+    ridgeHeader();
+    syncBadge();
+    freeShippingBar();
     copy();
     scrollBand();
     productPage();
@@ -470,6 +582,8 @@
     hero();
     onCartChange(decorateItems);
     onCartChange(formatPrices);
+    onCartChange(syncBadge);
+    onCartChange(freeShippingBar);
     decorateItems();
     formatPrices();
     // Listados con scroll infinito agregan tarjetas después.
