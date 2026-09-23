@@ -1,6 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap');
 
 /* Ridge sobre Ipanema — variante F. Paleta y tipografía del sitio Next.js. */
+/* ---------- sin flash blanco entre páginas ----------
+   color-scheme: dark hace que el lienzo por defecto del navegador (lo que se ve
+   mientras llega la página nueva) sea oscuro, sobre todo en iPhone.
+   @view-transition deja la página anterior en pantalla hasta que la nueva está
+   lista y hace un fundido (Safari iOS 18.2+, Chrome 126+). */
+@view-transition { navigation: auto; }
+html { background: #080c11 !important; color-scheme: dark; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+
 /* ---------- loading inicial (desde el <head>) ----------
    Mismo aspecto que #ridge-loader: fondo oscuro y la montaña de 56 px
    respirando. Se va cuando el JS agrega .ridge-ready al <html>. */

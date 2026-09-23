@@ -392,3 +392,8 @@ html { scroll-behavior: smooth; }
   .template-category .js-item-product.ridge-in-cart > .product-item-information { grid-column: 2 / 4; }
   .template-category .js-item-product > .js-nubesdk-slot:empty { display: none; }
 }
+
+/* Flecha de las cards del listado: vaivén de 2 px (más sutil que la del CTA). */
+@keyframes ridge-chev-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
+.ridge-chev svg { animation: ridge-chev-nudge 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ridge-chev svg { animation: none; } }
