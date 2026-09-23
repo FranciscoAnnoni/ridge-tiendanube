@@ -91,7 +91,10 @@ Object.assign(settings.settings, {
   shipping_calculator_product_page: true,
   shipping_calculator_cart_page: true,
   page_width: 1152,
-  css_code: minCss(src("ridge.css").replace("{{MARK_URI}}", src("mark.datauri.txt").trim())),
+  // head.html va primero: cierra el <style>, agrega metas y la fuente, y lo reabre.
+  css_code:
+    src("head.html").replace(/<!--[\s\S]*?-->\s*/, "").replace(/\s*\n\s*/g, "") +
+    minCss(src("ridge.css").replace("{{MARK_URI}}", src("mark.datauri.txt").trim())),
 });
 if (settings.settings.css_code.length > 15000) throw new Error(`css_code: ${settings.settings.css_code.length} > 15000`);
 writeJson("config/settings_data.json", settings);
