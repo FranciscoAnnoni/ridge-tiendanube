@@ -17,7 +17,6 @@
   display: flex; flex-direction: column; gap: 24px;
 }
 .ridge-hero__copy { display: flex; flex-direction: column; gap: 8px; animation: ridge-fade-up 0.7s var(--r-ease) both; }
-.ridge-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-muted); }
 .ridge-hero__title { margin: 0; font-size: 26px; font-weight: 800; text-transform: uppercase; line-height: 1.1; color: var(--r-ink); }
 .ridge-hero__text { margin: 0; font-size: 14px; line-height: 1.35; color: var(--r-ink-2); }
 .ridge-hero__actions { display: flex; flex-direction: column; gap: 12px; animation: ridge-fade-up 0.7s var(--r-ease) 0.12s both; }
@@ -30,25 +29,6 @@
   .ridge-hero__text { font-size: 18px; }
   .ridge-hero__actions { min-width: 360px; }
 }
-
-.ridge-cta {
-  position: relative; overflow: hidden; isolation: isolate;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 14px 24px; border-radius: 12px;
-  background: linear-gradient(180deg, var(--r-primary-light), var(--r-primary) 55%, var(--r-primary-hover));
-  color: #fff !important; text-decoration: none !important;
-  font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s var(--r-ease), box-shadow 0.2s, filter 0.2s;
-}
-.ridge-cta:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 0 32px 6px rgba(77, 132, 168, 0.55); }
-.ridge-cta::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(75deg, transparent 0%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0.06) 55%, transparent 100%);
-  transform: translateX(-150%) skewX(-20deg);
-  animation: ridge-shine 3s ease-in-out 1s infinite;
-}
-.ridge-cta__arrow { display: inline-block; animation: ridge-arrow 1.3s ease-in-out infinite; }
 
 .ridge-feat {
   display: flex; align-items: center; gap: 12px;
@@ -72,8 +52,6 @@
 .ridge-feat__btn:hover { filter: brightness(1.1); }
 
 @keyframes ridge-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes ridge-shine { 0% { transform: translateX(-150%) skewX(-20deg); } 55%, 100% { transform: translateX(250%) skewX(-20deg); } }
-@keyframes ridge-arrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) {
   .ridge-hero__copy, .ridge-hero__actions, .ridge-cta::after, .ridge-cta__arrow { animation: none; }
 }

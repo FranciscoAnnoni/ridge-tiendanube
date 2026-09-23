@@ -70,8 +70,9 @@
           "settings": {
             "format": "icons",
             "search_type": "icon",
-            "cart_icon": "bag",
-            "show_languages_header": false
+            "cart_icon": "cart",
+            "show_languages_header": false,
+            "icon_size": 22
           }
         },
         "navigation": {
@@ -80,7 +81,7 @@
             "nav_uppercase": false,
             "show_categories_link": false,
             "show_mobile_categories": false,
-            "nav_alignment_desktop": "center",
+            "nav_alignment_desktop": "left",
             "vertical_padding": 14,
             "nav_divider_color": "transparent",
             "show_secondary_menu": false

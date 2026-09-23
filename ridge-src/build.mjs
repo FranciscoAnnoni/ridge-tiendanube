@@ -103,6 +103,9 @@ Object.assign(hdr.settings, {
   horizontal_padding_mobile: 20,
 });
 hdr.blocks.navigation.settings.nav_uppercase = false;
+hdr.blocks.navigation.settings.nav_alignment_desktop = "left";
+hdr.blocks.utilities.settings.cart_icon = "cart";
+hdr.blocks.utilities.settings.icon_size = 22;
 writeJson("templates/layout/header.json", header);
 
 // ---------------------------------------------------------------- footer
@@ -182,7 +185,8 @@ writeJson("templates/pages/home.json", home);
 
 // ---------------------------------------------------------------- category
 const category = readJson("templates/pages/category.json");
-Object.assign(category.sections.product_list.settings, { columns: "3", columns_mobile: "1" });
+// La grilla solo acepta 4/5/6 columnas: las 3 de desktop las fuerza el CSS.
+Object.assign(category.sections.product_list.settings, { columns: "4", columns_mobile: "1", pagination: "classic" });
 writeJson("templates/pages/category.json", category);
 
 // ---------------------------------------------------------------- product
@@ -194,8 +198,15 @@ info.blocks.purchase_info.blocks = {
   icon_returns: { type: "icon-text-item", settings: { icon: "returns", title: "Devoluciones sin costo", description: "Si no es lo que esperabas, lo resolvemos." } },
 };
 info.blocks.purchase_info.block_order = ["icon_shipping", "icon_security", "icon_returns"];
-product.sections.complementary_products.blocks.complementary_heading.settings.title = "Completá tu equipo";
-product.sections.alternative_products.blocks.alternative_heading.settings.title = "También te puede interesar";
+// CSS propio del detalle, primero en la página para que no parpadee.
+product.sections.ridge_product_css = {
+  type: "custom",
+  settings: { direction: "column", section_width: "full", vertical_padding: 0, horizontal_padding: 0 },
+  blocks: { code: { type: "code", settings: { code: `<style>${minCss(src("product.css"))}</style>`, width: "fill" } } },
+  block_order: ["code"],
+};
+// El detalle de la variante F no tiene relacionados: solo el producto.
+product.order = ["ridge_product_css", "main_product"];
 writeJson("templates/pages/product.json", product);
 
 console.log("Tema Ridge armado. Siguiente: tiendanube theme push");

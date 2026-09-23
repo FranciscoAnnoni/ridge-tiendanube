@@ -20,9 +20,9 @@
     "product_list": {
       "type": "main-products-grid",
       "settings": {
-        "columns": "3",
+        "columns": "4",
         "columns_mobile": "1",
-        "pagination": "infinite",
+        "pagination": "classic",
         "section_width": "page",
         "vertical_padding": 0,
         "horizontal_padding": 32

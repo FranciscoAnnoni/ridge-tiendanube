@@ -148,6 +148,26 @@
         if (step) step.remove();
       }
 
+      // Toda la card lleva al producto (salvo el botón / el −/+).
+      if (!item.classList.contains("ridge-clickable")) {
+        item.classList.add("ridge-clickable");
+        item.addEventListener("click", function (e) {
+          if (e.target.closest("form, button, input, .ridge-item-cart, a")) return;
+          var a = item.querySelector("a[href*='/productos/']");
+          if (a) window.location.href = a.href;
+        });
+      }
+
+      // Sin precio cargado = todavía no se vende.
+      item.classList.toggle("ridge-noprice", !item.querySelector(".js-price-display"));
+      var priceBox = item.querySelector(".product-item-price-container");
+      if (!item.querySelector(".js-price-display") && !item.querySelector(".ridge-soon")) {
+        var soon = document.createElement("span");
+        soon.className = "ridge-soon";
+        soon.textContent = "Próximamente";
+        (priceBox || item.querySelector(".product-item-link") || item).appendChild(soon);
+      }
+
       // "Ver producto" (mobile) — la card entera ya linkea, pero se explicita.
       if (!item.querySelector(".ridge-view")) {
         var link = item.querySelector("a.product-item-link, a[href*='/productos/']");
@@ -199,6 +219,15 @@
       el.textContent = label;
     });
 
+    // "Stock disponible · Despacho en 24/48 h" (variante F), solo si se puede comprar.
+    var actions = form.querySelector(".product-actions");
+    if (actions && submit && !submit.disabled && !form.querySelector(".ridge-stockline")) {
+      var stockLine = document.createElement("p");
+      stockLine.className = "ridge-stockline";
+      stockLine.textContent = "Stock disponible · Despacho en 24/48 h";
+      actions.parentNode.insertBefore(stockLine, actions);
+    }
+
     var justAdded = false;
     form.addEventListener("submit", function () {
       justAdded = true;
@@ -233,6 +262,94 @@
       },
       true
     );
+  }
+
+  // ------------------------------------------------------------ detalle: "Conocé el producto"
+  // La descripción del producto trae un párrafo de intro y después bloques
+  // <h3>Título</h3><p>texto</p>. Cada bloque se convierte en una card con ícono,
+  // como la sección de características del sitio original.
+  var FEATURE_ICONS = {
+    stretch: '<path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M8 12c1-3 2-3 3 0s2 3 3 0 2-3 3 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>',
+    strength: '<path d="M10 14a5 5 0 007.07 0l1.5-1.5a5 5 0 00-7.07-7.07l-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M14 10a5 5 0 00-7.07 0l-1.5 1.5a5 5 0 007.07 7.07l1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>',
+    material: '<rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 9l6 6M3 15l3 3M9 3l6 6M15 3l6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/>',
+    versatility: '<path d="M3 17l5-7 3.5 4.5L15 10l6 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="17" cy="7" r="2" stroke="currentColor" stroke-width="1.5" fill="none"/>',
+    install: '<circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M12 13l3-3M12 9V7M9 3h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>',
+    durability: '<path d="M7 16a4 4 0 010-8 5 5 0 019.6-1.5A4 4 0 0118 16H7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>',
+  };
+  function featureIcon(title) {
+    var t = title.toLowerCase();
+    var key =
+      /elastic|estir/.test(t) ? "stretch" :
+      /fuerza|resist|carga/.test(t) ? "strength" :
+      /material|tela|acero/.test(t) ? "material" :
+      /versat|uso/.test(t) ? "versatility" :
+      /instal|coloc/.test(t) ? "install" :
+      /durab|clima/.test(t) ? "durability" : "material";
+    return '<span class="ridge-feature__icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + FEATURE_ICONS[key] + "</svg></span>";
+  }
+
+  function productDetail() {
+    var info = document.querySelector(".js-product-info");
+    if (!info || info.querySelector(".ridge-kicker-cat")) return;
+
+    // Rótulo de categoría arriba del nombre (la miga "Inicio > X > Producto" se oculta).
+    var crumbs = info.querySelectorAll(".breadcrumbs .crumb");
+    var h1 = info.querySelector(".js-product-name");
+    if (h1 && crumbs.length > 2) {
+      var kicker = document.createElement("span");
+      kicker.className = "ridge-kicker ridge-kicker-cat";
+      kicker.textContent = crumbs[1].textContent.trim();
+      h1.parentNode.insertBefore(kicker, h1);
+    }
+
+    var content = info.querySelector(".js-product-description");
+    var descBlock = info.querySelector(".product-info-description");
+    if (!content || !descBlock) return;
+    var features = [];
+    var current = null;
+    Array.prototype.slice.call(content.children).forEach(function (el) {
+      if (/^H[2-4]$/.test(el.tagName)) {
+        current = { title: el.textContent.trim(), body: [] };
+        features.push(current);
+        el.remove();
+      } else if (current) {
+        current.body.push(el.outerHTML);
+        el.remove();
+      }
+    });
+    if (!features.length) return;
+
+    var section = document.createElement("section");
+    section.className = "ridge-features";
+    section.innerHTML =
+      '<h2 class="ridge-kicker">Conocé el producto</h2><div class="ridge-features__list">' +
+      features
+        .map(function (f) {
+          return (
+            '<article class="ridge-feature"><div class="ridge-feature__head">' + featureIcon(f.title) +
+            '<h3 class="ridge-feature__title"></h3></div><div class="ridge-feature__body">' + f.body.join("") + "</div></article>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      '<div class="ridge-closing"><p class="ridge-closing__title">¿Listo para tu próximo viaje?</p>' +
+      '<p class="ridge-closing__text">Sumalo a tu equipamiento y salí a la ruta.</p>' +
+      '<button type="button" class="ridge-cta ridge-closing__btn">Agregar <span class="ridge-cta__arrow" aria-hidden="true">→</span></button></div>';
+    // Los títulos van como texto (no HTML) por las dudas.
+    var titles = section.querySelectorAll(".ridge-feature__title");
+    features.forEach(function (f, i) {
+      titles[i].textContent = f.title;
+    });
+    var product = document.querySelector("#single-product");
+    (product || descBlock).parentNode.insertBefore(section, (product || descBlock).nextSibling);
+
+    // El botón de cierre hace lo mismo que el "Agregar" del detalle.
+    section.querySelector(".ridge-closing__btn").addEventListener("click", function () {
+      var form = document.querySelector("#product_form");
+      if (form && form.classList.contains("ridge-in-cart")) return openCart();
+      var submit = form && form.querySelector('input.js-addtocart[type="submit"]');
+      if (submit) submit.click();
+    });
   }
 
   // ------------------------------------------------------------ hero
@@ -284,13 +401,59 @@
     sync();
   }
 
+  // ------------------------------------------------------------ precios
+  // Tiendanube muestra "$34.990,00"; en Ridge va "$ 34.990" (sin centavos en cero).
+  var PRICE_SELECTORS =
+    ".js-price-display, .js-compare-price-display, .product-item-price, .js-ajax-cart-total, .js-cart-subtotal, .js-cart-item-subtotal, .ridge-feat__price strong, .ridge-feat__price s, .js-payment-discount-price-product, .js-installment-price";
+  function formatPrices() {
+    document.querySelectorAll(PRICE_SELECTORS).forEach(function (el) {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        var next = node.nodeValue.replace(/\$\s?([\d.]+),00\b/g, "$$ $1");
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+    });
+  }
+
+  // ------------------------------------------------------------ textos
+  function copy() {
+    if (document.body.classList.contains("template-category")) {
+      var h1 = document.querySelector(".section-page-header h1");
+      if (h1 && !document.querySelector(".ridge-subtitle")) {
+        h1.textContent = "Todos los productos";
+        var p = document.createElement("p");
+        p.className = "ridge-subtitle";
+        p.textContent = "Accesorios de calidad, pensados para mejorar tu experiencia 4x4.";
+        h1.parentNode.insertBefore(p, h1.nextSibling);
+      }
+    }
+    var title = document.querySelector("#modal-cart .modal-title");
+    if (title) title.textContent = "Tu carrito";
+  }
+
+  // La banda de "Envíos a todo el país…" se esconde apenas se scrollea.
+  function scrollBand() {
+    var root = document.documentElement;
+    var update = function () {
+      root.classList.toggle("ridge-scrolled", window.scrollY > 10);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
   function init() {
     document.documentElement.classList.add("ridge");
     paintLogo();
+    copy();
+    scrollBand();
     productPage();
+    productDetail();
     hero();
     onCartChange(decorateItems);
+    onCartChange(formatPrices);
     decorateItems();
+    formatPrices();
     // Listados con scroll infinito agregan tarjetas después.
     var grid = document.querySelector(".js-product-table, .js-infinite-grid, [data-store='category-grid']");
     if (grid && "MutationObserver" in window) {
