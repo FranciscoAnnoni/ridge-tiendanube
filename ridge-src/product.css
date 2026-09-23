@@ -83,3 +83,18 @@
 .template-product #product_form { margin-bottom: 0 !important; padding-bottom: 0 !important; }
 .template-product .product-purchase-info { margin-top: 8px !important; }
 .template-product .product-price-main > *, .template-product .product-price-row > * { flex: 0 0 auto !important; width: auto !important; display: inline-block !important; }
+
+/* Mobile: la línea de stock/envío va debajo de cantidad + "Agregar". */
+@media (max-width: 767px) {
+  .template-product #product_form .product-actions::before { content: none !important; display: none !important; }
+  .template-product #product_form:has(.js-addtocart:not([disabled]):not(.nostock)) .product-actions::after {
+    content: "Stock disponible · Despacho en 24/48 h · Envíos a todo el país";
+    flex: 0 0 100%; order: 10; display: block; margin-top: 8px;
+    font-size: 11px; color: var(--r-ink-2); text-align: left;
+  }
+  /* La barra fija llega hasta el borde y es opaca: no se ve el texto de atrás. */
+  .template-product .product-actions {
+    bottom: -2px !important; padding-bottom: calc(max(env(safe-area-inset-bottom), 12px) + 2px) !important;
+    background: #0f1722 !important; box-shadow: 0 -8px 16px rgba(8, 12, 17, 0.6);
+  }
+}

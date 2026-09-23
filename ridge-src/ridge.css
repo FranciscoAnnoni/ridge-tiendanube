@@ -1,6 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap');
 
 /* Ridge sobre Ipanema — variante F. Paleta y tipografía del sitio Next.js. */
+/* ---------- loading inicial (desde el <head>) ----------
+   Mismo aspecto que #ridge-loader: fondo oscuro y la montaña de 56 px
+   respirando. Se va cuando el JS agrega .ridge-ready al <html>. */
+html::before {
+  content: ""; position: fixed; inset: 0; z-index: 2147482999;
+  background: #080c11 url("{{MARK_URI}}") center / auto 56px no-repeat;
+  animation: ridge-boot 1.1s ease-in-out infinite, ridge-boot-auto 0.3s ease-out 5s forwards;
+  transition: opacity 0.3s ease-out;
+}
+html.ridge-ready::before { opacity: 0; pointer-events: none; }
+html.ridge-done::before { display: none; }
+@keyframes ridge-boot { 50% { background-size: auto 60px; } }
+@keyframes ridge-boot-auto { to { opacity: 0; visibility: hidden; } }
+
 :root {
   --r-bg: #080c11;
   --r-surface: #0f1722;

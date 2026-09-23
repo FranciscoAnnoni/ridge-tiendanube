@@ -91,7 +91,7 @@ Object.assign(settings.settings, {
   shipping_calculator_product_page: true,
   shipping_calculator_cart_page: true,
   page_width: 1152,
-  css_code: minCss(src("ridge.css")),
+  css_code: minCss(src("ridge.css").replace("{{MARK_URI}}", src("mark.datauri.txt").trim())),
 });
 if (settings.settings.css_code.length > 15000) throw new Error(`css_code: ${settings.settings.css_code.length} > 15000`);
 writeJson("config/settings_data.json", settings);
@@ -204,7 +204,21 @@ home.sections = {
     block_order: ["header_group", "products"],
   },
 };
-home.order = ["ridge_hero", "quick_buy"];
+// Nosotros va en el home, debajo del hero (el menú lleva a /#nosotros).
+// "Comprá rápido" queda en la página pero oculto: de ahí sale el producto de
+// la tarjeta "Oferta destacada" del hero.
+home.sections.nosotros = {
+  type: "custom",
+  settings: { direction: "column", section_width: "full", vertical_padding: 0, horizontal_padding: 0 },
+  blocks: {
+    code: {
+      type: "code",
+      settings: { code: `<section id="nosotros" class="ridge-about">${src("pages/nosotros.html")}</section>`, width: "fill" },
+    },
+  },
+  block_order: ["code"],
+};
+home.order = ["ridge_hero", "nosotros", "quick_buy"];
 writeJson("templates/pages/home.json", home);
 
 // ---------------------------------------------------------------- category

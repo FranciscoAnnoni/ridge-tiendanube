@@ -233,6 +233,13 @@
           actions.className = "ridge-actions";
           info.appendChild(actions);
         }
+        if (!item.querySelector(".ridge-chev")) {
+          var chev = document.createElement("span");
+          chev.className = "ridge-chev";
+          chev.setAttribute("aria-hidden", "true");
+          chev.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          item.appendChild(chev);
+        }
         if (actions && actions.getAttribute("data-qty") !== String(qty)) {
           actions.setAttribute("data-qty", String(qty));
           actions.innerHTML = (qty > 0 ? stepperHtml(qty) : "") + '<a class="ridge-ver" href="' + link.href + '">Ver</a>';
@@ -587,6 +594,17 @@
     update();
   }
 
+  // ------------------------------------------------------------ después del loading
+  // /nosotros/ ahora vive en el home: se redirige a /#nosotros. Si se llega con
+  // un #ancla, se vuelve a posicionar cuando el loading ya se fue.
+  if (location.pathname.replace(/\/+$/, "") === "/nosotros") location.replace("/#nosotros");
+  function afterBoot() {
+    if (!location.hash) return;
+    var target = document.getElementById(location.hash.slice(1));
+    // Instantáneo y todavía debajo del loading: al desvanecerse ya se ve Nosotros.
+    if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+  }
+
   // ------------------------------------------------------------ páginas
   var MARK_SVG = '{{MARK}}';
   function contentPages() {
@@ -683,7 +701,19 @@
     // cambio de fuente no se ve como un salto) y al menos 550 ms, como en el sitio.
     var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
-      hideLoader(550);
+      var root = document.documentElement;
+      // 550 ms desde que empezó la navegación y, como mínimo, 250 ms más en esta
+      // página (para que la montaña se vea antes de desvanecerse).
+      var wait = Math.max(250, 550 - (Date.now() - loaderShownAt));
+      setTimeout(function () {
+        afterBoot();
+        root.classList.add("ridge-ready");
+        loaderShownAt = 0;
+        hideLoader(0);
+        setTimeout(function () {
+          root.classList.add("ridge-done");
+        }, 300);
+      }, wait);
     });
   }
 
