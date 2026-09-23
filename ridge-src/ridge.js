@@ -352,6 +352,23 @@
     });
   }
 
+  // ------------------------------------------------------------ menú
+  // Con pocos productos no hay subcategorías: en el menú del celular
+  // "Productos" abre directo el listado en vez del subpanel de categorías.
+  function flatMenu() {
+    document.querySelectorAll("#nav-hamburger .item-with-subitems").forEach(function (item) {
+      var btn = item.querySelector(":scope > button.nav-list-link");
+      if (!btn) return;
+      var link = document.createElement("a");
+      link.className = "nav-list-link";
+      link.href = "/productos/";
+      link.textContent = btn.childNodes[0] ? btn.childNodes[0].textContent.trim() : "Productos";
+      item.innerHTML = "";
+      item.appendChild(link);
+      item.classList.remove("item-with-subitems");
+    });
+  }
+
   // ------------------------------------------------------------ hero
   function hero() {
     var card = document.querySelector(".ridge-feat");
@@ -445,6 +462,7 @@
   function init() {
     document.documentElement.classList.add("ridge");
     paintLogo();
+    flatMenu();
     copy();
     scrollBand();
     productPage();
