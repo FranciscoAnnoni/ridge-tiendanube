@@ -12,13 +12,19 @@ const root = path.resolve(import.meta.dirname, "..");
 const src = (f) => fs.readFileSync(path.join(root, "ridge-src", f), "utf8");
 // Tiendanube limita css_code a 15.000 caracteres y cada bloque de código a
 // 50.000, así que el CSS se sube minificado.
-const minCss = (css) =>
-  css
+// Los textos entre comillas (content: "...") se apartan antes de minificar
+// para no comerles los espacios.
+const minCss = (css) => {
+  const strings = [];
+  const out = css
     .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/"[^"]*"|'[^']*'/g, (s) => `\u0000${strings.push(s) - 1}\u0000`)
     .replace(/\s+/g, " ")
     .replace(/\s*([{};:,>])\s*/g, "$1")
     .replace(/;}/g, "}")
     .trim();
+  return out.replace(/\u0000(\d+)\u0000/g, (_, i) => strings[Number(i)]);
+};
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
 const writeJson = (f, o) => fs.writeFileSync(path.join(root, f), JSON.stringify(o, null, 2) + "\n");
 
@@ -118,7 +124,7 @@ header.sections.ridge_header = {
   blocks: {
     code: {
       type: "code",
-      settings: { code: `<style>${minCss(src("header.css"))}</style>` + src("header.html").replace("{{LOGO}}", LOGO), width: "fill" },
+      settings: { code: `<style>${minCss(src("header.css"))}</style>` + src("header.html").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim()), width: "fill" },
     },
   },
   block_order: ["code"],
@@ -143,7 +149,7 @@ footer.sections.ridge_js = {
     code: {
       type: "code",
       settings: {
-        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM })};\n${src("ridge.js").replace("{{LOGO}}", LOGO)}</script>`,
+        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
         width: "fill",
       },
     },

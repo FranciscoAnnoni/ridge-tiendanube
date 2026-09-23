@@ -30,6 +30,41 @@
     return window.matchMedia("(max-width: 767px)").matches;
   };
 
+  // ------------------------------------------------------------ loading
+  // Mismo comportamiento que AppLoader + NavigationTransitionProvider del
+  // sitio: visible al entrar (mínimo 550 ms), al cambiar de página y mientras
+  // se agrega algo al carrito. El overlay (#ridge-loader) ya viene en el HTML.
+  var loader = document.getElementById("ridge-loader");
+  // En la carga inicial el overlay está visible desde que arrancó la navegación.
+  var loaderShownAt = Date.now() - (window.performance && performance.now ? performance.now() : 0);
+  var loaderSafety = null;
+  function showLoader() {
+    if (!loader) return;
+    clearTimeout(loaderSafety);
+    loader.classList.remove("rl--hidden", "rl--leaving");
+    loader.classList.add("rl--show");
+    loaderShownAt = Date.now();
+  }
+  function hideLoader(minVisible) {
+    if (!loader) return;
+    clearTimeout(loaderSafety);
+    var wait = Math.max(0, (minVisible || 0) - (Date.now() - loaderShownAt));
+    setTimeout(function () {
+      loader.classList.add("rl--leaving");
+      setTimeout(function () {
+        loader.classList.add("rl--hidden");
+        loader.classList.remove("rl--show");
+      }, 300);
+    }, wait);
+  }
+  // Mientras se actualiza el carrito; si Tiendanube no responde, se va igual.
+  function loaderForCart() {
+    showLoader();
+    loaderSafety = setTimeout(function () {
+      hideLoader(0);
+    }, 3000);
+  }
+
   // ------------------------------------------------------------ carrito
   function cartLine(productId) {
     return document.querySelector('#modal-cart [data-store="cart-item-' + productId + '"]');
@@ -46,6 +81,7 @@
     var line = cartLine(productId);
     if (!line || !window.LS) return;
     var itemId = line.getAttribute("data-item-id");
+    loaderForCart();
     if (qty <= 0) window.LS.removeItem(itemId, true);
     else window.LS.changeQuantity(itemId, qty, true);
   }
@@ -71,6 +107,7 @@
     });
   }
   document.addEventListener("cart.updated", function () {
+    if (loader && loader.classList.contains("rl--show")) setTimeout(function () { hideLoader(280); }, 450);
     setTimeout(refresh, 400);
     setTimeout(refresh, 1200);
   });
@@ -236,15 +273,6 @@
       el.textContent = label;
     });
 
-    // "Stock disponible · Despacho en 24/48 h" (variante F), solo si se puede comprar.
-    var actions = form.querySelector(".product-actions");
-    if (actions && submit && !submit.disabled && !form.querySelector(".ridge-stockline")) {
-      var stockLine = document.createElement("p");
-      stockLine.className = "ridge-stockline";
-      stockLine.textContent = "Stock disponible · Despacho en 24/48 h";
-      actions.parentNode.insertBefore(stockLine, actions);
-    }
-
     var justAdded = false;
     form.addEventListener("submit", function () {
       justAdded = true;
@@ -309,15 +337,7 @@
     var info = document.querySelector(".js-product-info");
     if (!info || info.querySelector(".ridge-kicker-cat")) return;
 
-    // Rótulo de categoría arriba del nombre (la miga "Inicio > X > Producto" se oculta).
-    var crumbs = info.querySelectorAll(".breadcrumbs .crumb");
-    var h1 = info.querySelector(".js-product-name");
-    if (h1 && crumbs.length > 2) {
-      var kicker = document.createElement("span");
-      kicker.className = "ridge-kicker ridge-kicker-cat";
-      kicker.textContent = crumbs[1].textContent.trim();
-      h1.parentNode.insertBefore(kicker, h1);
-    }
+    info.classList.add("ridge-kicker-cat");
 
     // "13% OFF" -> "-13%", como en el sitio.
     var offer = info.querySelector(".js-offer-label");
@@ -487,7 +507,10 @@
     if (!card) return;
     var id = card.getAttribute("data-product-id");
     var item = document.querySelector('.js-item-product[data-product-id="' + id + '"]');
-    if (!item) return;
+    if (!item) {
+      card.style.display = "none";
+      return;
+    }
     var link = item.querySelector("a[href*='/productos/']");
     var img = item.querySelector("img.product-item-image, img");
     var name = item.querySelector(".js-item-name");
@@ -503,7 +526,7 @@
     var cmp = card.querySelector(".ridge-feat__price s");
     if (compare && compare.textContent.trim() && getComputedStyle(compare).display !== "none") cmp.textContent = compare.textContent.trim();
     else cmp.remove();
-    card.hidden = false;
+    card.classList.remove("ridge-feat--pending");
 
     var btn = card.querySelector(".ridge-feat__btn");
     var waiting = false;
@@ -547,16 +570,7 @@
 
   // ------------------------------------------------------------ textos
   function copy() {
-    if (document.body.classList.contains("template-category")) {
-      var h1 = document.querySelector(".section-page-header h1");
-      if (h1 && !document.querySelector(".ridge-subtitle")) {
-        h1.textContent = "Todos los productos";
-        var p = document.createElement("p");
-        p.className = "ridge-subtitle";
-        p.textContent = "Accesorios de calidad, pensados para mejorar tu experiencia 4x4.";
-        h1.parentNode.insertBefore(p, h1.nextSibling);
-      }
-    }
+    // Título y bajada del listado: los pone el CSS (sin salto al cargar).
   }
 
   // La banda de "Envíos a todo el país…" se esconde apenas se scrollea.
@@ -569,8 +583,76 @@
     update();
   }
 
+  // ------------------------------------------------------------ páginas
+  var MARK_SVG = '{{MARK}}';
+  function contentPages() {
+    document.querySelectorAll(".rp-mark").forEach(function (el) {
+      if (!el.firstChild) el.innerHTML = MARK_SVG;
+    });
+    // FaqAccordion: se abre una pregunta por vez.
+    var items = document.querySelectorAll(".rp-faq__item");
+    items.forEach(function (item) {
+      var q = item.querySelector(".rp-faq__q");
+      if (!q || q.getAttribute("role")) return;
+      q.setAttribute("role", "button");
+      q.setAttribute("tabindex", "0");
+      q.setAttribute("aria-expanded", "false");
+      function toggle() {
+        var open = !item.classList.contains("is-open");
+        items.forEach(function (other) {
+          other.classList.remove("is-open");
+          var oq = other.querySelector(".rp-faq__q");
+          if (oq) oq.setAttribute("aria-expanded", "false");
+        });
+        item.classList.toggle("is-open", open);
+        q.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      q.addEventListener("click", toggle);
+      q.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    });
+  }
+
+  // Loading al navegar entre páginas del sitio y al agregar al carrito.
+  function loaderTriggers() {
+    document.addEventListener(
+      "click",
+      function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var add = e.target.closest('input.js-addtocart[type="submit"], .ridge-feat__btn, .js-cart-quantity-btn, .js-cart-item-remove');
+        if (add) {
+          if (!add.disabled) loaderForCart();
+          return;
+        }
+        var a = e.target.closest("a[href]");
+        if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+        var url;
+        try {
+          url = new URL(a.href, location.href);
+        } catch (err) {
+          return;
+        }
+        if (url.origin !== location.origin) return;
+        if (url.pathname === location.pathname && url.search === location.search) return;
+        if (a.getAttribute("href").charAt(0) === "#" || /^(mailto|tel|javascript):/.test(a.getAttribute("href"))) return;
+        showLoader();
+      },
+      true
+    );
+    // Volver con el botón "atrás" no recarga la página: sacamos el overlay.
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) hideLoader(0);
+    });
+  }
+
   function init() {
     document.documentElement.classList.add("ridge");
+    loaderTriggers();
+    contentPages();
     paintLogo();
     ridgeHeader();
     syncBadge();
@@ -593,6 +675,12 @@
         decorateItems();
       }).observe(grid, { childList: true });
     }
+    // Se va cuando está todo listo: JS aplicado + fuentes cargadas (así el
+    // cambio de fuente no se ve como un salto) y al menos 550 ms, como en el sitio.
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
+      hideLoader(550);
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

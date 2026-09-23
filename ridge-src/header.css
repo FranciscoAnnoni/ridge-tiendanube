@@ -217,3 +217,126 @@ body:not(.template-home) .main-content { padding-top: 64px; }
   .template-home .ridge-off, .template-category .ridge-off { top: 4px; left: 4px; padding: 1px 5px; font-size: 10px; }
   .template-home .ridge-off { display: none; }
 }
+
+/* ---------- loading de marca (AppLoader / BrandTransitionOverlay) ---------- */
+.rl {
+  /* Por encima de todo, incluido el aviso de cookies de Tiendanube. */
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--r-bg, #080c11); color: #fff;
+  opacity: 1; transition: opacity 300ms ease-out;
+  /* Respaldo: si el JS no corre, se va solo a los 4 s. */
+  animation: rl-auto 0.3s ease-out 4s forwards;
+}
+.rl--leaving { opacity: 0; pointer-events: none; }
+.rl--hidden { display: none; }
+.rl--show { display: flex; opacity: 1; animation: none; }
+.rl__mark { width: auto; height: 56px; animation: rl-breathe 1.1s ease-in-out infinite; }
+@keyframes rl-breathe { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes rl-auto { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .rl__mark { animation: none; } }
+
+/* ---------- sin saltos al cargar: estos textos los dibuja el CSS, no el JS ---------- */
+/* Listado: "Todos los productos" + bajada, desde el primer render. */
+.template-category .page-header-title { font-size: 0 !important; }
+.template-category .page-header-title::before {
+  content: "Todos los productos"; display: block; font-size: 28px; line-height: 1.1;
+}
+.template-category .page-header-title::after {
+  content: "Accesorios de calidad, pensados para mejorar tu experiencia 4x4.";
+  display: block; margin-top: 12px; font-size: 15px; font-weight: 400; line-height: 1.4;
+  letter-spacing: 0; text-transform: none; color: var(--r-ink-2);
+}
+@media (min-width: 640px) { .template-category .page-header-title::before { font-size: 36px; } }
+/* Detalle: rótulo de categoría arriba del nombre. */
+.template-product .js-product-name::before {
+  content: "Accesorios 4x4"; display: block; margin-bottom: 6px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.2em; color: var(--r-muted);
+}
+/* Detalle: "Stock disponible · Despacho en 24/48 h" solo si se puede comprar. */
+.template-product #product_form:has(.js-addtocart:not([disabled]):not(.nostock)) .product-actions::before {
+  content: "Stock disponible · Despacho en 24/48 h";
+  flex: 0 0 100%; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+  font-size: 12px; color: var(--r-ink-2);
+}
+.template-product .product-actions { flex-wrap: wrap; }
+/* Hero: la tarjeta de oferta ocupa su lugar desde el principio (se completa después). */
+.ridge-feat--pending { visibility: hidden; }
+
+/* ---------- cards: altura pareja y botón "Agregar" siempre abajo ---------- */
+.js-item-product { display: flex !important; flex-direction: column; }
+.js-item-product .product-item-information { flex: 1 1 auto; }
+@media (min-width: 768px) {
+  .js-item-product .product-item-information .product-item-quick-shop-container,
+  .js-item-product .ridge-item-cart { margin-top: auto !important; padding-top: 12px !important; }
+}
+@media (max-width: 767px) {
+  .template-category .js-item-product { display: grid !important; }
+  .template-home .js-item-product { display: grid !important; }
+}
+
+/* ---------- footer: solo el copyright ---------- */
+.section-footer .footer-content { padding: 14px 20px !important; }
+.section-footer .ridge-footer-logo, .section-footer .claim-link, .section-footer .footer-powered-by,
+.section-footer .footer-legal-container .js-nubesdk-slot { display: none !important; }
+
+/* ---------- páginas Nosotros / Preguntas frecuentes (.rp) ---------- */
+.template-page .section-page-header, .template-page .page-header { display: none !important; }
+.rp { max-width: 768px; margin: 0 auto; padding: 12px 20px 56px; color: var(--r-ink); }
+@media (min-width: 640px) { .rp { padding-left: 32px; padding-right: 32px; } }
+@media (min-width: 768px) { .rp { padding-left: 0; padding-right: 0; } }
+.rp-kicker { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--r-muted); }
+.rp-kicker--primary { color: var(--r-primary); }
+.rp-title { margin: 12px 0 0; font-size: 28px !important; font-weight: 800; line-height: 1.1; text-transform: uppercase; }
+.rp-title--sm { margin-top: 0; font-size: 24px !important; }
+@media (min-width: 640px) { .rp-title { font-size: 36px !important; } .rp-title--sm { font-size: 30px !important; } }
+.rp-lead { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; font-size: 15px; line-height: 1.65; color: var(--r-ink-2); }
+.rp-lead p, .rp-value p, .rp-timeline p { margin: 0; }
+.rp-block { margin-top: 40px; }
+.rp-h2 { margin: 8px 0 0; font-size: 20px !important; font-weight: 800; text-transform: uppercase; }
+@media (min-width: 640px) { .rp-h2 { font-size: 24px !important; } }
+.rp-values { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; }
+@media (min-width: 640px) { .rp-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+.rp-value {
+  padding: 16px; border: 1px solid var(--r-line); border-radius: 16px; background: var(--r-surface);
+  transition: transform 0.2s ease-out, border-color 0.2s, box-shadow 0.2s;
+}
+.rp-value:hover { transform: translateY(-4px); border-color: rgba(54, 95, 119, 0.5); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); }
+.rp-value__num { display: block; font-size: 24px; font-weight: 800; color: var(--r-primary); }
+.rp-value__title { margin: 4px 0 0; font-size: 14px !important; font-weight: 700; text-transform: uppercase; }
+.rp-value p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--r-ink-2); }
+.rp-timeline { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--r-line); }
+.rp-year { font-size: 14px; font-weight: 800; color: var(--r-primary); }
+.rp-timeline p:not(.rp-year) { margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--r-ink-2); }
+.rp-end { display: flex; flex-direction: column; align-items: center; gap: 24px; max-width: 448px; margin: 48px auto 0; text-align: center; }
+.rp-mark { display: block; color: var(--r-line); }
+.rp-mark svg { width: 96px; height: 56px; }
+.rp-mark--lg svg { width: 112px; height: 64px; }
+.rp-end__line { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2; text-transform: uppercase; }
+.rp-end__line--primary { color: var(--r-primary); }
+.rp-end__kicker { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--r-ink-2); }
+.rp-end__cta { width: 100%; }
+@media (min-width: 640px) { .rp-end__cta { width: auto; padding-left: 40px; padding-right: 40px; } }
+.rp-end__link { font-size: 14px; color: var(--r-ink-2) !important; text-decoration: underline; text-underline-offset: 4px; }
+/* Acordeón (FaqAccordion del sitio). */
+.rp-faq { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.rp-faq__item { border: 1px solid var(--r-line); border-radius: 16px; background: var(--r-surface); transition: border-color 0.2s; }
+.rp-faq__item.is-open { border-color: rgba(54, 95, 119, 0.5); }
+.rp-faq__q {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding: 16px;
+  font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
+  cursor: pointer; transition: color 0.2s;
+}
+.rp-faq__q:hover { color: var(--r-accent); }
+.rp-faq__q::after {
+  content: ""; flex-shrink: 0; width: 8px; height: 8px; margin-right: 4px;
+  border-right: 2px solid var(--r-muted); border-bottom: 2px solid var(--r-muted);
+  transform: rotate(45deg); transition: transform 0.2s;
+}
+.rp-faq__item.is-open .rp-faq__q::after { transform: rotate(-135deg); }
+.rp-faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease-out; }
+.rp-faq__item.is-open .rp-faq__a { grid-template-rows: 1fr; }
+.rp-faq__a > p { overflow: hidden; margin: 0; padding: 0 16px; font-size: 14px; line-height: 1.6; color: var(--r-ink-2); }
+.rp-faq__item.is-open .rp-faq__a > p { padding-bottom: 16px; }
+.template-contact .g-recaptcha, .template-contact [class*="recaptcha"] { min-height: 78px; }
+.section-main-products-grid, .template-home [id^="ns-section-quick_buy"] { padding-bottom: 48px !important; }
