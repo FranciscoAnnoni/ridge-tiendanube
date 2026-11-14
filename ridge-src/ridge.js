@@ -12,6 +12,7 @@
   "use strict";
 
   var LOGO_SVG = '{{LOGO}}';
+  var LOCK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   // Las fotos de los listados cargan en diferido: tomamos una del srcset.
   function imageUrl(img) {
@@ -32,22 +33,20 @@
 
   // ------------------------------------------------------------ loading
   // Mismo comportamiento que AppLoader + NavigationTransitionProvider del
-  // sitio: visible al entrar (mínimo 550 ms), al cambiar de página y mientras
-  // se agrega algo al carrito. El overlay (#ridge-loader) ya viene en el HTML.
+  // sitio: visible al entrar (mínimo 550 ms) y al cambiar de página. Al agregar
+  // al carrito NO: alcanza con el "Agregando…" del botón y el carrito que se abre.
+  // El overlay (#ridge-loader) ya viene en el HTML.
   var loader = document.getElementById("ridge-loader");
   // En la carga inicial el overlay está visible desde que arrancó la navegación.
   var loaderShownAt = Date.now() - (window.performance && performance.now ? performance.now() : 0);
-  var loaderSafety = null;
   function showLoader() {
     if (!loader) return;
-    clearTimeout(loaderSafety);
     loader.classList.remove("rl--hidden", "rl--leaving");
     loader.classList.add("rl--show");
     loaderShownAt = Date.now();
   }
   function hideLoader(minVisible) {
     if (!loader) return;
-    clearTimeout(loaderSafety);
     var wait = Math.max(0, (minVisible || 0) - (Date.now() - loaderShownAt));
     setTimeout(function () {
       loader.classList.add("rl--leaving");
@@ -56,13 +55,6 @@
         loader.classList.remove("rl--show");
       }, 300);
     }, wait);
-  }
-  // Mientras se actualiza el carrito; si Tiendanube no responde, se va igual.
-  function loaderForCart() {
-    showLoader();
-    loaderSafety = setTimeout(function () {
-      hideLoader(0);
-    }, 3000);
   }
 
   // ------------------------------------------------------------ carrito
@@ -81,7 +73,6 @@
     var line = cartLine(productId);
     if (!line || !window.LS) return;
     var itemId = line.getAttribute("data-item-id");
-    loaderForCart();
     if (qty <= 0) window.LS.removeItem(itemId, true);
     else window.LS.changeQuantity(itemId, qty, true);
   }
@@ -107,7 +98,6 @@
     });
   }
   document.addEventListener("cart.updated", function () {
-    if (loader && loader.classList.contains("rl--show")) setTimeout(function () { hideLoader(280); }, 450);
     setTimeout(refresh, 400);
     setTimeout(refresh, 1200);
   });
@@ -188,24 +178,50 @@
         if (step) step.remove();
       }
 
-      // Toda la card lleva al producto (salvo el botón / el −/+).
+      // Sin precio cargado o sin stock = bloqueada: se ve (en blanco y negro)
+      // pero no se entra. La etiqueta "Sin stock" de Tiendanube viene con
+      // display:none inline cuando sí hay stock.
+      var noPrice = !item.querySelector(".js-price-display");
+      var noStock = Array.prototype.some.call(item.querySelectorAll(".product-item-no-stock"), function (l) {
+        return l.style.display !== "none";
+      });
+      var locked = noPrice || noStock;
+      item.classList.toggle("ridge-noprice", noPrice);
+      item.classList.toggle("ridge-locked", locked);
+      if (locked) {
+        item.setAttribute("aria-disabled", "true");
+        item.querySelectorAll("a, input, button").forEach(function (el) {
+          el.setAttribute("tabindex", "-1");
+        });
+        var imgWrap = item.querySelector(".product-item-image-container");
+        if (imgWrap && !imgWrap.querySelector(".ridge-lock")) {
+          var lock = document.createElement("span");
+          lock.className = "ridge-lock";
+          lock.innerHTML = LOCK_SVG;
+          imgWrap.appendChild(lock);
+        }
+        var infoBox = item.querySelector(".product-item-information");
+        if (infoBox && !infoBox.querySelector(".ridge-lock-note")) {
+          var note = document.createElement("span");
+          note.className = "ridge-lock-note";
+          note.innerHTML = LOCK_SVG + "No disponible por ahora";
+          infoBox.appendChild(note);
+        }
+      }
+
+      // Toda la card lleva al producto (salvo el botón / el −/+), si no está bloqueada.
       if (!item.classList.contains("ridge-clickable")) {
         item.classList.add("ridge-clickable");
         item.addEventListener("click", function (e) {
+          if (item.classList.contains("ridge-locked")) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           if (e.target.closest("form, button, input, .ridge-item-cart, .ridge-actions, a")) return;
           var a = item.querySelector("a[href*='/productos/']");
           if (a) window.location.href = a.href;
-        });
-      }
-
-      // Sin precio cargado = todavía no se vende.
-      item.classList.toggle("ridge-noprice", !item.querySelector(".js-price-display"));
-      var priceBox = item.querySelector(".product-item-price-container");
-      if (!item.querySelector(".js-price-display") && !item.querySelector(".ridge-soon")) {
-        var soon = document.createElement("span");
-        soon.className = "ridge-soon";
-        soon.textContent = "Próximamente";
-        (priceBox || item.querySelector(".product-item-link") || item).appendChild(soon);
+        }, true);
       }
 
       // Oferta: etiqueta "-13%" sobre la foto y "-13%" en vez de "13% OFF".
@@ -224,7 +240,7 @@
       }
 
       // Listado: [−/+ si está en el carrito] + botón "Ver".
-      if (isCatalog) {
+      if (isCatalog && !locked) {
         var info = item.querySelector(".product-item-information");
         var link = item.querySelector("a.product-item-link, a[href*='/productos/']");
         var actions = item.querySelector(".ridge-actions");
@@ -270,6 +286,20 @@
     var buy = form.querySelector(".buy-button-container");
     if (!buy) return;
 
+    // Sin stock (.nostock) o sin precio (.contact = "Consultar precio", que
+    // lleva a Contacto): igual que en las cards, "No disponible por ahora".
+    var native = buy.querySelector('input.js-addtocart[type="submit"]');
+    if (native && (native.classList.contains("nostock") || native.classList.contains("contact"))) {
+      document.body.classList.add("ridge-product-unavailable");
+      native.value = "No disponible por ahora";
+      native.disabled = true;
+      native.setAttribute("aria-disabled", "true");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+      }, true);
+      return;
+    }
+
     var inCartBtn = document.createElement("button");
     inCartBtn.type = "button";
     inCartBtn.className = "ridge-incart-btn";
@@ -285,8 +315,13 @@
     });
 
     var justAdded = false;
-    form.addEventListener("submit", function () {
+    // El tema agrega por AJAX desde el click del botón (no siempre hay submit).
+    function markAdded() {
       justAdded = true;
+    }
+    form.addEventListener("submit", markAdded, true);
+    form.addEventListener("click", function (e) {
+      if (e.target.closest('input.js-addtocart[type="submit"], .js-addtocart')) markAdded();
     }, true);
 
     function sync() {
@@ -469,9 +504,9 @@
   }
 
   // ------------------------------------------------------------ envío gratis
-  // Barra del prototipo: "Te faltan $X para el envío gratis". El monto sale de
-  // la config de envío gratis de Tiendanube si existe; si no, del valor de
-  // Ridge (RIDGE.freeShippingFrom), que tiene que coincidir con el del panel.
+  // Barra del prototipo: "Te faltan $X para el envío gratis" (+ zona si hay). El
+  // monto sale de la promoción de envío gratis de Tiendanube (data-pricemin, en
+  // centavos); si no hay promoción activa, de RIDGE.freeShippingFrom (build.mjs).
   function parseMoney(text) {
     var clean = String(text || "").replace(/[^\d,]/g, "").replace(",", ".");
     return parseFloat(clean) || 0;
@@ -485,8 +520,9 @@
     var anchor = modal.querySelector(".cart-subtotals-container");
     if (!anchor) return;
     var bar = modal.querySelector(".ridge-progress");
-    var nativeMin = parseMoney((document.querySelector(".js-ship-free-min") || {}).textContent);
+    var nativeMin = parseInt((document.querySelector(".js-ship-free-min") || { getAttribute: function () {} }).getAttribute("data-pricemin"), 10) / 100 || 0;
     var threshold = nativeMin || (window.RIDGE && window.RIDGE.freeShippingFrom) || 0;
+    var zone = window.RIDGE && window.RIDGE.freeShippingZone ? " en " + window.RIDGE.freeShippingZone : "";
     var subtotal = parseMoney((modal.querySelector(".js-ajax-cart-total") || {}).textContent);
     var hasItems = modal.querySelectorAll(".js-cart-item").length > 0;
     if (!threshold || !hasItems) {
@@ -503,8 +539,8 @@
     bar.innerHTML =
       '<p class="ridge-progress__text">' +
       (missing > 0
-        ? "Te faltan <strong>" + money(missing) + '</strong> para el <strong class="ridge-accent">envío gratis</strong>'
-        : '<strong class="ridge-accent">¡Tenés envío gratis!</strong>') +
+        ? "Te faltan <strong>" + money(missing) + '</strong> para el <strong class="ridge-accent">envío gratis' + zone + "</strong>"
+        : '<strong class="ridge-accent">¡Tenés envío gratis' + zone + "!</strong>") +
       '</p><div class="ridge-progress__track"><div class="ridge-progress__fill" style="width:' + pct + '%"></div></div>';
     // La barra nativa (si Tiendanube la muestra) queda oculta para no duplicar.
     modal.querySelectorAll(".js-ship-free-rest").forEach(function (el) {
@@ -514,6 +550,22 @@
 
   // ------------------------------------------------------------ hero
   function hero() {
+    // Alto del hero fijo en píxeles: en el teléfono la barra del navegador
+    // aparece/desaparece al scrollear y cambia el alto de la pantalla; si el
+    // hero lo siguiera, la foto (cover) se re-escalaría y se vería un zoom.
+    // Solo se recalcula si cambia el ancho (girar el teléfono).
+    var heroEl = document.querySelector(".ridge-hero");
+    if (heroEl) {
+      var lastW = 0;
+      var lockHeight = function () {
+        if (window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        heroEl.style.setProperty("--ridge-hero-h", window.innerHeight + "px");
+      };
+      lockHeight();
+      window.addEventListener("resize", lockHeight);
+    }
+
     var card = document.querySelector(".ridge-feat");
     if (!card) return;
     var id = card.getAttribute("data-product-id");
@@ -567,7 +619,7 @@
   // ------------------------------------------------------------ precios
   // Tiendanube muestra "$34.990,00"; en Ridge va "$ 34.990" (sin centavos en cero).
   var PRICE_SELECTORS =
-    ".js-price-display, .js-compare-price-display, .product-item-price, .js-ajax-cart-total, .js-cart-subtotal, .js-cart-item-subtotal, .ridge-feat__price strong, .ridge-feat__price s, .js-payment-discount-price-product, .js-installment-price";
+    ".js-price-display, .js-compare-price-display, .product-item-price, .js-ajax-cart-total, .js-cart-subtotal, .js-cart-item-subtotal, .ridge-feat__price strong, .ridge-feat__price s, .js-payment-discount-price-product, .js-installment-price, .js-cart-total, .js-cart-item-subtotal-compare-price, .js-payment-discount-price-cart, .js-ship-free-min-price";
   function formatPrices() {
     document.querySelectorAll(PRICE_SELECTORS).forEach(function (el) {
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -639,17 +691,14 @@
     });
   }
 
-  // Loading al navegar entre páginas del sitio y al agregar al carrito.
+  // Loading al navegar entre páginas del sitio (los botones del carrito no lo muestran).
   function loaderTriggers() {
     document.addEventListener(
       "click",
       function (e) {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         var add = e.target.closest('input.js-addtocart[type="submit"], .ridge-feat__btn, .js-cart-quantity-btn, .js-cart-item-remove');
-        if (add) {
-          if (!add.disabled) loaderForCart();
-          return;
-        }
+        if (add) return;
         var a = e.target.closest("a[href]");
         if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
         var url;

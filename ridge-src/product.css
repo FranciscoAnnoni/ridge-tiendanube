@@ -18,11 +18,65 @@
 .template-product .product-actions > .form-quantity-container { flex: 0 0 auto; }
 .template-product .product-actions > .buy-button-container,
 .template-product .product-actions > .ridge-incart-btn { flex: 1; }
-.template-product .shipping-calculator, .template-product .js-shipping-calculator-form, .template-product [data-store="shipping-calculator"] {
+/* Fotos con fondo transparente (PNG/WebP): fondo blanco en vez del oscuro de la página.
+   Las fotos con fondo propio (infografías) lo tapan y no cambian. */
+.template-product .js-product-slide .product-slide-link,
+.template-product .product-thumb-container img,
+.fancybox__container .fancybox__content > img, .fancybox__container .fancybox__image { background: #fff; }
+
+/* Calculador de envío: una sola caja (antes la caja se repetía en el form de adentro). */
+.template-product .shipping-calculator {
   border: 1px solid var(--r-line); border-radius: 16px; background: var(--r-surface); padding: 16px;
 }
+/* Ipanema deja el wrapper en width: 80% en desktop; acá va al ancho de la columna. */
+.template-product .product-shipping-wrapper,
+.template-product .product-shipping-calculator, .template-product .shipping-calculator,
+.template-product .shipping-calculator .input-append { width: 100%; max-width: none; }
+.template-product .shipping-calculator .js-shipping-calculator-form { border: 0; background: none; padding: 0; margin: 0; }
+.template-product .shipping-calculator .form-label {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--r-ink);
+}
+.template-product .shipping-calculator .form-label::before {
+  content: ""; width: 18px; height: 18px; flex: none; background: var(--r-primary-light);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Campo + botón como una sola pieza. */
+.template-product .shipping-calculator .input-append {
+  display: flex; align-items: stretch; height: 46px; overflow: hidden;
+  border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-bg);
+  transition: border-color 0.2s;
+}
+.template-product .shipping-calculator .input-append:focus-within { border-color: var(--r-primary-light); }
+.template-product .shipping-calculator .input-append .form-control {
+  flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 14px;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+  font-size: 14px; color: var(--r-ink);
+}
+.template-product .shipping-calculator .input-append .form-control::placeholder { color: var(--r-muted); }
+.template-product .shipping-calculator .input-append .btn {
+  position: static; flex: none; height: 100%; margin: 0; padding: 0 18px;
+  border: 0 !important; border-radius: 0 !important; background: var(--r-primary) !important; color: #fff !important;
+  font-size: 13px; font-weight: 700; transition: background 0.2s;
+}
+.template-product .shipping-calculator .input-append .btn:hover { background: var(--r-primary-hover) !important; }
+.template-product .shipping-calculator .btn-link {
+  display: inline-block; margin-top: 10px; padding: 0; font-size: 12px; color: var(--r-muted); text-decoration: underline;
+}
+.template-product .shipping-calculator .btn-link:hover { color: var(--r-ink-2); }
 .template-product .product-description, .template-product .user-content { color: var(--r-ink-2); }
 .template-product .user-content h3 { font-size: 18px !important; margin-top: 28px; color: var(--r-ink); }
+
+/* Producto sin stock / sin precio: fotos en blanco y negro y botón apagado. */
+.ridge-product-unavailable #single-product img { filter: grayscale(1) brightness(0.85); }
+.ridge-product-unavailable .product-actions .form-quantity-container,
+.ridge-product-unavailable .ridge-closing,
+.ridge-product-unavailable .js-product-detail .label { display: none !important; }
+.ridge-product-unavailable .product-actions input.js-addtocart {
+  background: var(--r-surface) !important; color: var(--r-muted) !important;
+  border: 1px solid var(--r-line) !important; box-shadow: none !important; opacity: 1 !important; cursor: not-allowed;
+}
 
 /* Mobile: la cantidad + "Agregar" van en una barra fija abajo (C). */
 @media (max-width: 767px) {
@@ -83,6 +137,9 @@
 .template-product #product_form { margin-bottom: 0 !important; padding-bottom: 0 !important; }
 .template-product .product-purchase-info { margin-top: 8px !important; }
 .template-product .product-price-main > *, .template-product .product-price-row > * { flex: 0 0 auto !important; width: auto !important; display: inline-block !important; }
+/* Lo que el tema oculta (sin descuento: precio tachado y "0%") sigue oculto. */
+.template-product .product-price-main > [style*="display:none"], .template-product .product-price-row > [style*="display:none"],
+.template-product .product-price-main > [style*="display: none"], .template-product .product-price-row > [style*="display: none"] { display: none !important; }
 
 /* Mobile: la línea de stock/envío va debajo de cantidad + "Agregar". */
 @media (max-width: 767px) {

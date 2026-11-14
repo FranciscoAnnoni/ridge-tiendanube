@@ -2,7 +2,9 @@
    (el CSS global tiene un límite de 15.000 caracteres). */
 /* ---------- hero del home ---------- */
 .template-home .section-custom-container:has(.ridge-hero) { padding: 0 !important; max-width: none !important; }
-.ridge-hero { position: relative; min-height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--r-bg); }
+/* svh (alto con la barra del navegador visible) y no dvh: con dvh el hero
+   cambiaba de alto al scrollear en el teléfono y la foto (cover) se re-escalaba. */
+.ridge-hero { position: relative; min-height: 100vh; min-height: 100svh; min-height: var(--ridge-hero-h, 100svh); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--r-bg); }
 .ridge-hero__bg { position: absolute; inset: 0; background-image: var(--ridge-hero-sm); background-size: cover; background-position: center; filter: brightness(0.82) contrast(1.05); }
 .ridge-hero__shade {
   position: absolute; inset: 0; pointer-events: none;

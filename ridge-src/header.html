@@ -1,8 +1,9 @@
 <!-- Header de Ridge (copia de site-header.tsx del prototipo F). Reemplaza al
      header de Ipanema; el carrito sigue siendo el panel nativo (#modal-cart). -->
-<!-- Loading de marca (AppLoader + BrandTransitionOverlay del sitio): visible
-     desde el primer instante; el JS lo desvanece. -->
-<div class="rl" id="ridge-loader" aria-hidden="true">{{MARK}}</div>
+<!-- Loading de marca al salir de una página (BrandTransitionOverlay del sitio).
+     Arranca escondido: al entrar, el loading es el del <head> (html::before/after);
+     si este también se mostrara, se superponían dos montañas y se veía un salto. -->
+<div class="rl rl--hidden" id="ridge-loader" aria-hidden="true">{{MARK}}</div>
 <div class="rh" id="ridge-header">
   <header class="rh__bar">
     <div class="rh__inner">

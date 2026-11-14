@@ -30,10 +30,11 @@ const writeJson = (f, o) => fs.writeFileSync(path.join(root, f), JSON.stringify(
 
 export const CATEGORY_ID = 41145948; // "Accesorios 4x4"
 export const FEATURED_PRODUCT_ID = 369263124; // Red para caja
-// Monto de la barra "te faltan $X para el envío gratis" del carrito. Tiene que
-// coincidir con el envío gratis configurado en el panel de Tiendanube (si allá
-// hay uno configurado, la barra usa ese y este queda de respaldo).
-export const FREE_SHIPPING_FROM = 80000;
+// Barra "te faltan $X para el envío gratis" del carrito (todo el país). Tiene que
+// coincidir con la promoción de envío gratis del panel de Tiendanube
+// (Marketing → Promociones): la barra solo informa, quien cobra es Tiendanube.
+export const FREE_SHIPPING_FROM = 130000;
+export const FREE_SHIPPING_ZONE = ""; // vacío = todo el país; si no, " en <zona>"
 const LOGO = fs.readFileSync(path.join(root, "ridge-src", "logo.svg"), "utf8").trim();
 
 const C = {
@@ -85,9 +86,10 @@ Object.assign(settings.settings, {
   product_item_slider: false,
   products_per_row_mobile: "1",
   products_per_row_desktop: "3",
-  // Notificación chica al agregar desde listados; en el detalle el JS abre
-  // el carrito lateral él mismo (regla de la variante F).
-  cart_open_type: "show_notification",
+  // Al agregar se abre el carrito lateral (en celu y desktop). Sin
+  // recomendaciones: si no, el tema muestra ese modal en lugar del carrito.
+  cart_open_type: "show_cart",
+  add_to_cart_recommendations: false,
   shipping_calculator_product_page: true,
   shipping_calculator_cart_page: true,
   page_width: 1152,
@@ -152,7 +154,7 @@ footer.sections.ridge_js = {
     code: {
       type: "code",
       settings: {
-        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
+        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM, freeShippingZone: FREE_SHIPPING_ZONE })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
         width: "fill",
       },
     },
