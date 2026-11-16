@@ -204,7 +204,7 @@
         if (infoBox && !infoBox.querySelector(".ridge-lock-note")) {
           var note = document.createElement("span");
           note.className = "ridge-lock-note";
-          note.innerHTML = LOCK_SVG + "No disponible por ahora";
+          note.innerHTML = LOCK_SVG + (noStock ? "Out of stock" : "No disponible por ahora");
           infoBox.appendChild(note);
         }
       }
@@ -287,11 +287,12 @@
     if (!buy) return;
 
     // Sin stock (.nostock) o sin precio (.contact = "Consultar precio", que
-    // lleva a Contacto): igual que en las cards, "No disponible por ahora".
+    // lleva a Contacto): igual que en las cards, "Out of stock" o "No disponible
+    // por ahora".
     var native = buy.querySelector('input.js-addtocart[type="submit"]');
     if (native && (native.classList.contains("nostock") || native.classList.contains("contact"))) {
       document.body.classList.add("ridge-product-unavailable");
-      native.value = "No disponible por ahora";
+      native.value = native.classList.contains("nostock") ? "Out of stock" : "No disponible por ahora";
       native.disabled = true;
       native.setAttribute("aria-disabled", "true");
       form.addEventListener("submit", function (e) {
