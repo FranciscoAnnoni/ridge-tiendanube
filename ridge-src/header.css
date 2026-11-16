@@ -426,3 +426,22 @@ html.rh-open .js-notification-cookie-private { display: none !important; } /* co
 .ridge-locked .product-item-name, .ridge-locked .product-item-price-container { opacity: 0.5; }
 .ridge-lock { position: absolute; top: 8px; left: 8px; z-index: 3; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: rgba(8, 12, 17, 0.8); color: #fff; pointer-events: none; }
 .ridge-lock-note { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--r-muted); }
+
+/* Movido desde ridge.css para hacer lugar en css_code (límite 15.000):
+   no hace falta para el primer dibujado y el bloque del header se lee antes
+   que el contenido de la página. */
+/* ---------- carrito lateral ---------- */
+#modal-cart .modal-content, #modal-cart .modal, #modal-cart.modal, .modal-right, .modal {
+  background: var(--r-bg) !important; color: var(--r-ink);
+}
+#modal-cart { border-left: 1px solid var(--r-line); }
+#modal-cart .cart-item { border-bottom: 1px solid var(--r-line); }
+#modal-cart .cart-item-image, #modal-cart .cart-item img { border-radius: 12px; background: #fff; }
+#modal-cart .cart-item-name { font-weight: 700; text-transform: uppercase; font-size: 13px; }
+.progress, .bar-progress { background: var(--r-line) !important; border-radius: 999px; }
+.progress-bar, .bar-progress-active { background: var(--r-accent) !important; }
+
+/* ---------- footer ---------- */
+footer, .js-footer, [data-store="footer"] { border-top: 1px solid rgba(28, 42, 57, 0.6); }
+footer .ridge-logo, [data-store="footer"] .ridge-logo { height: 20px; color: var(--r-muted); }
+#modal-cart .shipping-progress-bar { border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-surface); }

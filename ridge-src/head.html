@@ -1,10 +1,19 @@
 <!-- Se inyecta en el <head> cerrando el <style> de css_code (Tiendanube lo
      imprime sin filtrar). color-scheme: dark hace que el lienzo inicial de cada
      página sea oscuro: sin esto, Safari/iPhone muestra un frame blanco al
-     navegar. Geist se carga sin bloquear el dibujo (antes era un @import). -->
+     navegar. Geist se carga sin bloquear el dibujo (antes era un @import; el
+     preconnect a gstatic ya lo pone layout.tpl).
+     Favicon e imagen para compartir: las URLs salen de brand/urls.json. En las
+     páginas de producto Tiendanube ya imprime su og:image antes que este, y
+     WhatsApp/Facebook usan el primero, así que ahí se ve la foto del producto. -->
 </style>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080c11">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/png" sizes="192x192" href="{{FAVICON}}">
+<link rel="apple-touch-icon" href="{{FAVICON}}">
+<meta property="og:image" content="{{SHARE}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>

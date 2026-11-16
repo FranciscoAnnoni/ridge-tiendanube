@@ -220,21 +220,6 @@ a { color: inherit; }
 .ridge-subtitle { margin: 12px 0 0; font-size: 15px; line-height: 1.4; color: var(--r-ink-2); text-transform: none; font-weight: 400; }
 .template-category .section-page-header .text-right, .template-category .js-category-count { display: none !important; }
 
-/* ---------- carrito lateral ---------- */
-#modal-cart .modal-content, #modal-cart .modal, #modal-cart.modal, .modal-right, .modal {
-  background: var(--r-bg) !important; color: var(--r-ink);
-}
-#modal-cart { border-left: 1px solid var(--r-line); }
-#modal-cart .cart-item { border-bottom: 1px solid var(--r-line); }
-#modal-cart .cart-item-image, #modal-cart .cart-item img { border-radius: 12px; background: #fff; }
-#modal-cart .cart-item-name { font-weight: 700; text-transform: uppercase; font-size: 13px; }
-.progress, .bar-progress { background: var(--r-line) !important; border-radius: 999px; }
-.progress-bar, .bar-progress-active { background: var(--r-accent) !important; }
-
-/* ---------- footer ---------- */
-footer, .js-footer, [data-store="footer"] { border-top: 1px solid rgba(28, 42, 57, 0.6); }
-footer .ridge-logo, [data-store="footer"] .ridge-logo { height: 20px; color: var(--r-muted); }
-#modal-cart .shipping-progress-bar { border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-surface); }
 /* Home mobile: la fila es horizontal (imagen · texto · +). */
 @media (max-width: 767px) {
   .template-home .js-item-product .product-item-information { flex-direction: row !important; align-items: center !important; }

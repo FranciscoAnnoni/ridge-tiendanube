@@ -35,6 +35,8 @@ export const FEATURED_PRODUCT_ID = 369263124; // Red para caja
 // (Marketing → Promociones): la barra solo informa, quien cobra es Tiendanube.
 export const FREE_SHIPPING_FROM = 130000;
 export const FREE_SHIPPING_ZONE = ""; // vacío = todo el país; si no, " en <zona>"
+// Favicon e imagen para compartir, subidos con ridge-src/brand/upload.mjs.
+const BRAND = readJson("ridge-src/brand/urls.json");
 const LOGO = fs.readFileSync(path.join(root, "ridge-src", "logo.svg"), "utf8").trim();
 
 const C = {
@@ -95,7 +97,8 @@ Object.assign(settings.settings, {
   page_width: 1152,
   // head.html va primero: cierra el <style>, agrega metas y la fuente, y lo reabre.
   css_code:
-    src("head.html").replace(/<!--[\s\S]*?-->\s*/, "").replace(/\s*\n\s*/g, "") +
+    src("head.html").replace(/<!--[\s\S]*?-->\s*/, "").replace(/\s*\n\s*/g, "")
+      .replaceAll("{{FAVICON}}", BRAND.favicon).replace("{{SHARE}}", BRAND.share) +
     minCss(src("ridge.css").replace("{{MARK_URI}}", src("mark.datauri.txt").trim())),
 });
 if (settings.settings.css_code.length > 15000) throw new Error(`css_code: ${settings.settings.css_code.length} > 15000`);
