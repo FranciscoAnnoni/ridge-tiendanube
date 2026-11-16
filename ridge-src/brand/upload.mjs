@@ -22,20 +22,45 @@ async function api(method, url, body) {
   return text ? JSON.parse(text) : null;
 }
 
-const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg" };
-const local = { favicon: "favicon.png", share: "share.jpg" };
+// Uso:  node ridge-src/brand/upload.mjs [favicon] [share] [heroMobile]
+//       node ridge-src/build.mjs && tiendanube theme push
+//       node ridge-src/brand/upload.mjs --prune   (borra las versiones viejas)
+// (sin argumentos sube todo; cada subida cambia la URL, y WhatsApp/Google
+// tardan en refrescar la imagen para compartir, así que conviene subir solo lo
+// que cambió).
+const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg", heroMobile: "ridge-hero-mobile.webp" };
+const local = { favicon: "favicon.png", share: "share.jpg", heroMobile: "hero-mobile.webp" };
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const existing = await api("GET", `/products/${SYSTEM_PRODUCT}/images`);
-const urls = {};
+const urlsFile = path.join(here, "urls.json");
+const urls = fs.existsSync(urlsFile) ? JSON.parse(fs.readFileSync(urlsFile, "utf8")) : {};
 for (const [key, filename] of Object.entries(FILES)) {
+  if (only.length && !only.includes(key)) continue;
   const stem = filename.replace(/\.\w+$/, "");
-  for (const img of existing.filter((i) => i.src.split("/").pop().startsWith(stem + "-"))) {
-    await api("DELETE", `/products/${SYSTEM_PRODUCT}/images/${img.id}`);
+  // Las versiones anteriores no se borran solas: el tema publicado las sigue
+  // usando hasta el próximo push. Con --prune (después del push) se borran las
+  // que ya no están en urls.json.
+  if (process.argv.includes("--prune")) {
+    const keep = new Set(Object.values(urls).map((u) => u.split("/").pop().replace(/\.\w+$/, "")));
+    for (const img of existing.filter((i) => i.src.split("/").pop().startsWith(stem + "-"))) {
+      if (!keep.has(img.src.split("/").pop().replace(/-1024-1024\.\w+$/, ""))) {
+        await api("DELETE", `/products/${SYSTEM_PRODUCT}/images/${img.id}`);
+        console.log("borrada", img.src.split("/").pop());
+      }
+    }
+    continue;
   }
   const attachment = fs.readFileSync(path.join(here, local[key])).toString("base64");
-  const img = await api("POST", `/products/${SYSTEM_PRODUCT}/images`, { filename, attachment, position: 99 });
+  let img = await api("POST", `/products/${SYSTEM_PRODUCT}/images`, { filename, attachment, position: 99 });
+  // A veces vuelve una URL provisoria (/tmp/…) mientras se procesa: esperar la final.
+  for (let i = 0; img.src.includes("/tmp/") && i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    img = await api("GET", `/products/${SYSTEM_PRODUCT}/images/${img.id}`);
+  }
+  if (img.src.includes("/tmp/")) throw new Error(`${key}: la imagen sigue procesándose (${img.src})`);
   // img.src es la copia achicada a 1024 (…-1024-1024.ext); sin el sufijo, el CDN
   // sirve el original (1200×630 / 192×192).
   urls[key] = img.src.replace(/-1024-1024(\.\w+)$/, "$1");
   console.log(key, img.src);
 }
-fs.writeFileSync(path.join(here, "urls.json"), JSON.stringify(urls, null, 2) + "\n");
+fs.writeFileSync(urlsFile, JSON.stringify(urls, null, 2) + "\n");

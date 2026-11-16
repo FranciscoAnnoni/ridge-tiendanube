@@ -4,7 +4,12 @@
    (site-header.tsx, cart-ui.tsx). */
 
 /* El header de Ipanema queda oculto: su botón de carrito sigue en el DOM y el
-   nuestro lo usa para abrir el panel nativo. */
+   nuestro lo usa para abrir el panel nativo.
+   Hasta que corre el JS de Ipanema, sus secciones (franja de envíos + header con
+   logo e íconos, 124 px) son hijas directas de .js-header y no están dentro del
+   wrapper: sin la primera línea se dibujaban debajo de nuestra barra
+   semitransparente y se veía una "navbar fantasma" clara arriba al cargar. */
+.js-header > section:not(#ns-section-ridge_header),
 .js-header > .sticky-header-placeholder,
 .js-header .sticky-header-wrapper > :not(#ns-section-ridge_header) { display: none !important; }
 .js-header, .js-header .sticky-header-wrapper {
@@ -220,8 +225,9 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 
 /* ---------- loading de marca (AppLoader / BrandTransitionOverlay) ---------- */
 .rl {
-  /* Por encima de todo, incluido el aviso de cookies de Tiendanube. */
-  position: fixed; inset: 0; z-index: 2147483000;
+  /* Por encima de todo, incluido el aviso de cookies de Tiendanube, pero desde
+     abajo del header: el header no cambia entre páginas y así no parpadea. */
+  position: fixed; inset: 0; top: var(--rh-h, 0); z-index: 2147483000;
   display: flex; align-items: center; justify-content: center;
   background: var(--r-bg, #080c11); color: #fff;
   opacity: 1; transition: opacity 300ms ease-out;
@@ -230,8 +236,11 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 .rl--hidden { display: none; }
 .rl--show { display: flex; opacity: 1; animation: none; }
 /* Mismo lugar, tamaño y respiración que la montaña del loading inicial (html::after). */
+/* .rl empieza debajo del header (top: --rh-h): se resta esa altura para que la
+   montaña quede en el mismo píxel de pantalla que la del loading de entrada.
+   Si no, en el fundido entre páginas se veían dos montañas (una 64 px más abajo). */
 .rl__mark {
-  position: absolute; left: 50%; top: 50vh; top: 50svh; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: calc(50vh - var(--rh-h, 0px)); top: calc(50svh - var(--rh-h, 0px)); transform: translate(-50%, -50%);
   width: 109px; height: 56px; animation: rl-breathe 1.1s ease-in-out infinite;
 }
 @keyframes rl-breathe { 50% { opacity: 0.7; } }
@@ -369,7 +378,13 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 html { scroll-behavior: smooth; }
 #nosotros { scroll-margin-top: 64px; }
 @media (min-width: 768px) { #nosotros { scroll-margin-top: 80px; } }
-.ridge-about .rp { padding-top: 56px; }
+/* Misma columna que el hero (.ridge-hero__inner): 1152 de ancho, 20 px de margen
+   y 64 px desde 1024. Los párrafos largos se cortan a un ancho de lectura,
+   alineados al mismo borde izquierdo. */
+.ridge-about .rp { max-width: 1152px; padding: 56px 20px 56px; }
+@media (min-width: 1024px) { .ridge-about .rp { padding-left: 64px; padding-right: 64px; } }
+.ridge-about .rp-title { max-width: 900px; }
+.ridge-about .rp-lead { max-width: 720px; }
 .template-home [id^="ns-section-quick_buy"] { display: none !important; }
 
 /* ---------- listado mobile: card sin botón, con flecha; imagen centrada ---------- */

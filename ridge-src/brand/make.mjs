@@ -34,8 +34,37 @@ const logo = fs.readFileSync(path.join(src, "logo.svg"), "utf8").trim();
   await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(path.join(here, "favicon.png"));
 }
 
-// ---------------------------------------------------------------- share
+// ---------------------------------------------------------------- hero mobile
+// En el celular el hero es vertical (pantalla completa) y con la foto
+// horizontal de 1024×572 solo se veía una franja de ~264 px estirada ×4. Este
+// recorte vertical sale del original (2752×1536) a resolución completa, con el
+// mismo encuadre centrado de antes. Si hay una foto vertical propia, va en
+// brand/hero-mobile-src.jpg y se usa esa.
+//
+// Foto vertical actual: generada con Gemini (1342×2000). La camioneta está
+// corrida a la derecha (x 275–1310): se recortan 200 px a la izquierda para que
+// en un celular (hero ~0,55 de proporción) entre entera. Se sirve a 828 px de
+// ancho (~50 KB, nítida en pantallas ×2 y aceptable en ×3) para que cargue
+// rápido en 3G, y además sale una miniatura de 24 px que va embebida en el
+// HTML como vista previa borrosa mientras llega la buena (hero-mobile-lqip.txt).
 const hero = fs.readFileSync(path.join(next, "public/images/hero-home.jpg"));
+{
+  const custom = path.join(here, "hero-mobile-src.jpg");
+  let base;
+  if (fs.existsSync(custom)) {
+    const { width, height } = await sharp(custom).metadata();
+    const cut = width === 1342 ? 200 : 0; // recorte propio de la foto de Gemini
+    base = await sharp(custom).extract({ left: cut, top: 0, width: width - cut, height }).toBuffer();
+  } else {
+    base = await sharp(hero).extract({ left: Math.round((2752 - 1000) / 2), top: 0, width: 1000, height: 1536 }).toBuffer();
+  }
+  await sharp(base).resize({ width: 828, withoutEnlargement: true }).webp({ quality: 68, effort: 6 })
+    .toFile(path.join(here, "hero-mobile.webp"));
+  const lqip = await sharp(base).resize({ width: 24 }).webp({ quality: 40 }).toBuffer();
+  fs.writeFileSync(path.join(here, "hero-mobile-lqip.txt"), "data:image/webp;base64," + lqip.toString("base64") + "\n");
+}
+
+// ---------------------------------------------------------------- share
 const heroSmall = await sharp(hero).resize(1600).jpeg({ quality: 80 }).toBuffer();
 const html = `<!doctype html><html><head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;700;800&display=block">
@@ -69,6 +98,6 @@ const png = await page.screenshot({ type: "png" });
 await browser.close();
 await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(here, "share.jpg"));
 
-for (const f of ["favicon.png", "share.jpg"]) {
+for (const f of ["favicon.png", "share.jpg", "hero-mobile.webp"]) {
   console.log(f, Math.round(fs.statSync(path.join(here, f)).size / 1024) + " KB");
 }

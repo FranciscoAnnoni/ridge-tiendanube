@@ -37,6 +37,9 @@ export const FREE_SHIPPING_FROM = 130000;
 export const FREE_SHIPPING_ZONE = ""; // vacío = todo el país; si no, " en <zona>"
 // Favicon e imagen para compartir, subidos con ridge-src/brand/upload.mjs.
 const BRAND = readJson("ridge-src/brand/urls.json");
+// Foto del hero en escritorio: vive en el CDN como imagen del producto oculto
+// "[Sistema] Imágenes del sitio — NO BORRAR" (id 369264381).
+const HERO_LG = "https://dcdn-us.mitiendanube.com/stores/008/278/783/products/hero-home-e3da11b1e2a36da1e417901699029611.webp";
 const LOGO = fs.readFileSync(path.join(root, "ridge-src", "logo.svg"), "utf8").trim();
 
 const C = {
@@ -183,8 +186,11 @@ home.sections = {
         type: "code",
         settings: {
           code: `<style>${minCss(src("hero.css"))}</style>` + src("hero.html")
-            .replace("{{HERO_IMAGE_SM}}", `${HERO_BASE}-1024-1024.webp`)
-            .replace("{{HERO_IMAGE_LG}}", `${HERO_BASE}.webp`)
+            // Celular: recorte vertical propio (brand/make.mjs), no la horizontal achicada.
+            .replaceAll("{{HERO_IMAGE_SM}}", BRAND.heroMobile)
+            // Debajo, la miniatura embebida: se ve al instante mientras baja la buena.
+            .replace("{{HERO_IMAGE_SM_LQIP}}", src("brand/hero-mobile-lqip.txt").trim())
+            .replaceAll("{{HERO_IMAGE_LG}}", HERO_LG)
             .replaceAll("{{FEATURED_ID}}", String(FEATURED_PRODUCT_ID)),
           width: "fill",
         },

@@ -26,6 +26,14 @@ html::after {
   background: url("{{MARK_URI}}") center / contain no-repeat;
   animation: ridge-breathe 1.1s ease-in-out infinite, ridge-boot-auto 0.3s ease-out 5s forwards;
 }
+/* El header (64 px / 80 px desde 768) es igual en todas las páginas: al navegar
+   dentro del sitio el loading arranca debajo, así no desaparece y vuelve (se
+   veía como un parpadeo arriba). En la primera entrada de la sesión sí cubre
+   todo, porque la fuente del menú todavía no está en caché y saltaría.
+   .ridge-nav lo pone el script del <head> (head.html). */
+:root { --rh-h: 64px; }
+@media (min-width: 768px) { :root { --rh-h: 80px; } }
+html.ridge-nav::before { top: var(--rh-h); }
 html.ridge-ready::before, html.ridge-ready::after { opacity: 0; }
 html.ridge-done::before, html.ridge-done::after { display: none; }
 @keyframes ridge-breathe { 50% { filter: opacity(0.7); } }
@@ -48,8 +56,12 @@ html.ridge-done::before, html.ridge-done::after { display: none; }
 html, body { background: var(--r-bg) !important; color: var(--r-ink); }
 /* Reserva siempre el lugar de la barra de scroll: sin esto, al pasar de una página
    larga (home) a una corta (listado) o mientras carga, el ancho cambia ~15 px y el
-   loading centrado salta para el costado. */
-html { scrollbar-gutter: stable; }
+   loading centrado salta para el costado.
+   overflow-y: scroll además DIBUJA la barra siempre: con solo el gutter, en los
+   primeros cuadros de cada página (el loading se pinta apenas se lee el <head>,
+   todavía sin contenido) la barra no estaba y aparecía ~30 ms después — se veía
+   como un parpadeo en el borde derecho al recargar o cambiar de página. */
+html { scrollbar-gutter: stable; overflow-y: scroll; scrollbar-color: #2a3a4c #080c11; }
 body, button, input, select, textarea, .btn { font-family: "Geist", "Inter", Arial, sans-serif !important; }
 h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .page-header h1, .product-name, .js-product-name {
   font-family: "Geist", "Inter", Arial, sans-serif !important;

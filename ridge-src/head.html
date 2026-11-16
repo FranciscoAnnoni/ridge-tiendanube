@@ -5,8 +5,14 @@
      preconnect a gstatic ya lo pone layout.tpl).
      Favicon e imagen para compartir: las URLs salen de brand/urls.json. En las
      páginas de producto Tiendanube ya imprime su og:image antes que este, y
-     WhatsApp/Facebook usan el primero, así que ahí se ve la foto del producto. -->
+     WhatsApp/Facebook usan el primero, así que ahí se ve la foto del producto.
+     El script marca .ridge-nav si ya se entró al sitio en esta sesión: el
+     loading deja el header a la vista (ver ridge.css). El link "expect" hace
+     que Chrome no pinte la página nueva hasta tener el header, así el fundido
+     entre páginas nunca muestra un cuadro sin header. -->
 </style>
+<script>try{var s=sessionStorage;s.getItem("rv")&&document.documentElement.classList.add("ridge-nav");s.setItem("rv",1)}catch(e){}</script>
+<link rel="expect" href="#ridge-header" blocking="render">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080c11">
 <link rel="icon" type="image/png" sizes="192x192" href="{{FAVICON}}">
@@ -14,6 +20,5 @@
 <meta property="og:image" content="{{SHARE}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>

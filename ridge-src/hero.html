@@ -1,5 +1,7 @@
+<link rel="preload" as="image" href="{{HERO_IMAGE_SM}}" media="(max-width: 767px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{HERO_IMAGE_LG}}" media="(min-width: 768px)" fetchpriority="high">
 <section class="ridge-hero">
-  <div class="ridge-hero__bg" style="--ridge-hero-sm:url('{{HERO_IMAGE_SM}}');--ridge-hero-lg:url('{{HERO_IMAGE_LG}}')" role="img" aria-label="Pickup 4x4 equipada al atardecer en la montaña"></div>
+  <div class="ridge-hero__bg" style="--ridge-hero-sm:url('{{HERO_IMAGE_SM}}'),url('{{HERO_IMAGE_SM_LQIP}}');--ridge-hero-lg:url('{{HERO_IMAGE_LG}}')" role="img" aria-label="Pickup 4x4 equipada al atardecer en la montaña"></div>
   <div class="ridge-hero__shade"></div>
   <div class="ridge-hero__inner">
     <div class="ridge-hero__copy">
