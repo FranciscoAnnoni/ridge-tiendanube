@@ -175,7 +175,8 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 
 /* ---------- contacto: una sola columna, centrada ---------- */
 .template-contact .main-content .container { max-width: 640px !important; }
-.template-contact .main-content .grid { grid-template-columns: 1fr !important; }
+.template-contact .main-content .grid, .template-contact .main-content .d-grid { grid-template-columns: 1fr !important; width: 100%; }
+.template-contact .contact-form-container { width: 100% !important; max-width: none !important; }
 .template-contact .page-header-title { text-align: center; }
 .template-contact .g-recaptcha, .template-contact [class*="recaptcha"] { display: flex; justify-content: center; }
 .template-contact .main-content .container :has(> form) { width: 100% !important; max-width: none !important; flex: 1 1 100% !important; grid-column: 1 / -1 !important; }
