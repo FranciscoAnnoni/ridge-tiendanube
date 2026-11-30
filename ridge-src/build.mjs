@@ -7,6 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import * as reviews from "./reviews.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const src = (f) => fs.readFileSync(path.join(root, "ridge-src", f), "utf8");
@@ -160,7 +161,7 @@ footer.sections.ridge_js = {
     code: {
       type: "code",
       settings: {
-        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM, freeShippingZone: FREE_SHIPPING_ZONE })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
+        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM, freeShippingZone: FREE_SHIPPING_ZONE, reviewProductIds: [FEATURED_PRODUCT_ID], bullets: reviews.bullets })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
         width: "fill",
       },
     },
@@ -191,7 +192,8 @@ home.sections = {
             // Debajo, la miniatura embebida: se ve al instante mientras baja la buena.
             .replace("{{HERO_IMAGE_SM_LQIP}}", src("brand/hero-mobile-lqip.txt").trim())
             .replaceAll("{{HERO_IMAGE_LG}}", HERO_LG)
-            .replaceAll("{{FEATURED_ID}}", String(FEATURED_PRODUCT_ID)),
+            .replaceAll("{{FEATURED_ID}}", String(FEATURED_PRODUCT_ID))
+            .replace("{{RATING}}", reviews.heroRating()),
           width: "fill",
         },
       },
@@ -218,27 +220,35 @@ home.sections = {
     block_order: ["header_group", "products"],
   },
 };
-// Nosotros va en el home, debajo del hero (el menú lleva a /#nosotros).
-// "Comprá rápido" queda en la página pero oculto: de ahí sale el producto de
-// la tarjeta "Oferta destacada" del hero.
-home.sections.nosotros = {
+// Home: hero, productos y el muro de clientes (reviews.json). La historia
+// completa vive en la página /nosotros/ (pages.mjs); acá queda una línea.
+home.sections.resenas = {
   type: "custom",
   settings: { direction: "column", section_width: "full", vertical_padding: 0, horizontal_padding: 0 },
   blocks: {
     code: {
       type: "code",
-      settings: { code: `<section id="nosotros" class="ridge-about">${src("pages/nosotros.html")}</section>`, width: "fill" },
+      settings: { code: `<style>${minCss(src("reviews.css"))}</style>` + reviews.homeHtml(), width: "fill" },
     },
   },
   block_order: ["code"],
 };
-home.order = ["ridge_hero", "nosotros", "quick_buy"];
+// "Comprá rápido" queda oculto (header.css): de ahí sale la tarjeta del hero.
+home.order = ["ridge_hero", "resenas", "quick_buy"];
 writeJson("templates/pages/home.json", home);
 
 // ---------------------------------------------------------------- category
 const category = readJson("templates/pages/category.json");
 // La grilla solo acepta 4/5/6 columnas: las 3 de desktop las fuerza el CSS.
 Object.assign(category.sections.product_list.settings, { columns: "4", columns_mobile: "1", pagination: "classic" });
+// Reseñas de clientes debajo de la grilla de productos.
+category.sections.resenas = {
+  type: "custom",
+  settings: { direction: "column", section_width: "full", vertical_padding: 0, horizontal_padding: 0 },
+  blocks: { code: { type: "code", settings: { code: `<style>${minCss(src("reviews.css"))}</style>` + reviews.categoryHtml(), width: "fill" } } },
+  block_order: ["code"],
+};
+category.order = [...category.order.filter((s) => s !== "resenas"), "resenas"];
 writeJson("templates/pages/category.json", category);
 
 // ---------------------------------------------------------------- product
@@ -255,7 +265,9 @@ info.blocks.purchase_info.block_order = ["icon_shipping", "icon_security", "icon
 product.sections.ridge_product_css = {
   type: "custom",
   settings: { direction: "column", section_width: "full", vertical_padding: 0, horizontal_padding: 0 },
-  blocks: { code: { type: "code", settings: { code: `<style>${minCss(src("product.css"))}</style>`, width: "fill" } } },
+  blocks: { code: { type: "code", settings: { code: `<style>${minCss(src("product.css") + src("reviews.css"))}</style>` +
+    // HTML de las reseñas: no entra en el bloque de JS del footer (límite 50.000).
+    `<template id="rv-product">${reviews.productData().rating}${reviews.productData().wall}</template>`, width: "fill" } } },
   block_order: ["code"],
 };
 // El detalle de la variante F no tiene relacionados: solo el producto.

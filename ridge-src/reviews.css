@@ -1,0 +1,68 @@
+/* Muro de clientes (home) y reseñas en el detalle de producto. Va en el bloque
+   de reseñas del home y en el CSS del detalle. */
+
+.rv-section { max-width: 1152px; margin: 0 auto; padding: 48px 20px; }
+@media (min-width: 768px) { .rv-section { padding: 64px 48px; } }
+.rv-head { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+@media (min-width: 768px) { .rv-head { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+.rv-h2 { margin: 8px 0 0; font-size: 24px; font-weight: 800; line-height: 1.15; text-transform: uppercase; color: var(--r-ink); }
+@media (min-width: 768px) { .rv-h2 { font-size: 30px; } }
+
+.rv-stars { display: inline-flex; gap: 2px; }
+.rv-summary { display: flex; align-items: center; gap: 12px; }
+.rv-summary__avg { font-size: 32px; font-weight: 800; color: var(--r-ink); line-height: 1; }
+.rv-summary__count { display: block; font-size: 12px; color: var(--r-muted); }
+
+/* Reseñas: foto chica + texto al costado */
+.rv-list { display: grid; gap: 12px; }
+@media (min-width: 768px) { .rv-list { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+.rv-card { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 1px solid var(--r-line); border-radius: 16px; background: var(--r-surface); }
+/* La foto es un fondo: sin arrastrar, sin seleccionar, sin menú "guardar imagen". */
+.rv-card__photo { flex: none; width: 90px; height: 120px; border-radius: 10px; background: var(--r-line) center / cover no-repeat; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; pointer-events: none; }
+.rv-card__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rv-card__title { font-size: 15px; font-weight: 700; color: var(--r-ink); }
+.rv-card__body { margin: 0; font-size: 14px; line-height: 1.45; color: var(--r-ink-2); }
+.rv-card__who { margin-top: 2px; font-size: 12px; color: var(--r-muted); }
+.rv-ig { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 16px; border: 1px dashed var(--r-line); border-radius: 16px; font-size: 14px; color: var(--r-ink-2); }
+
+.rv-brand { padding-top: 0; }
+.rv-brand__line { margin: 0; padding-top: 40px; border-top: 1px solid var(--r-line); max-width: 640px; font-size: 18px; line-height: 1.4; color: var(--r-ink-2); }
+.rv-brand__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.rv-link { font-size: 14px; font-weight: 600; color: var(--r-primary-light) !important; }
+.rv-social { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--r-muted); }
+.rv-social a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--r-line); border-radius: 999px; color: var(--r-ink-2) !important; }
+.rv-social a:hover { border-color: var(--r-primary-light); color: var(--r-ink) !important; }
+
+/* Detalle de producto */
+.rv-rating { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 14px; color: var(--r-ink-2) !important; text-decoration: none !important; }
+.rv-rating strong { color: var(--r-ink); }
+.rv-bullets { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.rv-bullets li { display: flex; gap: 8px; font-size: 14px; line-height: 1.4; color: var(--r-ink-2); }
+.rv-bullets li::before { content: "✓"; color: var(--r-accent); font-weight: 700; }
+.rv-has-bullets .js-product-description > p { display: none; }
+.rv-details { margin-top: 20px; border: 1px solid var(--r-line); border-radius: 16px; }
+.rv-details > summary { display: flex; justify-content: space-between; align-items: center; padding: 16px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--r-ink); }
+.rv-details > summary::-webkit-details-marker { display: none; }
+.rv-details > summary span { transition: transform .2s; font-size: 18px; }
+.rv-details[open] > summary span { transform: rotate(45deg); }
+.rv-details .ridge-features__list { margin: 0; padding: 0 16px 16px; }
+#resenas { scroll-margin-top: 80px; }
+.rv-ig svg [fill="none"], .rv-social svg [fill="none"] { fill: none !important; }
+
+/* Estrellas con relleno parcial */
+.rv-star { position: relative; display: inline-block; flex: none; }
+.rv-star svg { display: block; }
+.rv-star__fill { position: absolute; top: 0; left: 0; bottom: 0; overflow: hidden; }
+
+/* Celular: las reseñas son un carrusel que se desliza de costado (con imán),
+   asomando la siguiente para que se entienda que hay más. */
+.rv-dots { display: none; }
+@media (max-width: 767px) {
+  .rv-list { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding: 0 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .rv-list::-webkit-scrollbar { display: none; }
+  .rv-card { flex: 0 0 86%; scroll-snap-align: start; }
+  .rv-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+  .rv-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--r-line); transition: width .2s, background .2s; }
+  .rv-dots span.is-on { width: 18px; background: var(--r-accent); }
+}
+.rv-section .rv-summary__avg { font-size: 32px !important; font-weight: 800 !important; line-height: 1 !important; color: var(--r-ink) !important; }

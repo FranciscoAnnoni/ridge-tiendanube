@@ -377,6 +377,7 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 
 /* ---------- home: sección Nosotros debajo del hero ---------- */
 html { scroll-behavior: smooth; }
+.template-home [id^="ns-section-quick_buy"] { display: none !important; }
 #nosotros { scroll-margin-top: 64px; }
 @media (min-width: 768px) { #nosotros { scroll-margin-top: 80px; } }
 /* Misma columna que el hero (.ridge-hero__inner): 1152 de ancho, 20 px de margen
@@ -386,7 +387,6 @@ html { scroll-behavior: smooth; }
 @media (min-width: 1024px) { .ridge-about .rp { padding-left: 64px; padding-right: 64px; } }
 .ridge-about .rp-title { max-width: 900px; }
 .ridge-about .rp-lead { max-width: 720px; }
-.template-home [id^="ns-section-quick_buy"] { display: none !important; }
 
 /* ---------- listado mobile: card sin botón, con flecha; imagen centrada ---------- */
 .ridge-chev { display: none; }

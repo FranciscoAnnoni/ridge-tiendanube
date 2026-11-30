@@ -1,0 +1,61 @@
+{
+  "_ayuda": "Reseñas del muro de clientes. 'foto' es un archivo dentro de prototype/clientes/ (ej. martin.jpg). Si la foto todavía no está, se muestra una de la tienda. 'estrellas' va de 1 a 5. Para sumar una reseña, copiá un bloque y cambiale los datos.",
+  "instagram": "@ridge.arg",
+  "resenas": [
+    {
+      "nombre": "Martín G.",
+      "ciudad": "Neuquén",
+      "vehiculo": "Toyota Hilux SRV",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Ni un bulto se movió en el ripio",
+      "texto": "Fuimos a Villa Pehuenia con la caja llena de camping. 300 km de ripio y llegó todo en su lugar. Se pone en un minuto y no hay que andar haciendo nudos.",
+      "foto": "cliente-1.jpg",
+      "fecha": "2026-11"
+    },
+    {
+      "nombre": "Lucía F.",
+      "ciudad": "Córdoba",
+      "vehiculo": "VW Amarok Highline",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Chau pulpos y sogas",
+      "texto": "Tenía mil pulpos que siempre se soltaban. Con la red tiro bolsos, conservadora y leña y queda todo firme. La uso todos los fines de semana para ir a las sierras.",
+      "foto": "cliente-2.jpg",
+      "fecha": "2026-10"
+    },
+    {
+      "nombre": "Diego R.",
+      "ciudad": "Mendoza",
+      "vehiculo": "VW Amarok V6",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Se nota la calidad",
+      "texto": "Los mosquetones son de metal en serio, nada de plástico. Vino con su bolsita para guardarla. Llegó en 3 días y bien embalado.",
+      "foto": "cliente-3.jpg",
+      "fecha": "2026-10"
+    },
+    {
+      "nombre": "Santiago P.",
+      "ciudad": "San Carlos de Bariloche",
+      "vehiculo": "Toyota Hilux GR-Sport",
+      "producto": "Red para caja",
+      "estrellas": 4,
+      "titulo": "La llevo siempre puesta",
+      "texto": "La uso para la leña y para llevar las tablas de esquí. Aguanta nieve y barro sin problema. Le doy 4 porque me hubiese gustado una medida más grande, pero cumple de sobra.",
+      "foto": "cliente-4.jpg",
+      "fecha": "2026-09"
+    },
+    {
+      "nombre": "Carolina M.",
+      "ciudad": "Salta",
+      "vehiculo": "Chevrolet S10",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Atención de diez",
+      "texto": "Tenía dudas con la medida para mi caja y me respondieron por WhatsApp al toque. Entra perfecta y la usamos para la mudanza de mi hija sin perder nada en la ruta.",
+      "foto": "cliente-5.jpg",
+      "fecha": "2026-09"
+    }
+  ]
+}

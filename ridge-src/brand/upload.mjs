@@ -30,7 +30,14 @@ async function api(method, url, body) {
 // que cambió).
 const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg", heroMobile: "ridge-hero-mobile.webp" };
 const local = { favicon: "favicon.png", share: "share.jpg", heroMobile: "hero-mobile.webp" };
-const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+// Fotos de clientes (miniaturas de brand/clientes/, para reviews.json).
+// "node ridge-src/brand/upload.mjs clientes" sube todas.
+for (const f of fs.readdirSync(path.join(here, "clientes")).filter((f) => /.(jpe?g|png|webp)$/i.test(f))) {
+  FILES["clientes/" + f] = "ridge-cliente-" + f;
+  local["clientes/" + f] = "clientes/" + f;
+}
+const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const only = args.flatMap((a) => (a === "clientes" ? Object.keys(FILES).filter((k) => k.startsWith("clientes/")) : [a]));
 const existing = await api("GET", `/products/${SYSTEM_PRODUCT}/images`);
 const urlsFile = path.join(here, "urls.json");
 const urls = fs.existsSync(urlsFile) ? JSON.parse(fs.readFileSync(urlsFile, "utf8")) : {};

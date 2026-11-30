@@ -443,6 +443,72 @@
     });
   }
 
+  // ------------------------------------------------------------ reseñas
+  // Estrellas bajo el título, 3 bullets en lugar del párrafo de descripción,
+  // "Conocé el producto" en un desplegable y el muro de reseñas antes. Los
+  // datos vienen de reviews.json: bullets en window.RIDGE, el HTML de las
+  // reseñas en <template id="rv-product"> (bloque CSS del detalle).
+  function productReviews() {
+    var R = window.RIDGE || {};
+    var name = document.querySelector(".js-product-name[data-store^='product-name-']");
+    if (!name || document.querySelector(".rv-rating")) return;
+    var id = Number(name.getAttribute("data-store").replace("product-name-", ""));
+    var bullets = R.bullets && R.bullets[id];
+    if (bullets && bullets.length) {
+      var desc = document.querySelector(".js-product-description");
+      if (desc) {
+        var ul = document.createElement("ul");
+        ul.className = "rv-bullets";
+        bullets.forEach(function (b) {
+          var li = document.createElement("li");
+          li.textContent = b;
+          ul.appendChild(li);
+        });
+        desc.parentNode.insertBefore(ul, desc);
+        document.body.classList.add("rv-has-bullets");
+      }
+      var list = document.querySelector(".ridge-features .ridge-features__list");
+      if (list) {
+        var det = document.createElement("details");
+        det.className = "rv-details";
+        det.innerHTML = "<summary>Detalle técnico, materiales e instalación <span>+</span></summary>";
+        list.parentNode.insertBefore(det, list);
+        det.appendChild(list);
+      }
+    }
+    var tpl = document.getElementById("rv-product");
+    if (!tpl || (R.reviewProductIds || []).indexOf(id) < 0) return;
+    var parts = tpl.content;
+    name.parentNode.insertBefore(parts.querySelector(".rv-rating").cloneNode(true), name.nextSibling);
+    var wall = parts.querySelector(".rv-section").cloneNode(true);
+    var features = document.querySelector(".ridge-features");
+    var single = document.querySelector("#single-product");
+    if (features) features.parentNode.insertBefore(wall, features);
+    else if (single) single.parentNode.insertBefore(wall, single.nextSibling);
+  }
+
+  // Carrusel de reseñas en el celular: el punto activo sigue a la tarjeta visible.
+  document.addEventListener(
+    "scroll",
+    function (e) {
+      var list = e.target;
+      if (!list.classList || !list.classList.contains("rv-list")) return;
+      var card = list.querySelector(".rv-card");
+      var dots = list.parentNode.querySelectorAll(".rv-dots span");
+      if (!card || !dots.length) return;
+      var i = Math.round(list.scrollLeft / (card.offsetWidth + 12));
+      dots.forEach(function (d, j) {
+        d.classList.toggle("is-on", j === Math.min(i, dots.length - 1));
+      });
+    },
+    true
+  );
+
+  // Fotos de clientes: sin menú contextual ("guardar imagen") sobre las reseñas.
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target.closest && e.target.closest(".rv-card")) e.preventDefault();
+  });
+
   // ------------------------------------------------------------ menú
   // Con pocos productos no hay subcategorías: en el menú del celular
   // "Productos" abre directo el listado en vez del subpanel de categorías.
@@ -580,7 +646,8 @@
     var name = item.querySelector(".js-item-name");
     var price = item.querySelector(".js-price-display");
     var compare = item.querySelector(".js-compare-price-display");
-    card.querySelectorAll("a").forEach(function (a) {
+    // Las estrellas (.ridge-feat__rating) llevan a las reseñas, no al producto.
+    card.querySelectorAll("a:not(.ridge-feat__rating)").forEach(function (a) {
       if (link) a.href = link.href;
     });
     var cardImg = card.querySelector("img");
@@ -596,7 +663,7 @@
     var waiting = false;
     function sync() {
       var qty = cartQty(id);
-      btn.textContent = qty > 0 ? "✓ " + qty + " · Ver" : "Agregar";
+      btn.querySelector(".ridge-feat__label").textContent = qty > 0 ? "✓ " + qty + " · Ver carrito" : "Agregar";
       if (qty > 0 && waiting) {
         waiting = false;
         openCart();
@@ -610,7 +677,7 @@
         return;
       }
       waiting = true;
-      btn.textContent = "Agregando…";
+      btn.querySelector(".ridge-feat__label").textContent = "Agregando…";
       add.click();
     });
     onCartChange(sync);
@@ -648,9 +715,7 @@
   }
 
   // ------------------------------------------------------------ después del loading
-  // /nosotros/ ahora vive en el home: se redirige a /#nosotros. Si se llega con
-  // un #ancla, se vuelve a posicionar cuando el loading ya se fue.
-  if (location.pathname.replace(/\/+$/, "") === "/nosotros") location.replace("/#nosotros");
+  // Si se llega con un #ancla, se vuelve a posicionar cuando el loading ya se fue.
   function afterBoot() {
     if (!location.hash) return;
     var target = document.getElementById(location.hash.slice(1));
@@ -733,6 +798,7 @@
     scrollBand();
     productPage();
     productDetail();
+    productReviews();
     hero();
     onCartChange(decorateItems);
     onCartChange(formatPrices);

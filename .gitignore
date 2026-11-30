@@ -1,1 +1,6 @@
 .nuvem
+
+# Prototipo: copia descargada de la web (se regenera con prototype/mirror.mjs)
+prototype/site/
+prototype/site-tema/
+prototype/serve.log

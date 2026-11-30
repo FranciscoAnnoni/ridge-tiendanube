@@ -1,0 +1,53 @@
+{
+  "_ayuda": "Reseñas de clientes (home + Red para caja). 'foto' es un archivo de ridge-src/brand/clientes/ (miniatura 240x320 sin datos del celular; se sube con node ridge-src/brand/upload.mjs clientes). 'nombre' y 'ciudad' son opcionales: si están vacíos se muestra solo la camioneta. 'estrellas' de 1 a 5, acepta medias (4.5). Los textos son BORRADORES: confirmarlos con cada cliente antes de publicar. Después: node ridge-src/build.mjs",
+  "instagram": "@ridge.arg",
+  "resenas": [
+    {
+      "nombre": "",
+      "ciudad": "",
+      "vehiculo": "Toyota Hilux",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "En la caja no se mueve nada",
+      "texto": "La uso todos los días con la Hilux: bolsos, la bici, las compras. Se engancha en los ganchos de la caja en un minuto y llega todo en su lugar.",
+      "foto": "hilux.jpg"
+    },
+    {
+      "nombre": "",
+      "ciudad": "",
+      "vehiculo": "VW Amarok V6",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Ideal cuando abro la lona",
+      "texto": "Cuando corro la lona para llevar cosas altas, la red las sujeta firme. Después la guardo en su bolsita y no ocupa lugar. Muy buena calidad.",
+      "foto": "amarok.jpg"
+    },
+    {
+      "nombre": "",
+      "ciudad": "",
+      "vehiculo": "Ford Ranger",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Se nota la calidad",
+      "texto": "Los mosquetones son de metal en serio, nada de plástico. Me fui a la costa con la caja llena y no tuve que parar a acomodar nada.",
+      "foto": "ranger.jpg"
+    },
+    {
+      "nombre": "",
+      "ciudad": "",
+      "vehiculo": "RAM",
+      "producto": "Red para caja",
+      "estrellas": 5,
+      "titulo": "Queda perfecta en la RAM",
+      "texto": "Estira bien y se adapta a lo que lleve, desde la conservadora hasta bolsos grandes. Me respondieron todas las dudas por WhatsApp antes de comprar.",
+      "foto": "ram.jpg"
+    }
+  ],
+  "bullets": {
+    "369263124": [
+      "Se estira al doble: sujeta desde una mochila hasta un sillón.",
+      "12 mosquetones de acero que no se sueltan en el ripio.",
+      "Se pone en segundos, sin herramientas."
+    ]
+  }
+}
