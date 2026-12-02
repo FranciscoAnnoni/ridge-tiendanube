@@ -28,8 +28,8 @@ async function api(method, url, body) {
 // (sin argumentos sube todo; cada subida cambia la URL, y WhatsApp/Google
 // tardan en refrescar la imagen para compartir, así que conviene subir solo lo
 // que cambió).
-const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg", heroMobile: "ridge-hero-mobile.webp" };
-const local = { favicon: "favicon.png", share: "share.jpg", heroMobile: "hero-mobile.webp" };
+const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg", heroMobile: "ridge-hero-mobile.webp", logoMail: "ridge-logo-mail.png" };
+const local = { favicon: "favicon.png", share: "share.jpg", heroMobile: "hero-mobile.webp", logoMail: "logo-blanco.png" };
 // Fotos de clientes (miniaturas de brand/clientes/, para reviews.json).
 // "node ridge-src/brand/upload.mjs clientes" sube todas.
 for (const f of fs.readdirSync(path.join(here, "clientes")).filter((f) => /.(jpe?g|png|webp)$/i.test(f))) {
