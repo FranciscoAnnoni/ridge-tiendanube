@@ -12,7 +12,7 @@ const cfg = JSON.parse(Buffer.from(fs.readFileSync(path.join(root, ".nuvem"), "u
 const API = `https://api.tiendanube.com/2025-03/${cfg["theme-api"].storeId}`;
 const headers = {
   Authentication: `bearer ${cfg["theme-api"].publicApiToken}`,
-  "User-Agent": "ridge-cli (franciscoannoni@gmail.com)",
+  "User-Agent": "ridge-cli",
   "Content-Type": "application/json",
 };
 
