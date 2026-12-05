@@ -110,7 +110,7 @@
 .template-product .product-info-description { display: none !important; }
 /* Sello de garantía (ridge.js → productGuarantee). */
 .template-product .ridge-guarantee { order: 1; display: flex; justify-content: center; margin: 20px 0 4px; }
-.template-product .ridge-guarantee img { width: 150px; height: auto; filter: drop-shadow(0 6px 18px rgba(245, 166, 35, 0.18)); }
+.template-product .ridge-guarantee img { width: 150px; height: auto; }
 @media (min-width: 768px) { .template-product .ridge-guarantee { justify-content: flex-start; } .template-product .ridge-guarantee img { width: 140px; } }
 .template-product .product-description-heading { font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.2em !important; color: var(--r-muted); }
 

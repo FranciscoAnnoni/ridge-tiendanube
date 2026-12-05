@@ -32,7 +32,9 @@ async function asset(url) {
   if (url.startsWith("//")) url = "https:" + url;
   if (done.has(url)) return done.get(url);
   const u = new URL(url);
-  const ext = (path.extname(u.pathname) || ".bin").slice(0, 8);
+  // Google Fonts (css2?family=…) no tiene extensión: sin ".css" el navegador
+  // no la acepta como hoja de estilos y la vista local sale con otra letra.
+  const ext = u.host === "fonts.googleapis.com" ? ".css" : (path.extname(u.pathname) || ".bin").slice(0, 8);
   const name = crypto.createHash("md5").update(url).digest("hex").slice(0, 12) + ext;
   const local = "/_assets/" + name;
   done.set(url, local);
