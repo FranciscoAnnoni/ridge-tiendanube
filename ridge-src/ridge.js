@@ -443,6 +443,20 @@
     });
   }
 
+  // ------------------------------------------------------------ garantía
+  // Sello "Garantía de 30 días" debajo del botón de compra y de la línea de
+  // envíos / compra protegida / devoluciones. La imagen la pasa build.mjs.
+  function productGuarantee() {
+    var src = (window.RIDGE || {}).guaranteeImg;
+    var row = document.querySelector(".template-product .product-purchase-info");
+    if (!src || !row || document.querySelector(".ridge-guarantee")) return;
+    var box = document.createElement("div");
+    box.className = "ridge-guarantee";
+    box.innerHTML =
+      '<img src="' + src + '" alt="Garantía de 30 días de devolución" width="360" height="360" loading="lazy" decoding="async">';
+    row.parentNode.insertBefore(box, row.nextSibling);
+  }
+
   // ------------------------------------------------------------ reseñas
   // Estrellas bajo el título, 3 bullets en lugar del párrafo de descripción,
   // "Conocé el producto" en un desplegable y el muro de reseñas antes. Los
@@ -799,6 +813,7 @@
     productPage();
     productDetail();
     productReviews();
+    productGuarantee();
     hero();
     onCartChange(decorateItems);
     onCartChange(formatPrices);

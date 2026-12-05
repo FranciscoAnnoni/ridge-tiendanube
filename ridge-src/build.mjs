@@ -161,7 +161,7 @@ footer.sections.ridge_js = {
     code: {
       type: "code",
       settings: {
-        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM, freeShippingZone: FREE_SHIPPING_ZONE, reviewProductIds: [FEATURED_PRODUCT_ID], bullets: reviews.bullets })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
+        code: `<script>window.RIDGE=${JSON.stringify({ featuredProductId: FEATURED_PRODUCT_ID, freeShippingFrom: FREE_SHIPPING_FROM, freeShippingZone: FREE_SHIPPING_ZONE, reviewProductIds: [FEATURED_PRODUCT_ID], bullets: reviews.bullets, guaranteeImg: BRAND.garantia || "/brand/garantia-30-dias.webp" })};\n${src("ridge.js").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim().replace("rl__mark", ""))}</script>`,
         width: "fill",
       },
     },

@@ -22,7 +22,9 @@ http
       p === "/prototype.css" || p === "/prototype.js" || p === "/reviews.json" || p.startsWith("/clientes/")
         ? path.join(here, p)
         : [resolve(path.join(here, "site-tema")), resolve(site)].find((f) => fs.existsSync(f)) || resolve(site);
-    if (!file.startsWith(here)) return res.writeHead(403).end();
+    // Imágenes nuevas que todavía no se subieron al CDN (build.mjs usa /brand/...).
+    if (p.startsWith("/brand/")) file = path.join(here, "..", "ridge-src", p);
+    if (!file.startsWith(here) && !file.startsWith(path.join(here, "..", "ridge-src", "brand"))) return res.writeHead(403).end();
     if (!fs.existsSync(file)) {
       // Lo que no está en la copia (carrito, APIs) va a la tienda real.
       res.writeHead(302, { Location: "https://www.ridge.com.ar" + req.url });

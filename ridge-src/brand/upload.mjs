@@ -22,14 +22,14 @@ async function api(method, url, body) {
   return text ? JSON.parse(text) : null;
 }
 
-// Uso:  node ridge-src/brand/upload.mjs [favicon] [share] [heroMobile]
+// Uso:  node ridge-src/brand/upload.mjs [favicon] [share] [heroMobile] [garantia]
 //       node ridge-src/build.mjs && tiendanube theme push
 //       node ridge-src/brand/upload.mjs --prune   (borra las versiones viejas)
 // (sin argumentos sube todo; cada subida cambia la URL, y WhatsApp/Google
 // tardan en refrescar la imagen para compartir, así que conviene subir solo lo
 // que cambió).
-const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg", heroMobile: "ridge-hero-mobile.webp", logoMail: "ridge-logo-mail.png" };
-const local = { favicon: "favicon.png", share: "share.jpg", heroMobile: "hero-mobile.webp", logoMail: "logo-blanco.png" };
+const FILES = { favicon: "ridge-favicon.png", share: "ridge-share.jpg", heroMobile: "ridge-hero-mobile.webp", logoMail: "ridge-logo-mail.png", garantia: "ridge-garantia-30-dias.webp" };
+const local = { favicon: "favicon.png", share: "share.jpg", heroMobile: "hero-mobile.webp", logoMail: "logo-blanco.png", garantia: "garantia-30-dias.webp" };
 // Fotos de clientes (miniaturas de brand/clientes/, para reviews.json).
 // "node ridge-src/brand/upload.mjs clientes" sube todas.
 for (const f of fs.readdirSync(path.join(here, "clientes")).filter((f) => /.(jpe?g|png|webp)$/i.test(f))) {

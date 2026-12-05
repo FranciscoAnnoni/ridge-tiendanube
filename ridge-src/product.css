@@ -108,6 +108,10 @@
 .template-product .product-purchase-info .icon-text-item-icon { width: 14px !important; min-width: 14px !important; }
 .template-product .product-purchase-info svg { width: 14px !important; height: 14px !important; color: var(--r-muted); }
 .template-product .product-info-description { display: none !important; }
+/* Sello de garantía (ridge.js → productGuarantee). */
+.template-product .ridge-guarantee { order: 1; display: flex; justify-content: center; margin: 20px 0 4px; }
+.template-product .ridge-guarantee img { width: 150px; height: auto; filter: drop-shadow(0 6px 18px rgba(245, 166, 35, 0.18)); }
+@media (min-width: 768px) { .template-product .ridge-guarantee { justify-content: flex-start; } .template-product .ridge-guarantee img { width: 140px; } }
 .template-product .product-description-heading { font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.2em !important; color: var(--r-muted); }
 
 .ridge-features { max-width: 1152px; margin: 48px auto 0; padding: 40px 20px 0; border-top: 1px solid var(--r-line); }
