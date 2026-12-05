@@ -86,7 +86,7 @@
     border-top: 1px solid var(--r-line);
     background: rgba(15, 23, 34, 0.95); backdrop-filter: blur(4px);
   }
-  .template-product { padding-bottom: calc(96px + 4vh); }
+  .template-product { padding-bottom: calc(96px + 2vh); }
 }
 
 /* ---------- detalle ---------- */
@@ -156,9 +156,9 @@
     font-size: 11px; color: var(--r-ink-2); text-align: left;
   }
   /* La barra fija llega hasta el borde y es opaca: no se ve el texto de atrás.
-     +4vh abajo: botón y texto de stock suben y no quedan bajo el botón de WhatsApp. */
+     +2vh abajo: botón y texto de stock suben y no quedan bajo el botón de WhatsApp. */
   .template-product .product-actions {
-    bottom: -2px !important; padding-bottom: calc(max(env(safe-area-inset-bottom), 12px) + 2px + 4vh) !important;
+    bottom: -2px !important; padding-bottom: calc(max(env(safe-area-inset-bottom), 12px) + 2px + 2vh) !important;
     background: #0f1722 !important; box-shadow: 0 -8px 16px rgba(8, 12, 17, 0.6);
   }
 }
