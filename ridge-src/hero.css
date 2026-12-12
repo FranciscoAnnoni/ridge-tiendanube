@@ -55,8 +55,8 @@
 .ridge-feat__rating strong { color: var(--r-ink); }
 .ridge-feat__rating:hover { color: var(--r-ink) !important; }
 html { scroll-behavior: smooth; }
-.ridge-feat__btn { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); transition: transform 0.2s, box-shadow 0.2s, filter 0.2s; }
-.ridge-feat__btn:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 0 28px 4px rgba(245, 166, 35, 0.45); }
+.ridge-feat__btn { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: filter 0.2s; }
+.ridge-feat__btn:hover { filter: brightness(1.08); }
 /* Mismo brillo que recorría el botón "Ver productos". */
 .ridge-feat__btn::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;

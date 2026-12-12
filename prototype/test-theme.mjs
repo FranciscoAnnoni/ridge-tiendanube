@@ -15,6 +15,8 @@ const prodCss = code(j("templates/pages/product.json"), "ridge_product_css");
 const homeBlock = code(j("templates/pages/home.json"), "resenas");
 const heroBlock = code(j("templates/pages/home.json"), "ridge_hero");
 const catBlock = code(j("templates/pages/category.json"), "resenas");
+const settingsData = j("config/settings_data.json").settings;
+const globalCss = settingsData.css_code.slice(settingsData.css_code.lastIndexOf("<style>") + 7);
 
 const site = path.join(import.meta.dirname, "site");
 const out = path.join(import.meta.dirname, "site-tema");
@@ -44,6 +46,9 @@ for (const file of pages) {
   let h = fs.readFileSync(file, "utf8")
     .replace('<script src="/prototype.js" defer></script>', "")
     .replace('<link rel="stylesheet" href="/prototype.css">', "");
+  // CSS global (settings.css_code) y colores de botones de la config: se agregan
+  // al final del <head> para pisar los que trae la copia de la web publicada.
+  h = h.replace("</head>", `<style>:root{--button-primary-background-color:${settingsData.button_primary_background_color};--button-primary-background:${settingsData.button_primary_background_color};--button-primary-color:${settingsData.button_primary_foreground_color};--button-primary-foreground-color:${settingsData.button_primary_foreground_color};--accent-color:${settingsData.accent_color};--label-primary-background:${settingsData.label_background_color}}${globalCss}</style></head>`);
   h = swapBlock(h, "ridge_js", footerJs);
   h = swapBlock(h, "ridge_header", headerBlock);
   if (rel.startsWith("productos" + path.sep) && rel !== path.join("productos", "index.html")) {

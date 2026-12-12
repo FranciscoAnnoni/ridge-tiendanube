@@ -51,7 +51,7 @@ const C = {
   primaryLight: "#4D84A8",
   ink: "#FFFFFF",
   inkMuted: "#7E8E9F",
-  accent: "#F5A623",
+  accent: "#E9A23B", // naranja = color principal (botones de compra)
 };
 
 // ---------------------------------------------------------------- settings
@@ -70,8 +70,8 @@ Object.assign(settings.settings, {
   footer_background_color: C.bg,
   footer_foreground_color: C.inkMuted,
   stock_foreground_color: C.accent,
-  button_primary_background_color: C.primary,
-  button_primary_foreground_color: C.ink,
+  button_primary_background_color: C.accent,
+  button_primary_foreground_color: C.bg,
   button_primary_style: "filled",
   button_primary_border_radius: 12,
   button_secondary_background_color: C.primaryLight,

@@ -42,7 +42,7 @@
 }
 .rh__link::after {
   content: ""; position: absolute; left: 0; bottom: -4px; height: 2px; width: 0;
-  border-radius: 999px; background: var(--r-primary-light); transition: width 0.2s ease-out;
+  border-radius: 999px; background: var(--r-accent); transition: width 0.2s ease-out;
 }
 .rh__link:hover::after { width: 100%; }
 .rh__icon {
@@ -151,9 +151,9 @@ body:not(.template-home) .main-content { padding-top: 64px; }
 #modal-cart .js-ajax-cart-total { color: var(--r-ink); font-size: 20px; font-weight: 800; }
 #modal-cart #go-to-checkout, #modal-cart [data-component="cart.checkout-button"] {
   width: 100%; margin-top: 16px; padding: 14px 24px; border: 0; border-radius: 12px !important;
-  background: linear-gradient(180deg, var(--r-primary-light), var(--r-primary) 55%, var(--r-primary-hover)) !important;
-  color: #fff !important; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  background: var(--r-accent) !important;
+  color: var(--r-bg) !important; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  box-shadow: none !important;
 }
 
 /* Barra "te faltan $X para el envío gratis" (FreeShippingProgress del prototipo). */
