@@ -1,0 +1,776 @@
+<p>&nbsp;</p>
+<!-- ================================================================
+ RIDGE 4x4 — LANDING TIENDANUBE — RED PARA CAJA
+ Pegar TODO en la descripción del producto (modo HTML / código < >)
+ - CSS inyectado por JS (esquiva el sanitizador de Tienda Nube)
+ - Barra sticky que usa el botón nativo "Agregar al carrito"
+ - Corrige el aviso contradictorio "¡Última unidad!" cuando hay más stock
+ Editá solo el bloque RIDGE = { ... } de abajo.
+================================================================ -->
+<div id="ridgeLandingMount"></div>
+<script>
+(function(){
+  if (window.RIDGE_LANDING_MOUNTED) return;
+  window.RIDGE_LANDING_MOUNTED = true;
+
+  /* ======================= CONFIG ======================= */
+  var RIDGE = {
+    producto: "Red para caja RIDGE",
+    precio: "$89.999",              // se reemplaza por el precio real de la página si lo encuentra
+    precioViejo: "$120.000",
+    precioTransferencia: "$80.999",
+    despacho: "Stock disponible · Despacho en 24/48 h",
+    whatsapp: "541136692718",
+    garantia: "30 días",            // Vacío = no se muestra la garantía
+    // Videos de Instagram: pegá los links de los Reels/posts (uno por línea, entre comillas y con coma)
+    // ej: "https://www.instagram.com/reel/ABC123xyz/",
+    instagram: [
+      "https://www.instagram.com/reel/Dga74ZVO6TN/",
+      "https://www.instagram.com/reel/DgI8M5FBv3x/",
+      "https://www.instagram.com/reel/DgF1ze9uC3P/"
+    ],
+    // Videos MP4 de cada Reel, en el mismo orden (link directo terminado en .mp4).
+    // Si un Reel tiene MP4, se ve como reproductor limpio; si no, con el recuadro de Instagram.
+    videos: [
+      "https://i.imgur.com/AILqF4V.mp4",
+      "https://i.imgur.com/9aDiHdU.mp4",
+      "https://i.imgur.com/b7C3yO3.mp4"
+    ],
+    instagramUsuario: "ridge.arg",           // ej: "ridge.4x4" (sin @). Vacío = no muestra el botón "Seguinos"
+    // Fotos de las animaciones (imgur). Bolsa, red y mosquetón sobre fondo blanco liso.
+    piezas: {
+      bolsa: "https://i.imgur.com/4BqQcV9l.png",
+      red: "https://i.imgur.com/z2rLw1Kl.png",
+      mosqueton: "https://i.imgur.com/SwEqSwPl.png",
+      detalles: [
+        "https://i.imgur.com/9Awcv6Dl.png",
+        "https://i.imgur.com/v3NWS0Ql.png",
+        "https://i.imgur.com/zCWwxPDl.png",
+        "https://i.imgur.com/YwTtuEll.png"
+      ]
+    },
+    img: {
+      // Verificá que cada link sea la foto correcta (están en la galería del producto)
+      kit:      "https://dcdn-us.mitiendanube.com/stores/008/278/783/products/designer-8-7ffbbaee7fe9b94c5317903752892685-1024-1024.webp",
+      medidas:  "https://dcdn-us.mitiendanube.com/stores/008/278/783/products/2-foto-8d8eeb11da2e960e9b17946069150523-1024-1024.webp",
+      detalle:  "https://dcdn-us.mitiendanube.com/stores/008/278/783/products/3-foto-4883aa2206d57e636017946069151152-1024-1024.webp"
+    },
+    // Reseñas reales de clientes (foto: link o imagen embebida)
+    resenas: [
+      { titulo:"En la caja no se mueve nada", texto:"La uso todos los días con la Hilux: bolsos, la bici, las compras. Se engancha en los ganchos de la caja en un minuto y llega todo en su lugar.", vehiculo:"Toyota Hilux", estrellas:5,
+        foto:"data:image/jpeg;base64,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" },
+      { titulo:"Ideal cuando abro la lona", texto:"Cuando corro la lona para llevar cosas altas, la red las sujeta firme. Después la guardo en su bolsita y no ocupa lugar. Muy buena calidad.", vehiculo:"VW Amarok V6", estrellas:5,
+        foto:"data:image/jpeg;base64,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" },
+      { titulo:"Se nota la calidad", texto:"Los mosquetones son de metal en serio, nada de plástico. Me fui a la costa con la caja llena y no tuve que parar a acomodar nada.", vehiculo:"Ford Ranger", estrellas:5,
+        foto:"data:image/jpeg;base64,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" },
+      { titulo:"Queda perfecta en la RAM", texto:"Estira bien y se adapta a lo que lleve, desde la conservadora hasta bolsos grandes. Me respondieron todas las dudas por WhatsApp antes de comprar.", vehiculo:"RAM", estrellas:5,
+        foto:"data:image/jpeg;base64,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" },
+    ],
+    // Productos relacionados: poné mostrar:true cuando tengan precio y stock
+    relacionados: [
+      { mostrar:false, nombre:"Linga de fuerza", precio:"", url:"/productos/linga-de-fuerza/",
+        img:"https://dcdn-us.mitiendanube.com/stores/008/278/783/products/gemini_generated_image_34s73l34s73l34s7-1-8a72b40c7794a3e72f17946382726503-480-0.webp" },
+      { mostrar:false, nombre:"Desinfladores de neumáticos", precio:"", url:"/productos/desinfladores-de-neumaticos/", img:"" }
+    ]
+  };
+  /* ===================================================== */
+
+  // Fuentes
+  if (!document.getElementById('ridge-fonts')) {
+    var lf = document.createElement('link');
+    lf.id = 'ridge-fonts'; lf.rel = 'stylesheet';
+    lf.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&family=Barlow:wght@400;500;600&display=swap';
+    document.head.appendChild(lf);
+  }
+
+  var css = `
+  .rdg{--bg:#0b1016;--card:#121922;--line:#1f2a36;--acc:#e9a23b;--slate:#5b6b7c;--tx:#eef2f6;--mu:#9aa7b4;
+    font-family:'Barlow',system-ui,sans-serif;color:var(--tx);background:var(--bg);border-radius:14px;overflow:hidden;margin:8px 0 24px;line-height:1.5;text-align:left}
+  .rdg *{box-sizing:border-box}
+  .rdg img{max-width:100%;display:block}
+  .rdg .h{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.5px;line-height:1;margin:0}
+  .rdg .eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--mu);font-size:13px;margin:0 0 8px}
+  .rdg .bar{width:90px;height:4px;background:var(--acc);margin:12px 0 0;transform:skewX(-20deg)}
+  .rdg section{padding:28px 16px;border-top:1px solid var(--line)}
+  .rdg section:first-child{border-top:0}
+  .rdg .acc{color:var(--acc)}
+  .rdg .hero{background:radial-gradient(120% 90% at 100% 0%,rgba(233,162,59,.16),transparent 55%),var(--bg);padding-top:30px}
+  .rdg .hero .h{font-size:36px}
+  .rdg .t2{font-size:28px}
+  .rdg .hero p.sub{color:var(--mu);font-size:15px;margin:12px 0 16px;max-width:520px}
+  .rdg .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .rdg .chip{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:9px 10px}
+  .rdg .chip b{display:block;font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-size:21px;line-height:1}
+  .rdg .chip span{font-size:13px;color:var(--mu)}
+  .rdg .trust{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 8px;padding:14px 16px;background:#0e141c}
+  .rdg .trust div{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;line-height:1.2}
+  .rdg .trust i{font-style:normal;width:26px;height:26px;border-radius:50%;background:rgba(233,162,59,.15);color:var(--acc);display:grid;place-items:center;font-size:13px;flex:none}
+  .rdg .img-card{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-top:16px;background:#fff}
+  .rdg .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .rdg .tags span{font-size:13px;font-weight:600;padding:6px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+  .rdg .feat{display:grid;gap:10px;margin-top:18px}
+  .rdg .feat div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .rdg .feat b{font-family:'Barlow Condensed';font-style:italic;font-weight:800;text-transform:uppercase;font-size:19px;display:block;color:var(--acc)}
+  .rdg .feat span{color:var(--mu);font-size:14px}
+  .rdg table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+  .rdg th,.rdg td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}
+  .rdg th:first-child,.rdg td:first-child{text-align:left;color:var(--mu)}
+  .rdg th{font-family:'Barlow Condensed';font-style:italic;font-weight:800;text-transform:uppercase;font-size:16px}
+  .rdg td.y{color:var(--acc);font-weight:700}
+  .rdg td.n{color:#5d6a77}
+  .rdg th.r{color:var(--acc);background:rgba(233,162,59,.08);border-radius:8px 8px 0 0}
+  .rdg td.y{background:rgba(233,162,59,.05)}
+  .rdg .inc{display:grid;gap:8px;margin-top:14px}
+  .rdg .inc div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+  .rdg .inc b{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:24px;color:var(--acc);min-width:26px;text-align:center}
+  .rdg .uses{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+  .rdg .use{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:'Barlow Condensed';font-style:italic;font-weight:800;text-transform:uppercase;font-size:16px;transition:border-color .2s}
+  .rdg .use:hover{border-color:var(--acc)}
+  .rdg .use .ic{font-size:20px;font-style:normal}
+  .rdg .use b{display:block;font-family:'Barlow Condensed';font-style:italic;font-weight:800;text-transform:uppercase;font-size:18px;margin:6px 0 2px}
+  .rdg .use span{font-size:13px;color:var(--mu)}
+  .rdg .steps{counter-reset:s;display:grid;gap:8px;margin-top:14px}
+  .rdg .step{position:relative;padding:12px 12px 12px 54px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:15px}
+  .rdg .step:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%) skewX(-10deg);width:30px;height:30px;background:var(--acc);color:#0b1016;font-family:'Barlow Condensed';font-weight:900;font-size:22px;display:grid;place-items:center;border-radius:6px}
+  .rdg .step b{display:block}
+  .rdg .step span{color:var(--mu);font-size:14px}
+  .rdg .guar{display:flex;gap:16px;align-items:center;background:linear-gradient(90deg,rgba(233,162,59,.14),transparent);border:1px solid rgba(233,162,59,.35);border-radius:12px;padding:18px}
+  .rdg .guar .big{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:40px;color:var(--acc);line-height:1}
+  .rdg details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+  .rdg summary{list-style:none;cursor:pointer;padding:12px 40px 12px 12px;font-weight:600;font-size:15px;position:relative}
+  .rdg summary::-webkit-details-marker{display:none}
+  .rdg summary:after{content:'+';position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--acc);font-size:22px;transition:transform .2s}
+  .rdg details[open] summary:after{transform:translateY(-50%) rotate(45deg)}
+  .rdg details p{margin:0;padding:0 12px 12px;color:var(--mu);font-size:14px}
+  .rdg .wa{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(233,162,59,.08);border:1px solid rgba(233,162,59,.4);border-radius:10px;padding:12px;margin-top:12px;color:var(--tx)!important;text-decoration:none!important;font-size:14px}
+  .rdg .wa b{color:var(--acc);white-space:nowrap}
+  .rdg .btn{display:inline-block;background:var(--acc);color:#0b1016!important;text-decoration:none!important;font-family:'Barlow Condensed';font-style:italic;font-weight:900;text-transform:uppercase;font-size:18px;padding:12px 20px;border-radius:8px;border:0;cursor:pointer;letter-spacing:.5px}
+  .rdg .btn.ghost{background:transparent;color:var(--acc)!important;border:1.5px solid var(--acc)}
+  .rdg .rel{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+  .rdg .rel a{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--tx)!important;text-decoration:none!important;transition:border-color .2s}
+  .rdg .rel a:hover{border-color:var(--acc)}
+  .rdg .rel img{aspect-ratio:1;object-fit:cover;width:100%;background:#fff}
+  .rdg .rel div{padding:10px}
+  .rdg .rel b{display:block;font-size:14px}
+  .rdg .rel span{color:var(--acc);font-weight:700;font-size:14px}
+  .rdg-ig{border-radius:14px;overflow:hidden;margin:16px 0;width:100%}
+  .rdg-ig section{padding:22px 0 22px 16px!important}
+  .rdg-ig .ig-cta{padding-right:16px}
+  .rdg .ig-wrap{position:relative;margin-top:18px}
+  .rdg .ig{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
+  .rdg .ig::-webkit-scrollbar{display:none}
+  .rdg .ig-item{flex:0 0 78%;max-width:320px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:420px}
+  .rdg .ig-item .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:100%!important;border:0!important;border-radius:0!important}
+  .rdg .ig-item.vp{position:relative;display:block;aspect-ratio:9/16;min-height:0;background:#000;border-color:var(--line);text-decoration:none!important}
+  .rdg .vp video{width:100%;height:100%;object-fit:cover;display:block}
+  .rdg .vp:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 70%,rgba(0,0,0,.6));pointer-events:none}
+  .rdg .vp-top,.rdg .vp-bot{position:absolute;left:12px;z-index:2;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .rdg .vp-top{top:12px}
+  .rdg .vp-bot{bottom:12px;background:var(--acc);color:#0b1016;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;transition:transform .2s}
+  .rdg .vp:hover .vp-bot{transform:translateY(-2px)}
+  .rdg .ig-load{display:grid;place-items:center;height:420px;color:var(--mu);font-size:14px}
+  .rdg .ig-arr{position:absolute;top:45%;width:40px;height:40px;border-radius:50%;border:1px solid var(--acc);background:rgba(8,12,17,.9);color:var(--acc);font-size:20px;cursor:pointer;display:grid;place-items:center;z-index:2}
+  .rdg .ig-arr.l{left:-6px}.rdg .ig-arr.r{right:4px}
+  @media(max-width:759px){.rdg .ig-arr{display:none}}
+  .rdg .ig-cta{text-align:center;margin-top:16px}
+  .rdg .fin{text-align:center;background:radial-gradient(100% 120% at 50% 100%,rgba(233,162,59,.15),transparent 60%)}
+  .rdg .fin .h{font-size:30px}
+  .rdg .fin .small{font-size:13px;margin:12px 0 0}
+  .rdg .fin .btn{width:100%;max-width:340px}
+  .rdg .fin p{color:var(--mu);margin:8px 0 14px}
+  .rdg .rv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  .rdg .score{display:flex;align-items:center;gap:8px}
+  .rdg .score b{font-family:'Barlow Condensed';font-weight:800;font-size:34px;line-height:1}
+  .rdg .score small{display:block;color:var(--mu);font-size:12px}
+  .rdg .stars{color:var(--acc);letter-spacing:1px;font-size:14px}
+  .rdg .revs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:0 16px 6px;scrollbar-width:none}
+  .rdg .revs::-webkit-scrollbar{display:none}
+  .rdg .rev{flex:0 0 86%;scroll-snap-align:start;display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .rdg .rev img{width:72px;height:96px;object-fit:cover;border-radius:8px;flex:none;background:#1a222c}
+  .rdg .rev b{display:block;font-size:15px;margin:2px 0 4px}
+  .rdg .rev p{margin:0;font-size:13.5px;line-height:1.4;color:#d6dde4}
+  .rdg .rev small{display:block;color:var(--mu);font-size:12px;margin-top:6px}
+  .rdg .swipe{color:var(--mu);font-size:12px;margin-top:8px}
+  .rdg .revs{scroll-behavior:smooth}
+  .rdg .rv-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+  .rdg .rv-dots button{width:8px;height:8px;border-radius:8px;border:0;padding:0;background:#2a3542;cursor:pointer;transition:width .3s,background .3s}
+  .rdg .rv-dots button.on{width:22px;background:var(--acc)}
+  @media(min-width:760px){.rdg .revs{margin:18px 0 0;padding:0 0 6px}.rdg .rev{flex:0 0 calc(50% - 5px)}}
+
+  .rdg .mq{background:var(--acc);color:#0b1016;overflow:hidden;transform:skewY(-1.2deg);margin:10px 0 6px}
+  .rdg .mq-in{display:flex;gap:18px;white-space:nowrap;padding:10px 0;animation:rdgmq 28s linear infinite;font-family:'Barlow Condensed';font-style:italic;font-weight:900;text-transform:uppercase;font-size:20px;width:max-content}
+  .rdg .mq-in i{font-style:normal;opacity:.6}
+  @keyframes rdgmq{to{transform:translateX(-33.333%)}}
+  .rdg-buy-on > :not(#rdgBuy):not(.rdg-ig):not(.modal):not(.modal-overlay){display:none!important}
+  #rdgBuy{--acc:#e9a23b;--card:#121922;--line:#1f2a36;--mu:#9aa7b4;font-family:'Barlow',system-ui,sans-serif;color:#eef2f6}
+  #rdgBuy *{box-sizing:border-box}
+  #rdgBuy .eb{font-family:'Barlow Condensed';font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--acc);font-size:13px;margin:0 0 4px}
+  #rdgBuy h1{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:38px;line-height:1;margin:0 0 8px;color:#fff}
+  #rdgBuy .rt{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);cursor:pointer;margin-bottom:14px;background:none;border:0;padding:0}
+  #rdgBuy .rt b{color:var(--acc);letter-spacing:1px}
+  #rdgBuy .of{display:flex;align-items:center;gap:12px;border:1.5px solid var(--acc);background:linear-gradient(135deg,rgba(233,162,59,.12),rgba(233,162,59,.02));border-radius:12px;padding:14px;position:relative}
+  #rdgBuy .of .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;flex:none}
+  #rdgBuy .of .dot:after{content:'';width:8px;height:8px;border-radius:50%;background:var(--acc)}
+  #rdgBuy .of .l{flex:1;min-width:0}
+  #rdgBuy .of .l b{display:block;font-size:15px}
+  #rdgBuy .of .l span{font-size:12.5px;color:var(--mu)}
+  #rdgBuy .of .r{text-align:right}
+  #rdgBuy .of .p{font-family:'Barlow Condensed';font-weight:800;font-size:30px;line-height:1;color:#fff}
+  #rdgBuy .of s{display:block;color:#6b7884;font-size:13px}
+  #rdgBuy .of .off{position:absolute;top:-10px;right:12px;background:var(--acc);color:#0b1016;font-weight:800;font-size:11px;padding:2px 8px;border-radius:20px;letter-spacing:.5px}
+  #rdgBuy .row{display:flex;gap:8px;margin-top:12px}
+  #rdgBuy .qty{display:flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:10px;flex:none}
+  #rdgBuy .qty button{width:38px;height:52px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+  #rdgBuy .qty span{min-width:22px;text-align:center;font-weight:700}
+  #rdgBuy .cta{flex:1;background:var(--acc);color:#0b1016;border:0;border-radius:10px;font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:18px;white-space:nowrap;padding:0 10px;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;box-shadow:0 8px 24px rgba(233,162,59,.25);transition:transform .15s}
+  #rdgBuy .cta:active{transform:scale(.98)}
+  #rdgBuy .tr{margin-top:10px;border:1px solid rgba(233,162,59,.35);background:rgba(233,162,59,.07);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:var(--mu)}
+  #rdgBuy .tr b{color:var(--acc);font-size:20px;font-family:'Barlow Condensed';font-weight:800;margin:0 4px}
+  #rdgBuy .stk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin-top:10px}
+  #rdgBuy .stk:before{content:'';width:8px;height:8px;border-radius:50%;background:#3ccf6e;box-shadow:0 0 0 3px rgba(60,207,110,.2)}
+  #rdgBuy details{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:10px}
+  #rdgBuy summary{list-style:none;cursor:pointer;padding:12px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+  #rdgBuy summary::-webkit-details-marker{display:none}
+  #rdgBuy summary:after{content:'+';color:var(--acc);font-size:18px;line-height:1}
+  #rdgBuy details[open] summary:after{content:'–'}
+  #rdgBuy details .in{padding:0 12px 12px}
+  #rdgBuy .tg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  #rdgBuy .tg div{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font-size:12px;color:var(--mu);line-height:1.25}
+  #rdgBuy .tg i{font-style:normal;color:var(--acc);font-size:17px}
+  #rdgBuy .tg b{display:block;color:#fff;font-size:13px}
+  .rdg-badge{position:absolute;bottom:12px;background:rgba(8,12,17,.82);backdrop-filter:blur(4px);color:#fff;border-radius:10px;padding:7px 10px;font-family:'Barlow',sans-serif;font-size:11px;line-height:1.15;z-index:3;pointer-events:none}
+  .rdg-badge b{display:block;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:19px;color:#e9a23b}
+  .rdg-badge.l{left:12px}.rdg-badge.r{right:12px;text-align:right}
+  @media(min-width:760px){#rdgBuy h1{font-size:46px}#rdgBuy .cta{font-size:21px}#rdgBuy .tg{grid-template-columns:repeat(4,1fr)}#rdgBuy .tg div{flex-direction:column;text-align:center;align-items:center}}
+
+  .rdg .dim-stage{position:relative;margin-top:16px;border-radius:14px;background:radial-gradient(90% 90% at 50% 40%,#f4f2ee,#dedad3);overflow:hidden}
+  .rdg .dim-svg{display:block;width:100%;height:auto}
+  .rdg .dim-state{position:absolute;top:12px;left:12px;background:#0b1016;color:#fff;font-family:'Barlow Condensed';font-style:italic;font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:.5px;padding:4px 10px;border-radius:6px;z-index:2;transition:background .3s,color .3s}
+  .rdg .dim-state.on{background:var(--acc);color:#0b1016}
+  .rdg .dets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .rdg .det{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .25s,transform .25s}
+  .rdg .det:hover{border-color:var(--acc);transform:translateY(-3px)}
+  .rdg .det-img{position:relative;background:#efede9;overflow:hidden}
+  .rdg .det-ph{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;transform:scale(1.02);transition:transform .6s}
+  .rdg .det:hover .det-ph{transform:scale(1.12)}
+  .rdg .rv.on .det-ph{animation:rdgkb 9s ease-in-out infinite alternate}
+  .rdg .det:nth-child(2) .det-ph{animation-delay:-2s}.rdg .det:nth-child(3) .det-ph{animation-delay:-4s}.rdg .det:nth-child(4) .det-ph{animation-delay:-6s}
+  @keyframes rdgkb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+  .rdg .det-n{position:absolute;top:8px;left:8px;background:var(--acc);color:#0b1016;font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-size:15px;padding:2px 8px;border-radius:6px}
+  .rdg .det b{display:block;padding:10px 12px 0;font-family:'Barlow Condensed';font-style:italic;font-weight:800;text-transform:uppercase;font-size:16px;line-height:1.1}
+  .rdg .det small{display:block;padding:3px 12px 12px;color:var(--mu);font-size:12.5px;line-height:1.3}
+  .rdg .kit-stage{position:relative;margin-top:16px;aspect-ratio:1/1;border-radius:14px;overflow:hidden;isolation:isolate;background:radial-gradient(80% 70% at 50% 35%,#ffffff,#e4e1dc)}
+  .rdg .k-it{position:absolute;opacity:0;will-change:transform,opacity;mix-blend-mode:multiply;display:block;max-width:none}
+  .rdg .k-net{width:74%;left:13%;top:-2%}
+  .rdg .k-car{width:12%}
+  .rdg .k-bag{position:absolute;width:49%;left:25.5%;top:56.5%;z-index:3;mix-blend-mode:multiply;display:block;max-width:none}
+  .rdg .k-lab{position:absolute;z-index:4;background:#0b1016;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;opacity:0;white-space:nowrap}
+  .rdg .k-lab:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:middle}
+  .rdg .k-l1{top:3%;left:50%;transform:translateX(-50%)}
+  .rdg .k-l2{bottom:2.5%;left:3%}
+  .rdg .k-l3{bottom:2.5%;right:3%}
+  .rdg .kit-stage.play .k-it{animation:rdgout 8s cubic-bezier(.3,.7,.3,1) infinite}
+  .rdg .kit-stage.play .k-bag{animation:rdgbag 8s ease-in-out infinite}
+  .rdg .kit-stage.play .k-lab{animation:rdglab 8s ease infinite}
+  .rdg .kit-stage.play .k-l2{animation-delay:.25s}.rdg .kit-stage.play .k-l3{animation-delay:.5s}
+  @keyframes rdgout{0%,10%{transform:translate(var(--dx),var(--dy)) scale(.12) rotate(var(--r,0deg));opacity:0}13%{opacity:1}26%,70%{transform:none;opacity:1}84%{opacity:1}88%,100%{transform:translate(var(--dx),var(--dy)) scale(.12) rotate(var(--r,0deg));opacity:0}}
+  @keyframes rdgbag{0%,8%,30%,66%,92%,100%{transform:none}12%,86%{transform:scale(1.06,.94)}18%,80%{transform:scale(.97,1.03)}}
+  @keyframes rdglab{0%,28%{opacity:0;margin-top:6px}34%,66%{opacity:1;margin-top:0}72%,100%{opacity:0}}
+  @media(min-width:760px){.rdg .dets{grid-template-columns:repeat(4,1fr)}}
+  /* Oculta el bloque de reseñas viejo que arma la plantilla de la tienda */
+  .rv-section,.rv-rating{display:none!important}
+  .rdg .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+  .rdg .rv.on{opacity:1;transform:none}
+  @media(min-width:760px){
+    .rdg section{padding:48px 40px}
+    .rdg .hero .h{font-size:54px}
+    .rdg .t2{font-size:36px}
+    .rdg .chips{grid-template-columns:repeat(4,1fr)}
+    .rdg .trust{grid-template-columns:repeat(4,1fr);padding:18px 40px}
+
+    .rdg .uses{grid-template-columns:repeat(4,1fr)}
+    .rdg .steps{grid-template-columns:repeat(3,1fr)}
+    .rdg .fin .h{font-size:40px}
+    .rdg .rel{grid-template-columns:repeat(4,1fr)}
+    .rdg .two{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+    .rdg .two .img-card{margin-top:0}
+  }
+  #rdgSticky{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(8,12,17,.96);backdrop-filter:blur(8px);border-top:1px solid #1f2a36;
+    display:flex;align-items:center;gap:12px;padding:10px 14px;transform:translateY(110%);transition:transform .35s;font-family:'Barlow',sans-serif;color:#eef2f6}
+  #rdgSticky.on{transform:none}
+  #rdgSticky img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#fff;flex:none}
+  #rdgSticky .t{flex:1;min-width:0;line-height:1.2}
+  #rdgSticky .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rdgSticky .t span{font-size:13px;color:#e9a23b;font-weight:600}
+  #rdgSticky .t s{color:#6b7884;font-size:12px;margin-right:6px}
+  #rdgSticky button{background:#e9a23b;color:#0b1016;border:0;border-radius:8px;padding:12px 16px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:17px;text-transform:uppercase;cursor:pointer;flex:none}
+  `;
+  var st = document.getElementById('ridge-landing-css');
+  if (!st) { st = document.createElement('style'); st.id = 'ridge-landing-css'; document.head.appendChild(st); }
+  st.textContent = css;
+
+  // Precio real de la página (si existe)
+  var priceEl = document.querySelector('.js-price-display, #price_display, [data-product-price]');
+  if (priceEl && /\$\s?\d/.test(priceEl.textContent)) RIDGE.precio = priceEl.textContent.trim().replace(/,00$/, '');
+
+  var wa = 'https://wa.me/' + RIDGE.whatsapp + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre la Red para caja RIDGE');
+
+  var rel = RIDGE.relacionados.filter(function(p){ return p.mostrar; });
+
+  var igHtml = (RIDGE.instagram.length ?
+    '<section class="rv">'+
+      '<h3 class="h t2">Mirala <span class="acc">en acción</span></h3>'+
+      '<div class="bar"></div>'+
+      '<div class="ig-wrap">'+
+        (RIDGE.instagram.length > 1 ? '<button type="button" class="ig-arr l" data-ig="-1">‹</button><button type="button" class="ig-arr r" data-ig="1">›</button>' : '')+
+        '<div class="ig">'+ RIDGE.instagram.map(function(u, i){
+          var url = u.split('?')[0].replace(/\/?$/, '/');
+          var mp4 = (RIDGE.videos || [])[i];
+          if (mp4) {
+            return '<a class="ig-item vp" href="'+url+'" target="_blank" rel="noopener" aria-label="Ver el video en Instagram">'+
+              '<video src="'+mp4+'" muted loop playsinline preload="metadata"></video>'+
+              '<span class="vp-top"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'+(RIDGE.instagramUsuario?'@'+RIDGE.instagramUsuario:'Instagram')+'</span>'+
+              '<span class="vp-bot">Ver en Instagram ↗</span></a>';
+          }
+          return '<div class="ig-item"><blockquote class="instagram-media" data-instgrm-permalink="'+url+'?utm_source=ig_embed" data-instgrm-version="14"><div class="ig-load">Cargando video…</div></blockquote></div>';
+        }).join('') +'</div>'+
+      '</div>'+
+      (RIDGE.instagramUsuario ? '<div class="ig-cta"><a class="btn ghost" href="https://www.instagram.com/'+RIDGE.instagramUsuario+'/" target="_blank" rel="noopener">Seguinos @'+RIDGE.instagramUsuario+'</a></div>' : '')+
+    '</section>' : '');
+
+  var G = RIDGE.garantia;
+  var html = ''+
+  '<div id="rdg" class="rdg">'+
+    '<div class="mq"><div class="mq-in">'+ (function(){var t='<span>2,1 m extensible</span><i>✦</i><span>8 mosquetones</span><i>✦</i><span>Resiste UV</span><i>✦</i><span>Sin herramientas</span><i>✦</i><span>Envío a todo el país</span><i>✦</i>';return t+t+t;})() +'</div></div>'+
+    igHtml+
+
+    '<section class="hero rv">'+
+      '<p class="eyebrow">Ridge 4x4 Accessories</p>'+
+      '<h2 class="h">La carga <span class="acc">quieta</span>.<br>Vos, tranquilo.</h2>'+
+      '<div class="bar"></div>'+
+      '<p class="sub">Red elástica para caja, portaequipaje o trailer. Se engancha en minutos y no deja que nada se vuele.</p>'+
+      '<div class="chips">'+
+        '<div class="chip"><b>2,1×2,1 m</b><span>estirada</span></div>'+
+        '<div class="chip"><b>8</b><span>mosquetones</span></div>'+
+        '<div class="chip"><b>UV</b><span>sol y lluvia</span></div>'+
+        '<div class="chip"><b>0</b><span>herramientas</span></div>'+
+      '</div>'+
+    '</section>'+
+
+
+    (RIDGE.resenas.length ?
+    '<section class="rv" id="rdgReviews">'+
+      '<div class="rv-head"><div><p class="eyebrow">Reseñas</p><h3 class="h t2">Lo que dicen <span class="acc">los que ya la usan</span></h3><div class="bar"></div></div>'+
+      '<div class="score"><b>'+(RIDGE.resenas.reduce(function(a,r){return a+r.estrellas;},0)/RIDGE.resenas.length).toFixed(1).replace('.',',')+'</b><div><span class="stars">★★★★★</span><small>Reseñas de clientes</small></div></div></div>'+
+      '<div class="revs">'+ RIDGE.resenas.map(function(r){
+        return '<div class="rev">'+(r.foto?'<img loading="lazy" src="'+r.foto+'" alt="Cliente con '+r.vehiculo+'">':'')+
+          '<div><span class="stars">'+'★★★★★'.slice(0,r.estrellas)+'</span><b>'+r.titulo+'</b><p>“'+r.texto+'”</p><small>'+r.vehiculo+'</small></div></div>';
+      }).join('') +'</div>'+
+      (RIDGE.resenas.length > 1 ? '<div class="rv-dots"></div>' : '')+
+    '</section>' : '')+
+
+    '<section class="rv">'+
+      '<h3 class="h t2">Sogas y pulpos <span class="acc">no alcanzan</span></h3>'+
+      '<div class="bar"></div>'+
+      '<table>'+
+        '<tr><th></th><th>Sogas</th><th class="r">RIDGE</th></tr>'+
+        '<tr><td>Cubre toda la carga</td><td class="n">✕</td><td class="y">✓</td></tr>'+
+        '<tr><td>Retiene objetos chicos</td><td class="n">✕</td><td class="y">✓</td></tr>'+
+        '<tr><td>Sin nudos ni vueltas</td><td class="n">✕</td><td class="y">✓</td></tr>'+
+        '<tr><td>Se adapta al tamaño</td><td class="n">✕</td><td class="y">✓</td></tr>'+
+      '</table>'+
+    '</section>'+
+
+    '<section class="rv"><div class="two">'+
+      '<div>'+
+        '<h3 class="h t2">De 1,2 m a <span class="acc">2,1 m</span></h3>'+
+        '<div class="bar"></div>'+
+        '<div class="tags"><span>Sin estirar 1,2×1,2 m</span><span>Estirada 2,1×2,1 m</span><span>Poliéster/nylon UV</span></div>'+
+      '</div>'+
+      '<div class="dim-stage"><span class="dim-state">Sin estirar</span><svg class="dim-svg" viewBox="0 0 440 440" aria-label="La red se estira de 1,2 m a 2,1 m"></svg></div>'+
+    '</div></section>'+
+
+    '<section class="rv">'+
+      '<h3 class="h t2">Diseñada <span class="acc">al detalle</span></h3>'+
+      '<div class="bar"></div>'+
+      (RIDGE.piezas && RIDGE.piezas.detalles ?
+      '<div class="dets">'+
+        [['d0','Bordes elásticos','Reforzados, mantienen la tensión'],['d1','Mosquetones metálicos','Enganche firme y rápido'],['d2','Uniones reforzadas','Reparten la fuerza en toda la malla'],['d3','Malla fina','No se escapan objetos chicos']].map(function(d,i){
+          return '<div class="det"><div class="det-img"><img class="det-ph" loading="lazy" src="'+RIDGE.piezas.detalles[i]+'" alt="'+d[1]+'"><span class="det-n">0'+(i+1)+'</span></div><b>'+d[1]+'</b><small>'+d[2]+'</small></div>';
+        }).join('')+
+      '</div>'
+      : '<div class="img-card"><img loading="lazy" src="'+RIDGE.img.detalle+'" alt="Detalle de construcción de la red RIDGE"></div>')+
+    '</section>'+
+
+    '<section class="rv"><div class="two">'+
+      '<div>'+
+        '<h3 class="h t2">Qué <span class="acc">incluye</span></h3>'+
+        '<div class="bar"></div>'+
+        '<div class="inc">'+
+          '<div><b>1</b><span>Red elástica RIDGE</span></div>'+
+          '<div><b>8</b><span>Mosquetones (2 de repuesto)</span></div>'+
+          '<div><b>1</b><span>Bolsa de guardado</span></div>'+
+        '</div>'+
+      '</div>'+
+      (RIDGE.piezas && RIDGE.piezas.bolsa ?
+      '<div class="kit-stage">'+
+        '<img class="k-it k-net" src="'+RIDGE.piezas.red+'" alt="Red elástica RIDGE">'+
+        [0,1,2,3,4,5,6,7].map(function(i){ return '<img class="k-it k-car" data-i="'+i+'" src="'+RIDGE.piezas.mosqueton+'" alt="">'; }).join('')+
+        '<img class="k-bag" src="'+RIDGE.piezas.bolsa+'" alt="Bolsa de guardado RIDGE">'+
+        '<span class="k-lab k-l1">1 red elástica</span><span class="k-lab k-l2">8 mosquetones</span><span class="k-lab k-l3">1 bolsa</span>'+
+      '</div>'
+      : '<div class="img-card"><img loading="lazy" src="'+RIDGE.img.kit+'" alt="Contenido del kit RIDGE"></div>')+
+    '</div></section>'+
+
+    '<section class="rv">'+
+      '<h3 class="h t2">Donde la <span class="acc">necesites</span></h3>'+
+      '<div class="bar"></div>'+
+      '<div class="uses">'+
+        '<div class="use"><span class="ic">🛻</span>Caja de pickup</div>'+
+        '<div class="use"><span class="ic">⛰️</span>Portaequipaje</div>'+
+        '<div class="use"><span class="ic">🚚</span>Trailer</div>'+
+        '<div class="use"><span class="ic">🚙</span>SUV / baúl</div>'+
+      '</div>'+
+    '</section>'+
+
+    '<section class="rv">'+
+      '<h3 class="h t2">Lista en <span class="acc">minutos</span></h3>'+
+      '<div class="bar"></div>'+
+      '<div class="steps">'+
+        '<div class="step">Desplegala sobre la carga</div>'+
+        '<div class="step">Enganchá los mosquetones</div>'+
+        '<div class="step">Estirá y listo</div>'+
+      '</div>'+
+    '</section>'+
+
+
+    (rel.length ?
+    '<section class="rv">'+
+      '<h3 class="h t2">También te puede <span class="acc">interesar</span></h3>'+
+      '<div class="bar"></div>'+
+      '<div class="rel">'+ rel.map(function(p){
+        return '<a href="'+p.url+'">'+(p.img?'<img loading="lazy" src="'+p.img+'" alt="'+p.nombre+'">':'')+'<div><b>'+p.nombre+'</b>'+(p.precio?'<span>'+p.precio+'</span>':'')+'</div></a>';
+      }).join('') +'</div>'+
+    '</section>' : '')+
+
+    '<section class="fin rv">'+
+      '<h3 class="h">Cargá. Enganchá. <span class="acc">Salí.</span></h3>'+
+      '<p><b style="color:#e9a23b">'+RIDGE.precioTransferencia+'</b> con transferencia</p>'+
+      '<button class="btn" type="button" data-rdg-buy>Agregar al carrito</button>'+
+      (G ? '<p class="small">🛡️ '+G+' de garantía · Devolución sin costo</p>' : '')+
+    '</section>'+
+
+    '<section class="rv">'+
+      '<h3 class="h t2">Preguntas <span class="acc">frecuentes</span></h3>'+
+      '<div class="bar"></div>'+
+      '<details><summary>¿Le sirve a mi vehículo?</summary><p>Sí, si tiene puntos de anclaje (caja, portaequipaje o trailer). Cubre de 1,2 a 2,1 m.</p></details>'+
+      (G ? '<details><summary>¿Tiene garantía?</summary><p>Sí, '+G+'. Si tenés un problema, escribinos y lo resolvemos.</p></details>' : '')+
+      '<details><summary>¿Necesito herramientas?</summary><p>No. Se engancha con los mosquetones en minutos.</p></details>'+
+      '<details><summary>¿Aguanta sol y lluvia?</summary><p>Sí, es de poliéster/nylon resistente a UV, humedad y roce.</p></details>'+
+      '<details><summary>¿Cuánto tarda el envío?</summary><p>Enviamos a todo el país. Calculá costo y plazo con tu código postal arriba.</p></details>'+
+      '<details><summary>¿Cómo puedo pagar?</summary><p>Con tarjeta, débito, billetera virtual o transferencia (10% OFF).</p></details>'+
+      '<details><summary>¿Puedo devolverla?</summary><p>Sí, la devolución es sin costo.</p></details>'+
+      '<a class="wa" href="'+wa+'" target="_blank" rel="noopener"><span>¿Dudas con tu vehículo?</span><b>WhatsApp →</b></a>'+
+    '</section>'+
+  '</div>';
+
+  var mount = document.getElementById('ridgeLandingMount');
+  if (!mount) return;
+  mount.innerHTML = html;
+
+  // El diseño de Ridge oculta la descripción: si está oculta, la landing se muda abajo de la ficha
+  var hiddenDesc = !mount.offsetParent;
+  if (hiddenDesc) {
+    var mainSec = document.querySelector('.section-main-product') || (mount.closest('section') );
+    var out = document.getElementById('rdgOut');
+    if (!out) {
+      out = document.createElement('div');
+      out.id = 'rdgOut';
+      out.style.cssText = 'max-width:1100px;margin:0 auto 24px;padding:0 15px';
+      if (mainSec) mainSec.insertAdjacentElement('afterend', out);
+    }
+    if (out.parentNode) { out.appendChild(mount); mount = out.querySelector('#ridgeLandingMount'); }
+  }
+
+  // Animación al hacer scroll
+  var rv = mount.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }); }, {threshold:.12});
+    rv.forEach(function(el){ io.observe(el); });
+  } else { rv.forEach(function(el){ el.classList.add('on'); }); }
+
+
+  // ===== Caja de compra estilo ZYRO (reemplaza la nativa, usa el carrito nativo) =====
+  (function(){
+    var info = document.querySelector('.js-product-info');
+    var nb = document.querySelector('.js-addtocart:not(.js-addtocart-placeholder)');
+    var nq = document.querySelector('.js-quantity-input');
+    if (!info || !nb || document.getElementById('rdgBuy')) return;
+    var txt = function(sel){ var e=document.querySelector(sel); return e ? e.innerText.replace(/\s+/g,' ').trim() : ''; };
+    var precio = txt('.js-price-display').replace(/,00$/,'') || RIDGE.precio;
+    var viejo = txt('.js-compare-price-display').replace(/,00$/,'') || RIDGE.precioViejo;
+    var transf = txt('.js-payment-discount-price-product').replace(/,\d+$/,'') || RIDGE.precioTransferencia;
+    var nombre = txt('.js-product-name') || RIDGE.producto;
+    var n = function(v){ return parseFloat(String(v).replace(/[^\d,]/g,'').replace(',','.')) || 0; };
+    var off = n(viejo) > n(precio) ? Math.round((1 - n(precio)/n(viejo))*100) : 0;
+    var revs = RIDGE.resenas.length;
+    var box = document.createElement('div');
+    box.id = 'rdgBuy';
+    box.innerHTML =
+      '<p class="eb">Accesorios 4x4</p>'+
+      '<h1>'+nombre+'</h1>'+
+      (revs ? '<button type="button" class="rt" data-go-rev><b>★★★★★</b> '+(RIDGE.resenas.reduce(function(a,r){return a+r.estrellas;},0)/revs).toFixed(1).replace('.',',')+' · Ver reseñas</button>' : '')+
+      '<div class="of">'+(off?'<span class="off">-'+off+'% OFF</span>':'')+
+        '<span class="dot"></span>'+
+        '<div class="l"><b>Kit completo</b><span>Red + 8 mosquetones + bolsa</span></div>'+
+        '<div class="r"><div class="p">'+precio+'</div>'+(off?'<s>'+viejo+'</s>':'')+'</div>'+
+      '</div>'+
+      '<div class="row"><div class="qty"><button type="button" data-q="-1">−</button><span>1</span><button type="button" data-q="1">+</button></div>'+
+        '<button type="button" class="cta">Agregar al carrito</button></div>'+
+      '<div class="tr">⚡ Llevala por<b>'+transf+'</b>con transferencia (10% OFF)</div>'+
+      '<div class="stk">'+RIDGE.despacho+'</div>'+
+      '<details class="ship"><summary>🚚 Calcular envío</summary><div class="in"></div></details>'+
+      '<div class="tg">'+
+        '<div><i>🚚</i><span><b>Envío</b>a todo el país</span></div>'+
+        '<div><i>🛡️</i><span><b>Compra</b>protegida</span></div>'+
+        '<div><i>↺</i><span><b>Devolución</b>sin costo</span></div>'+
+        '<div><i>✓</i><span><b>'+(RIDGE.garantia||'Garantía')+'</b>de garantía</span></div>'+
+      '</div>';
+    info.insertBefore(box, info.firstChild);
+    info.classList.add('rdg-buy-on');
+    var ship = document.querySelector('.product-shipping-calculator') || (document.querySelector('.shipping-calculator')||{}).parentElement;
+    if (ship) box.querySelector('.ship .in').appendChild(ship); else box.querySelector('.ship').remove();
+    var q = 1, qs = box.querySelector('.qty span');
+    box.querySelectorAll('[data-q]').forEach(function(b){ b.addEventListener('click', function(){
+      q = Math.max(1, q + parseInt(b.getAttribute('data-q'),10)); qs.textContent = q;
+      if (nq) { nq.value = q; nq.dispatchEvent(new Event('change',{bubbles:true})); }
+    }); });
+    box.querySelector('.cta').addEventListener('click', function(){
+      if (nq) { nq.value = q; nq.dispatchEvent(new Event('change',{bubbles:true})); }
+      nb.click();
+    });
+    var gr = box.querySelector('[data-go-rev]');
+    if (gr) gr.addEventListener('click', function(){ var r=document.getElementById('rdgReviews'); if(r) r.scrollIntoView({behavior:'smooth',block:'start'}); });
+    // Etiquetas sobre la foto principal
+    var slide = document.querySelector('.js-product-slide-link');
+    if (slide && !slide.querySelector('.rdg-badge')) {
+      if (getComputedStyle(slide).position === 'static') slide.style.position = 'relative';
+      slide.insertAdjacentHTML('beforeend','<span class="rdg-badge l"><b>2,1 m</b>extensible</span><span class="rdg-badge r"><b>8</b>mosquetones</span>');
+    }
+  })();
+
+
+
+
+  // ===== Orden de las secciones =====
+  (function(){
+    var R = mount.querySelector('#rdg'); if (!R) return;
+    var secs = Array.prototype.slice.call(R.querySelectorAll(':scope > section'));
+    var byTitle = function(t){ for (var i=0;i<secs.length;i++){ var h = secs[i].querySelector('h2,h3'); if (h && h.textContent.toLowerCase().indexOf(t) === 0) return secs[i]; } return null; };
+    var order = [
+      byTitle('mirala'),
+      R.querySelector(':scope > .hero'),
+      byTitle('qué incluye'),
+      byTitle('de 1,2 m'),
+      byTitle('diseñada'),
+      R.querySelector(':scope > #rdgReviews')
+    ];
+    var ref = R.querySelector(':scope > .mq');
+    order.forEach(function(sec){ if (!sec) return; if (ref) ref.insertAdjacentElement('afterend', sec); else R.insertBefore(sec, R.firstChild); ref = sec; });
+  })();
+
+  // ===== Medidas: red que se estira de 1,2 m a 2,1 m =====
+  (function(){
+    var svg = mount.querySelector('.dim-svg'), state = mount.querySelector('.dim-state');
+    if (!svg) return;
+    var NS = 'http://www.w3.org/2000/svg', C = 205, HMAX = 140, HMIN = HMAX*1.2/2.1;
+    svg.innerHTML =
+      '<defs>'+
+        '<pattern id="rdgMesh" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 0L13 13M13 0L0 13" stroke="#16191d" stroke-width="1.5" fill="none"/></pattern>'+
+        '<marker id="rdgAr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b7c"/></marker>'+
+        '<marker id="rdgAo" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e9a23b"/></marker>'+
+        '<clipPath id="rdgClip"><path id="rdgClipP"/></clipPath>'+
+      '</defs>'+
+      '<path id="rdgGhost" fill="none" stroke="#b9b3a9" stroke-width="1.5" stroke-dasharray="6 6"/>'+
+      '<g clip-path="url(#rdgClip)"><rect id="rdgMeshR" x="0" y="0" width="440" height="440" fill="url(#rdgMesh)"/></g>'+
+      '<path id="rdgEdge" fill="none" stroke="#0b0d10" stroke-width="6" stroke-linejoin="round"/>'+
+      '<path id="rdgMid" fill="none" stroke="#0b0d10" stroke-width="5"/>'+
+      '<g id="rdgLoops"></g><g id="rdgPull"></g>'+
+      '<line id="rdgDimX" stroke="#5b6b7c" stroke-width="2" marker-start="url(#rdgAr)" marker-end="url(#rdgAr)"/>'+
+      '<line id="rdgDimY" stroke="#5b6b7c" stroke-width="2" marker-start="url(#rdgAr)" marker-end="url(#rdgAr)"/>'+
+      '<g id="rdgLX"><rect rx="6" width="78" height="28" fill="#0b1016"/><text x="39" y="20" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,sans-serif" font-style="italic" font-weight="800" font-size="19"></text></g>'+
+      '<g id="rdgLY"><rect rx="6" width="78" height="28" fill="#0b1016"/><text x="39" y="20" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,sans-serif" font-style="italic" font-weight="800" font-size="19"></text></g>';
+    var q = function(id){ return svg.querySelector('#'+id); };
+    var shape = function(h){
+      var k = h*0.13, L = C-h, R = C+h, T = C-h, B = C+h;
+      return 'M'+L+' '+T+' Q'+(C-h/2)+' '+(T+k)+' '+C+' '+T+' Q'+(C+h/2)+' '+(T+k)+' '+R+' '+T+
+             ' Q'+(R-k)+' '+(C-h/2)+' '+R+' '+C+' Q'+(R-k)+' '+(C+h/2)+' '+R+' '+B+
+             ' Q'+(C+h/2)+' '+(B-k)+' '+C+' '+B+' Q'+(C-h/2)+' '+(B-k)+' '+L+' '+B+
+             ' Q'+(L+k)+' '+(C+h/2)+' '+L+' '+C+' Q'+(L+k)+' '+(C-h/2)+' '+L+' '+T+'Z';
+    };
+    q('rdgGhost').setAttribute('d', shape(HMAX));
+    var loopsG = q('rdgLoops'), pullG = q('rdgPull');
+    var pts = [[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]];
+    pts.forEach(function(){ var c=document.createElementNS(NS,'circle'); c.setAttribute('r','7'); c.setAttribute('fill','none'); c.setAttribute('stroke','#0b0d10'); c.setAttribute('stroke-width','3.5'); loopsG.appendChild(c); });
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke','#e9a23b'); l.setAttribute('stroke-width','5'); l.setAttribute('stroke-linecap','round'); l.setAttribute('marker-end','url(#rdgAo)'); pullG.appendChild(l); });
+    var fmt = function(v){ return v.toFixed(1).replace('.',',')+' m'; };
+    var draw = function(p, pulling){
+      var h = HMIN + (HMAX-HMIN)*p, d = shape(h);
+      q('rdgEdge').setAttribute('d', d); q('rdgClipP').setAttribute('d', d);
+      q('rdgMeshR').setAttribute('transform','translate('+C+' '+C+') scale('+(h/HMAX)+') rotate(0) translate(-'+C+' -'+C+')');
+      q('rdgMid').setAttribute('d','M'+(C-h)+' '+C+' L'+(C+h)+' '+C);
+      Array.prototype.forEach.call(loopsG.children, function(c,i){ c.setAttribute('cx', C+pts[i][0]*(h+8)); c.setAttribute('cy', C+pts[i][1]*(h+8)); });
+      Array.prototype.forEach.call(pullG.children, function(l,i){
+        var sx=[-1,1,1,-1][i], sy=[-1,-1,1,1][i], a=h+18;
+        l.setAttribute('x1', C+sx*a); l.setAttribute('y1', C+sy*a); l.setAttribute('x2', C+sx*(a+22)); l.setAttribute('y2', C+sy*(a+22));
+        l.setAttribute('opacity', pulling ? 1 : 0);
+      });
+      var off = h + 30, val = fmt(1.2 + 0.9*p);
+      var dx = q('rdgDimX'); dx.setAttribute('x1',C-h); dx.setAttribute('x2',C+h); dx.setAttribute('y1',C+off); dx.setAttribute('y2',C+off);
+      var dy = q('rdgDimY'); dy.setAttribute('y1',C-h); dy.setAttribute('y2',C+h); dy.setAttribute('x1',C+off); dy.setAttribute('x2',C+off);
+      q('rdgLX').setAttribute('transform','translate('+(C-39)+' '+(C+off-14)+')'); q('rdgLX').querySelector('text').textContent = val;
+      q('rdgLY').setAttribute('transform','translate('+(C+off-39)+' '+(C-14)+')'); q('rdgLY').querySelector('text').textContent = val;
+      if (state) { state.textContent = p > .98 ? 'Estirada' : (p < .02 ? 'Sin estirar' : 'Estirando…'); state.classList.toggle('on', p > .98); }
+    };
+    var ease = function(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; };
+    var T = 6500, start = null, visible = false, raf = null;
+    var frame = function(ts){
+      if (!visible) { raf = null; return; }
+      if (start === null) start = ts;
+      var t = (ts - start) % T, p, pull = false;
+      if (t < 1200) p = 0;
+      else if (t < 3000) { p = ease((t-1200)/1800); pull = true; }
+      else if (t < 4700) p = 1;
+      else if (t < 6000) p = 1 - ease((t-4700)/1300);
+      else p = 0;
+      draw(p, pull); raf = requestAnimationFrame(frame);
+    };
+    draw(0,false);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(es){ es.forEach(function(e){ visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }); }, {threshold:.2}).observe(svg);
+    } else { visible = true; raf = requestAnimationFrame(frame); }
+  })();
+
+  // ===== Qué incluye: las piezas salen de la bolsa y vuelven a entrar =====
+  (function(){
+    var st = mount.querySelector('.kit-stage');
+    if (!st) return;
+    var slots = [[-0.2,67],[7.4,67],[-0.2,79],[7.4,79],[80.4,67],[88,67],[80.4,79],[88,79]];
+    st.querySelectorAll('.k-car').forEach(function(c,i){ c.style.left = slots[i][0]+'%'; c.style.top = slots[i][1]+'%'; c.style.setProperty('--r', (i<4?-40:40)+'deg'); c.style.animationDelay = (0.06*i)+'s'; });
+    var visible = false;
+    var place = function(){
+      st.classList.remove('play'); void st.offsetWidth;
+      var sr = st.getBoundingClientRect(), mx = sr.width*0.5, my = sr.height*0.72;
+      st.querySelectorAll('.k-it').forEach(function(el){
+        var r = el.getBoundingClientRect();
+        var cx = r.left - sr.left + r.width/2, cy = r.top - sr.top + r.width/2;
+        el.style.setProperty('--dx', (mx-cx)+'px'); el.style.setProperty('--dy', (my-cy)+'px');
+      });
+      if (visible) st.classList.add('play');
+    };
+    place(); window.addEventListener('resize', place); window.addEventListener('load', place);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(es){ es.forEach(function(e){ visible = e.isIntersecting; if (visible) place(); else st.classList.remove('play'); }); }, {threshold:.3}).observe(st);
+    } else { visible = true; place(); }
+  })();
+
+  // Reseñas: carrusel automático
+  (function(){
+    var track = mount.querySelector('.revs');
+    var dotsBox = mount.querySelector('.rv-dots');
+    if (!track || !dotsBox) return;
+    var cards = track.querySelectorAll('.rev');
+    var step = function(){ return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth; };
+    var pages = function(){ return Math.max(1, Math.round((track.scrollWidth - track.clientWidth) / step()) + 1); };
+    var idx = 0, paused = false, timer;
+    var renderDots = function(){
+      var n = pages(); dotsBox.innerHTML = '';
+      for (var i = 0; i < n; i++) { (function(i){ var b = document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Reseña '+(i+1)); b.addEventListener('click', function(){ go(i); restart(); }); dotsBox.appendChild(b); })(i); }
+      paint();
+    };
+    var paint = function(){ Array.prototype.forEach.call(dotsBox.children, function(b,i){ b.classList.toggle('on', i === idx); }); };
+    var go = function(i){ var n = pages(); idx = (i + n) % n; track.scrollTo({left: idx * step(), behavior:'smooth'}); paint(); };
+    var restart = function(){ clearInterval(timer); timer = setInterval(function(){ if (!paused && !document.hidden) go(idx + 1); }, 4000); };
+    track.addEventListener('scroll', function(){ var i = Math.round(track.scrollLeft / step()); if (i !== idx) { idx = i; paint(); } }, {passive:true});
+    ['mouseenter','touchstart'].forEach(function(ev){ track.addEventListener(ev, function(){ paused = true; }, {passive:true}); });
+    ['mouseleave','touchend'].forEach(function(ev){ track.addEventListener(ev, function(){ paused = false; restart(); }, {passive:true}); });
+    window.addEventListener('resize', renderDots);
+    renderDots(); restart();
+  })();
+
+  // Videos de Instagram: primera sección de la landing
+  if (RIDGE.instagram.length) {
+    var igBox = mount;
+
+    var vids = igBox.querySelectorAll('.vp video');
+    if (vids.length && 'IntersectionObserver' in window) {
+      var vo = new IntersectionObserver(function(es){ es.forEach(function(e){
+        if (e.isIntersecting) { var pr = e.target.play(); if (pr && pr.catch) pr.catch(function(){}); } else e.target.pause();
+      }); }, {threshold:.4});
+      vids.forEach(function(v){ vo.observe(v); });
+    }
+    var needsEmbed = !!igBox.querySelector('.instagram-media');
+    var igProcess = function(){ if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); };
+    if (!needsEmbed) {}
+    else if (window.instgrm) igProcess();
+    else if (!document.getElementById('ridge-ig-js')) {
+      var ig = document.createElement('script');
+      ig.id = 'ridge-ig-js'; ig.async = true; ig.src = 'https://www.instagram.com/embed.js';
+      ig.onload = igProcess;
+      document.body.appendChild(ig);
+    }
+    var track = igBox.querySelector('.ig');
+    igBox.querySelectorAll('[data-ig]').forEach(function(a){
+      a.addEventListener('click', function(){ track.scrollBy({left: parseInt(a.getAttribute('data-ig'),10) * 314, behavior:'smooth'}); });
+    });
+  }
+
+  // Botón nativo de Tienda Nube
+  function nativeBtn(){
+    return document.querySelector('.js-addtocart:not(.js-addtocart-placeholder):not([disabled])') ||
+           document.querySelector('form.js-product-form [type="submit"]') ||
+           document.querySelector('[data-store^="product-buy-button"]');
+  }
+  function buy(){
+    var b = nativeBtn();
+    if (b) { b.click(); }
+    else {
+      var f = document.querySelector('.js-product-form, #product_form');
+      if (f) f.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  }
+  mount.querySelectorAll('[data-rdg-buy]').forEach(function(b){ b.addEventListener('click', buy); });
+
+  // Barra sticky
+  if (!document.getElementById('rdgSticky')) {
+    var bar = document.createElement('div');
+    bar.id = 'rdgSticky';
+    var gImg = document.querySelector('.js-product-slide-link img, .js-product-slide img');
+    var thumb = gImg ? (gImg.currentSrc || gImg.getAttribute('data-srcset') && gImg.getAttribute('data-srcset').split(' ')[0] || gImg.src) : RIDGE.img.kit;
+    bar.innerHTML = '<img src="'+thumb+'" alt="">'+
+      '<div class="t"><b>'+RIDGE.producto+'</b><span><s>'+RIDGE.precioViejo+'</s>'+RIDGE.precio+'</span></div>'+
+      '<button type="button">Agregar</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', buy);
+    var onScroll = function(){
+      var b = document.querySelector('#rdgBuy .cta') || nativeBtn();
+      var hidden = b && b.offsetParent ? b.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+      bar.classList.toggle('on', hidden);
+    };
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  }
+
+  // Arreglo: "¡Última unidad!" cuando hay más de una unidad
+  try {
+    var stockTxt = document.body.innerText.match(/quedan\s+(\d+)/i);
+    var stock = stockTxt ? parseInt(stockTxt[1], 10) : null;
+    if (stock && stock > 1) {
+      document.querySelectorAll('.js-last-product, [class*="last-product"]').forEach(function(el){ el.style.display = 'none'; });
+      Array.prototype.forEach.call(document.querySelectorAll('div,span,p,small'), function(el){
+        if (el.children.length === 0 && /última unidad|es el último/i.test(el.textContent)) el.style.display = 'none';
+      });
+    }
+  } catch(e) {}
+})();
+</script>
