@@ -180,6 +180,20 @@ Las imágenes viven como fotos del producto oculto **"[Sistema] Imágenes del si
 
 ---
 
+## 7. Google Analytics 4
+
+Está integrado de forma nativa desde el panel de Tiendanube (*Configuración → Códigos externos →
+Google Analytics 4*):
+
+- **Cuenta de Google:** `ridgeargentina4x4@gmail.com`
+- **ID de medición:** `G-NFE4HFV7XN`
+
+Tiendanube inyecta `gtag.js` (`LS.store.ga4_measurement_id`) y mide todo el embudo e-commerce
+incluido el checkout (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`). **No agregar
+`gtag.js` a mano en `ridge-src/head.html`** porque duplicaría los eventos.
+
+---
+
 ## Otras carpetas
 
 - `prototype/` — herramientas para la copia local del sitio (punto 4). `prototype/site*` se
