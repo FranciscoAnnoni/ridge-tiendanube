@@ -9,9 +9,12 @@
      El script marca .ridge-nav si ya se entró al sitio en esta sesión: el
      loading deja el header a la vista (ver ridge.css). El link "expect" hace
      que Chrome no pinte la página nueva hasta tener el header, así el fundido
-     entre páginas nunca muestra un cuadro sin header. -->
+     entre páginas nunca muestra un cuadro sin header.
+     viewport-fit=cover (agregado al meta viewport de Tiendanube): sin eso Chrome
+     en iPhone deja afuera la franja de la rayita de inicio al esconder su barra,
+     y las barras fijas de Agregar quedan flotando con la página asomando abajo. -->
 </style>
-<script>try{var s=sessionStorage;s.getItem("rv")&&document.documentElement.classList.add("ridge-nav");s.setItem("rv",1)}catch(e){}</script>
+<script>try{var s=sessionStorage;s.getItem("rv")&&document.documentElement.classList.add("ridge-nav");s.setItem("rv",1)}catch(e){}try{var v=document.querySelector('meta[name="viewport"]');v&&!/viewport-fit/.test(v.content)&&(v.content+=", viewport-fit=cover")}catch(e){}</script>
 <link rel="expect" href="#ridge-header" blocking="render">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080c11">
