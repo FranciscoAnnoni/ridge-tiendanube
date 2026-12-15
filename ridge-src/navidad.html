@@ -1,4 +1,4 @@
-<!-- Navidad: franja de la promo + nieve en la barra. build.mjs lo mete en el
+<!-- Navidad: franja de la promo, botones "Agregar" con regalo, bolitas colgando y nieve. build.mjs lo mete en el
      header, justo después de </header>. Se apaga solo después de {{HASTA}}. -->
 <div class="x-promo" role="note">🎄 <span>Navidad en Ridge: <b>5% OFF extra</b> en toda la tienda<em> · hasta el 25/12</em></span></div>
 <script>
@@ -25,15 +25,56 @@
   }
   var n = 0, t = setInterval(function () { gifts(); if (++n > 20) clearInterval(t); }, 300);
   document.addEventListener("DOMContentLoaded", gifts);
-  var bar = document.querySelector("#ridge-header .rh__bar");
-  if (!bar || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var snow = document.createElement("div");
-  snow.className = "x-snow"; snow.setAttribute("aria-hidden", "true");
-  for (var i = 0; i < 28; i++) {
-    var f = document.createElement("i"), s = 2 + Math.random() * 3;
-    f.style.cssText = "left:" + (Math.random() * 100) + "%;width:" + s + "px;height:" + s + "px;--dx:" + (Math.random() * 30 - 15) + "px;animation-duration:" + (4 + Math.random() * 5) + "s;animation-delay:-" + (Math.random() * 9) + "s";
-    snow.appendChild(f);
+  // Bolitas de árbol colgando del menú, a la derecha (se esconden al bajar).
+  function orn(color, len, d) {
+    return '<span class="x-orn" style="--len:' + len + 'px;--d:' + d + 's"><i></i><svg viewBox="0 0 30 36"><rect x="11" y="0" width="8" height="6" rx="1.5" fill="#e9a23b"/>' +
+      '<circle cx="15" cy="20" r="14" fill="' + color + '"/><path d="M3 17q12 6 24 0" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" fill="none"/><circle cx="10" cy="14" r="3.5" fill="#fff" opacity=".45"/></svg></span>';
   }
-  bar.appendChild(snow);
+  var orns = document.createElement("div");
+  orns.className = "x-orns"; orns.setAttribute("aria-hidden", "true");
+  orns.innerHTML = orn("#d7263d", 34, 0) + orn("#e9a23b", 62, 0.6) + orn("#1f8a4c", 22, 1.1) + orn("#3a8dde", 48, 0.3);
+  document.body.appendChild(orns);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Nieve en canvas: copos de cristal en toda la pantalla y nevada más cargada
+  // sobre la foto del home. z = profundidad (lejos: chico, lento, transparente).
+  function snow(o) {
+    var c = document.createElement("canvas"), x = c.getContext("2d"), W, H, dpr = Math.min(devicePixelRatio || 1, 2), F = [], t = 0;
+    c.className = o.host ? "x-snowc x-snowc--in" : "x-snowc";
+    (o.host || document.body).appendChild(c);
+    function size() {
+      var r = o.host ? o.host.getBoundingClientRect() : { width: innerWidth, height: innerHeight };
+      W = r.width; H = r.height; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function flake(top) {
+      var z = Math.random();
+      return { x: Math.random() * W, y: top ? -10 : Math.random() * H, z: z, r: o.min + (o.max - o.min) * z * z, vy: (0.25 + z * 0.9) * o.speed,
+        ph: Math.random() * 6.28, sw: 0.4 + Math.random() * 0.8, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.02, a: 0.35 + z * 0.6 };
+    }
+    size(); addEventListener("resize", size);
+    for (var i = 0, n = innerWidth < 768 ? Math.round(o.count * 0.6) : o.count; i < n; i++) F.push(flake());
+    (function frame() {
+      t += 0.016; x.clearRect(0, 0, W, H);
+      for (var i = 0; i < F.length; i++) {
+        var f = F[i];
+        f.y += f.vy; f.x += Math.sin(t * f.sw + f.ph) * 0.35 * (0.5 + f.z) + o.wind; f.rot += f.vr;
+        if (f.y > H + 10 || f.x < -20 || f.x > W + 20) { F[i] = flake(true); continue; }
+        if (o.crystal && f.r > 5) {
+          x.save(); x.translate(f.x, f.y); x.rotate(f.rot); x.strokeStyle = "rgba(255,255,255," + f.a + ")"; x.lineWidth = Math.max(1, f.r / 6); x.lineCap = "round"; x.beginPath();
+          for (var k = 0; k < 6; k++) { x.moveTo(0, 0); x.lineTo(0, -f.r); x.moveTo(0, -f.r * .55); x.lineTo(f.r * .28, -f.r * .78); x.moveTo(0, -f.r * .55); x.lineTo(-f.r * .28, -f.r * .78); x.rotate(Math.PI / 3); }
+          x.stroke(); x.restore(); continue;
+        }
+        var g = x.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        g.addColorStop(0, "rgba(255,255,255," + f.a + ")"); g.addColorStop(.6, "rgba(255,255,255," + f.a * .6 + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
+        x.fillStyle = g; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.29); x.fill();
+      }
+      requestAnimationFrame(frame);
+    })();
+  }
+  snow({ count: 34, min: 2, max: 9, speed: 0.55, wind: 0.1, crystal: true });
+  document.addEventListener("DOMContentLoaded", function () {
+    var hero = document.querySelector(".ridge-hero");
+    if (hero) snow({ host: hero, count: 110, min: 1, max: 3.6, speed: 1.1, wind: 0.3 });
+  });
 })();
 </script>

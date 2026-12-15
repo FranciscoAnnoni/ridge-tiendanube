@@ -33,13 +33,21 @@
 }
 .xmas .rh__link:hover { color: var(--x-gold) !important; }
 
-/* Nieve en la barra (navidad.html dibuja los copos). */
-.x-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.x-snow i {
-  position: absolute; top: -10px; width: 4px; height: 4px; border-radius: 50%;
-  background: #fff; opacity: 0.8; animation: x-fall linear infinite;
-}
-@keyframes x-fall { to { transform: translate3d(var(--dx, 10px), 100px, 0); opacity: 0; } }
+/* Nieve (canvas de navidad.html): toda la pantalla, debajo del header; y la
+   del hero, adentro de la foto y debajo del texto. */
+.x-snowc { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 45; pointer-events: none; }
+.x-snowc--in { position: absolute; width: 100%; height: 100%; z-index: 1; }
+.xmas .ridge-hero > :not(.x-snowc):not(.ridge-hero__bg):not(.ridge-hero__shade) { position: relative; z-index: 3; }
+
+/* Bolitas colgando del menú, a la derecha. */
+.x-orns { position: fixed; top: var(--rh-h, 64px); right: 14px; z-index: 44; display: flex; gap: 10px; pointer-events: none; transition: opacity 0.3s; }
+body.template-home .x-orns { top: calc(var(--rh-h, 64px) + 60px); }
+.ridge-scrolled .x-orns, .rh-open .x-orns, html:not(.xmas) .x-orns { opacity: 0; }
+.x-orn { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: x-swing 3.2s ease-in-out var(--d) infinite alternate; }
+.x-orn i { width: 1px; height: var(--len); background: rgba(233, 162, 59, 0.7); }
+.x-orn svg { width: 26px; height: 31px; margin-top: -2px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+@keyframes x-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@media (min-width: 768px) { .x-orns { right: 48px; gap: 16px; } .x-orn svg { width: 34px; height: 40px; } }
 
 /* Menú del celu: guirnalda arriba, nieve y saludo abajo. */
 .xmas .rh-panel { background: radial-gradient(120% 60% at 100% 0, rgba(215, 38, 61, 0.16), transparent 60%), var(--r-bg); }
@@ -63,7 +71,7 @@
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
 .x-promo b { color: #ffe3a3; font-weight: 800; letter-spacing: 0.02em; }
-.x-promo[hidden], html:not(.xmas) .x-promo, html:not(.xmas) .x-snow { display: none; }
+.x-promo[hidden], html:not(.xmas) .x-promo { display: none; }
 /* La franja suma alto al header fijo: se corre el contenido lo mismo. */
 .xmas body:not(.template-home) .main-content { padding-top: calc(64px + 32px) !important; }
 @media (min-width: 768px) { .xmas body:not(.template-home) .main-content { padding-top: calc(80px + 32px) !important; } }
@@ -124,6 +132,12 @@ html:not(.xmas) .x-gift { display: none; }
   background-repeat: no-repeat !important;
   animation: x-shine 3s ease-in-out infinite !important;
 }
+/* Rayas de bastón de caramelo que avanzan (sobre el rojo). */
+.xmas .ridge-feat__btn, .xmas #rdgBuy .cta, .xmas #rdgSticky button, .xmas .rdg .btn:not(.ghost) {
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 20px) !important;
+  background-size: 28.28px 28.28px !important; animation: x-stripes 1.2s linear infinite !important;
+}
+@keyframes x-stripes { to { background-position: 28.28px 0; } }
 @keyframes x-shine { 0%, 55% { background-position: calc(100% - 16px) 50%, 130% 0; } 100% { background-position: calc(100% - 16px) 50%, -30% 0; } }
 
 /* Etiqueta "-X%" de las fotos y del bloque de oferta: en rojo. */
@@ -132,7 +146,7 @@ html:not(.xmas) .x-gift { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmas .rh__bar::after, .xmas .rh__bar::before, .x-snow i,
+  .xmas .rh__bar::after, .xmas .rh__bar::before, .x-orn, .x-gift,
   .xmas .js-item-product .product-item-image-container::after, .xmas .template-product .js-product-slide .product-slide-link::after,
   .xmas #rdgGal .gm::after, .xmas .rdg .img-card::after, .xmas .ridge-feat__img::after,
   .xmas input.js-addtocart.btn-primary { animation: none !important; }
