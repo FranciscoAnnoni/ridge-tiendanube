@@ -800,6 +800,8 @@
         if (add) return;
         var a = e.target.closest("a[href]");
         if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+        // Fotos de la galería: abren el zoom (fancybox), no cambian de página.
+        if (a.hasAttribute("data-fancybox") || /\.(webp|jpe?g|png|gif|avif)(\?|$)/i.test(a.getAttribute("href"))) return;
         var url;
         try {
           url = new URL(a.href, location.href);
