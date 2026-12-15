@@ -723,8 +723,27 @@
     var root = document.documentElement;
     var update = function () {
       root.classList.toggle("ridge-scrolled", window.scrollY > 10);
+      barHeight();
+      clearTimeout(t); t = setTimeout(barHeight, 400); // la barra de la Red para caja entra con transición
+    };
+    // Celu: cuánto tapa la barra fija de "Agregar" (#rdgSticky o la nativa), para que
+    // el WhatsApp flotante se ubique por encima (ver --ridge-bar-h en ridge.css).
+    var t, last = -1;
+    var barHeight = function () {
+      var h = 0;
+      if (window.innerWidth <= 767) {
+        ["#rdgSticky.on", ".template-product .product-actions"].forEach(function (sel) {
+          var b = document.querySelector(sel);
+          if (!b || getComputedStyle(b).position !== "fixed") return;
+          var r = b.getBoundingClientRect();
+          if (r.height && r.top < window.innerHeight) h = Math.max(h, window.innerHeight - r.top);
+        });
+      }
+      h = Math.round(h);
+      if (h !== last) { last = h; root.style.setProperty("--ridge-bar-h", h + "px"); }
     };
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     update();
   }
 

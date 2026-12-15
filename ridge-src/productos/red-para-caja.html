@@ -241,6 +241,8 @@
   .rdg-badge{position:absolute;bottom:12px;background:rgba(8,12,17,.82);backdrop-filter:blur(4px);color:#fff;border-radius:10px;padding:7px 10px;font-family:'Barlow',sans-serif;font-size:11px;line-height:1.15;z-index:3;pointer-events:none}
   .rdg-badge b{display:block;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:19px;color:#e9a23b}
   .rdg-badge.l{left:12px}.rdg-badge.r{right:12px;text-align:right}
+  /* Celu: título, rótulo y recuadro del kit más compactos, así "Agregar al carrito" se ve entero sin scrollear. */
+  @media(max-width:759px){#rdgBuy .eb{font-size:11px;margin-bottom:2px}#rdgBuy h1{font-size:32px;margin-bottom:6px}#rdgBuy .rt{margin-bottom:10px}#rdgBuy .of{padding:10px 12px}#rdgBuy .of .p{font-size:26px}#rdgBuy .row{margin-top:10px}}
   @media(min-width:760px){#rdgBuy h1{font-size:46px}#rdgBuy .cta{font-size:21px}#rdgBuy .tg{grid-template-columns:repeat(4,1fr)}#rdgBuy .tg div{flex-direction:column;text-align:center;align-items:center}}
 
   .rdg .dim-stage{position:relative;margin-top:16px;border-radius:14px;background:radial-gradient(90% 90% at 50% 40%,#f4f2ee,#dedad3);overflow:hidden}

@@ -292,6 +292,9 @@ a { color: inherit; }
 /* Celu: el WhatsApp flotante aparece recién al scrollear (html.ridge-scrolled,
    ver scrollBand en ridge.js), así no tapa la compra en la primera pantalla. */
 @media (max-width: 767px) {
-  .btn-whatsapp { transition: opacity 0.3s, transform 0.3s; }
+  .btn-whatsapp { transition: opacity 0.3s, transform 0.3s, bottom 0.3s; }
   html:not(.ridge-scrolled) .btn-whatsapp { opacity: 0; transform: translateY(16px); pointer-events: none; }
+  /* Con la barra fija de "Agregar" a la vista, el WhatsApp sube por encima de ella
+     (--ridge-bar-h lo calcula ridge.js al scrollear). */
+  .btn-whatsapp { bottom: max(16px, calc(var(--ridge-bar-h, 0px) + 12px)) !important; }
 }
