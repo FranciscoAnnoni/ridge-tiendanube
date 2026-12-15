@@ -280,3 +280,11 @@ a { color: inherit; }
 .ridge-noprice .labels { display: none !important; }
 /* "Productos" es un link directo: sin desplegable de categorías. */
 .nav-desktop-list .js-desktop-dropdown, .nav-desktop-list .nav-dropdown > a svg { display: none !important; }
+
+/* ---------- botón flotante de WhatsApp (compu) ----------
+   Cerca de la columna de 1152 px (un poco por fuera), no pegado al borde de la
+   pantalla. Si aparece la barra fija de "Agregar" (#rdgSticky), sube arriba de ella. */
+@media (min-width: 768px) {
+  .btn-whatsapp { right: max(16px, calc((100% - 1152px) / 2 - 16px)) !important; transition: bottom 0.35s; }
+  body:has(#rdgSticky.on) .btn-whatsapp { bottom: 88px !important; }
+}
