@@ -73,8 +73,6 @@ for (const file of pages) {
   }
   // Navidad: simula el 5% (navidad-precio.mjs) en la copia, sin tocar la tienda.
   if (headerBlock.includes("x-promo")) {
-    // PROTOTIPO: 3 opciones del botón "Ver" (prototype/ver-variantes.*).
-    h = h.replace("</head>", '<link rel="stylesheet" href="/ver-variantes.css"></head>').replace("</body>", '<script src="/ver-variantes.js"></script></body>');
     h = h.replaceAll("80.999", "76.949").replaceAll("89.999", "85.499").replaceAll("89999", "85499").replaceAll("8999900", "8549900");
   }
   fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });

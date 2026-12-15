@@ -19,7 +19,7 @@ http
       return f;
     };
     let file =
-      p === "/prototype.css" || p === "/prototype.js" || p.startsWith("/ver-variantes.") || p === "/reviews.json" || p.startsWith("/clientes/")
+      p === "/prototype.css" || p === "/prototype.js" || p === "/reviews.json" || p.startsWith("/clientes/")
         ? path.join(here, p)
         : [resolve(path.join(here, "site-tema")), resolve(site)].find((f) => fs.existsSync(f)) || resolve(site);
     // Imágenes nuevas que todavía no se subieron al CDN (build.mjs usa /brand/...).
