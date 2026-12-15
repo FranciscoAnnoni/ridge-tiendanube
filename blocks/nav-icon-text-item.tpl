@@ -18,7 +18,7 @@
     <div class="{{ wrapper_class }}" {{ block | block_attributes }}>
   {% endif %}
 
-    {% if use_custom_image and not is_mobile_menu %}
+    {% if use_custom_image %}
       {% include 'snippets/image.tpl' with {
         image_src: item.custom_image,
         image_alt: '',

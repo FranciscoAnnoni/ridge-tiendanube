@@ -24,9 +24,23 @@
 	start_date matches date_pattern and start_time matches time_pattern and
 	end_date matches date_pattern and end_time matches time_pattern %}
 
-{% set start_timestamp = inputs_valid ? (start_date ~ ' ' ~ start_time) | date('U') : null %}
-{% set end_timestamp = inputs_valid ? (end_date ~ ' ' ~ end_time) | date('U') : null %}
+{# Store-local dates to real UTC timestamps. The offset is looked up again at the first corrected
+   instant so dates right after a DST change (e.g. Santiago) land on the right hour #}
+{% set start_timestamp = null %}
+{% set end_timestamp = null %}
+{% if inputs_valid %}
+	{% set start_wall = (start_date ~ ' ' ~ start_time) | date('U') %}
+	{% set end_wall = (end_date ~ ' ' ~ end_time) | date('U') %}
+	{% set start_timestamp = start_wall - (start_wall - start_wall | date('Z', store_timezone)) | date('Z', store_timezone) %}
+	{% set end_timestamp = end_wall - (end_wall - end_wall | date('Z', store_timezone)) | date('Z', store_timezone) %}
+{% endif %}
 {% set valid_offer_date = start_timestamp and end_timestamp and end_timestamp > start_timestamp %}
+
+{% set current_timestamp = "now" | date('U') %}
+
+{# Ended offers are not rendered; upcoming ones render hidden so JS reveals them on start #}
+{% set offer_ended = valid_offer_date and current_timestamp >= end_timestamp %}
+{% set offer_upcoming = valid_offer_date and current_timestamp < start_timestamp %}
 
 {# In the Brand Editor preview, always render the section.
    When dates are missing, supply dummy timestamps so the JS
@@ -39,7 +53,7 @@
 	{% set end_timestamp   = "now" | date('U') + 86400 %}
 {% endif %}
 
-{% set show_timer_offers = valid_offer_date or is_preview %}
+{% set show_timer_offers = (valid_offer_date and not offer_ended) or is_preview %}
 
 {# Section settings #}
 {% set full_width = section.settings.section_width == 'full' %}
@@ -67,6 +81,7 @@
 	{% if vertical_padding %}padding-top: {{ vertical_padding }}px; padding-bottom: {{ vertical_padding }}px;{% endif %}
 	{% if horizontal_padding %}padding-left: {{ horizontal_padding }}px; padding-right: {{ horizontal_padding }}px;{% endif %}
 	{% if background_color %}background-color: {{ background_color }};{% endif %}
+	{% if offer_upcoming and not is_preview %}display: none;{% endif %}
 {% endset %}
 
 {% if show_timer_offers %}
@@ -84,7 +99,6 @@
 			<div class="js-timer-offers-container flex-split-md"
 				data-start-timestamp="{{ start_timestamp }}"
 				data-end-timestamp="{{ end_timestamp }}"
-				data-timezone="{{ store_timezone }}"
 				data-products="{{ show_products ? 'true' : 'false' }}"
 				data-preview="{{ is_preview ? 'true' : 'false' }}"
 style="gap: {{ gap }}px;">

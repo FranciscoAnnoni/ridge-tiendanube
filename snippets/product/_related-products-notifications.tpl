@@ -18,7 +18,7 @@
 {% set related_products = related_products_list | length > 0 %}
 
 {% if related_products %}
-    {% include 'snippets/product-list/products-section.tpl' with {
+    {% include 'snippets/product-list/products.tpl' with {
         title: 'product.add_to_purchase' | t,
         id: related_section_id,
         data_component: related_section_id,

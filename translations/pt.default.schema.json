@@ -59,6 +59,9 @@
     "product_description": "Descrição do produto",
     "shipping": "Frete",
     "related_products": "Produtos relacionados",
+    "buy_together": "Promoção de Cross selling",
+    "buy_together_form": "Formulário de compra",
+    "buy_together_button": "Botão de compra",
     "quick_cart": "Carrinho de compra rápida",
     "for_designers": "Para webdesigners",
     "announcement_bar": "Barra de anúncio",
@@ -85,6 +88,7 @@
     "newsletter": "Newsletter",
     "newsletter_form": "Formulário de newsletter",
     "cart_form": "Formulário de carrinho",
+    "cart_drawer": "Carrinho deslizante",
     "main_404": "Página não encontrada",
     "icon": "Ícone",
     "accordion": "Acordeão",
@@ -161,7 +165,8 @@
     "navbar_icons": "Ícones informativos",
     "page_width": "Largura da página",
     "primary_label": "Etiqueta principal",
-    "account_subscription_address": "Endereço de envio da assinatura"
+    "account_subscription_address": "Endereço de envio da assinatura",
+    "account_subscription_product": "Produto da assinatura"
   },
   "settings": {
     "code": "Adicione HTML, CSS ou JS",
@@ -368,6 +373,8 @@
     "alt_text": "Texto alternativo",
     "logo_position_desktop": "Posição do logo",
     "logo_position_mobile": "Posição do logo no celular",
+    "nav_position_desktop": "Posição do menu no computador",
+    "nav_type_desktop": "Tipo de navegação no computador",
     "menu": "Menu",
     "menus_toggle": "Menus recolhíveis no celular",
     "mobile_categories_bar": "Mostrar uma barra horizontal de categorias no celular",
@@ -377,6 +384,9 @@
     "show_submenus": "Mostrar um menu secundário",
     "slide_link": "Link do slide",
     "sticky_header": "Cabeçalho sempre visível ao navegar na loja",
+    "transparent_header": "Cabeçalho transparente",
+    "transparent_text_color": "Cor dos textos e ícones",
+    "transparent_logo": "Logo alternativo",
     "utility_display": "Exibição de utilidades",
     "columns": "Colunas",
     "menu_banner_desktop": "Imagem do banner",
@@ -456,6 +466,10 @@
     "left": "Esquerda",
     "center": "Centro",
     "right": "Direita",
+    "below_logo": "Abaixo do logo",
+    "next_to_logo": "Ao lado do logo",
+    "nav_type_standard": "Menu suspenso",
+    "nav_type_hamburger": "Menu hambúrguer",
     "background": "Fundo",
     "grid": "Grade",
     "slider": "Carrossel",
@@ -595,6 +609,7 @@
     "navbar_mobile_in_header": "No cabeçalho"
   },
   "info": {
+    "transparent_header": "Mostra o fundo transparente no início da página inicial.",
     "heading_size_visual_only": "Define apenas o tamanho visual. Não afeta a estrutura SEO da página.",
     "video_url": "Cole a URL de um vídeo do YouTube ou Vimeo",
     "video_cover_image": "Substitui a miniatura do vídeo e melhora o desempenho de carregamento.",
@@ -613,7 +628,9 @@
     "low_stock_threshold": "Mostra as unidades disponíveis quando o estoque é menor que este número",
     "featured_item_info": "Destaca um item do menu principal.",
     "featured_banner_info": "Mostra um banner dentro de todos os itens expansíveis do primeiro nível do menu.",
-    "secondary_navigation_info": "Adiciona um segundo menu no cabeçalho.",
+    "secondary_navigation_info": "Adiciona um segundo menu de navegação.",
+    "secondary_navigation_info_mobile_menu": "Adiciona uma segunda navegação no menu do celular.",
+    "secondary_navigation_info_hamburger_menu": "Adiciona uma segunda navegação no menu hambúrguer.",
     "category_image_description": "Mostrar uma imagem particular para cada categoria. <a href='/admin/categories/' target='_blank' rel='noopener noreferrer'>Envie daqui</a>",
     "products_source_organize": "<a href='/admin/products/organize' target='_blank' rel='noopener noreferrer'>Escolha quais produtos destacar</a>"
   },
@@ -783,6 +800,9 @@
     },
     "alternative_products": {
       "heading": "Produtos similares"
+    },
+    "buy_together": {
+      "heading": "Leve juntos e economize"
     },
     "view_all_button": "Ver tudo",
     "announcements": {

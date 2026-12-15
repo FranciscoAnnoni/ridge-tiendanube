@@ -1,8 +1,10 @@
 {#
   Button Placeholder
   Add-to-cart button placeholder shown during product load.
+  settings_classes / settings_styles (optional): the look of a settings-driven button (variant, size, colors),
+  used instead of the default primary block look so the placeholder matches the real button.
 #}
-<div class="js-addtocart js-addtocart-placeholder btn {% if not direct_add %}btn-primary btn-block{% endif %} btn-transition {{ custom_class }} disabled" style="display: none;">
+<div class="js-addtocart js-addtocart-placeholder btn {% if settings_classes is defined %}{{ settings_classes }}{% elseif not direct_add %}btn-primary btn-block{% endif %} btn-transition {{ custom_class }} disabled" style="display: none;{% if settings_styles %} {{ settings_styles }}{% endif %}">
     <div class="d-inline-block">
         <span class="js-addtocart-text">
             {% if direct_add %}

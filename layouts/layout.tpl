@@ -79,6 +79,10 @@
       {% include 'snippets/notification.tpl' with {
         type: 'add_to_cart',
       } %}
+      {% include 'snippets/notification.tpl' with {
+        type: 'add_to_cart',
+        multiple_items: true,
+      } %}
     {% endif %}
 
     {# Main content #}
@@ -95,8 +99,9 @@
         {% include 'snippets/modals/quick-shop-modal.tpl' %}
       {% endif %}
 
-      {# Cart modal - Ajax cart panel #}
-      {% include 'snippets/cart/cart-modal.tpl' %}
+      {# Cart modal - Ajax cart panel (a section group, refetched by the async cart) #}
+      {% layout_template 'cart_drawer' %}
+      {% include 'snippets/cart/add-to-cart-recommendations.tpl' %}
 
       {# WhatsApp chat button #}
       {% include 'snippets/social/whatsapp-chat.tpl' %}

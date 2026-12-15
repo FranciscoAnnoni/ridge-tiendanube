@@ -4,8 +4,9 @@
 {% set block_width = img_settings.width | default('fill') %}
 {% set is_priority = is_priority | default(false) %}
 
-{% set has_responsive_images = img_settings.image and img_settings.image_mobile %}
-{% set has_image = img_settings.image or img_settings.image_mobile %}
+{% set has_mobile_image = img_settings.use_mobile_image and img_settings.image_mobile %}
+{% set has_responsive_images = img_settings.image and has_mobile_image %}
+{% set has_image = img_settings.image or has_mobile_image %}
 {% set show_placeholder = not has_image %}
 
 {% set image_alt = img_settings.image | media_alt | default(store.name) %}
@@ -30,7 +31,7 @@
 		{% if not is_priority %}
 			<div class="placeholder placeholder-fade {{ has_responsive_images ? 'd-none d-md-block' }}"></div>
 		{% endif %}
-		{% if img_settings.image_mobile %}
+		{% if has_mobile_image %}
 			{% include 'snippets/image.tpl' with {
 				image_src: img_settings.image_mobile,
 				image_alt: image_mobile_alt,

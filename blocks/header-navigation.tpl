@@ -8,13 +8,14 @@
 {% set featured_link_color = block.settings.featured_link_color %}
 {% set show_secondary_menu = block.settings.show_secondary_menu %}
 {% set secondary_menu_id = block.settings.menu %}
+{# Secondary menu doesn't apply once nav shares the row with the logo #}
+{% set nav_inline = section.settings.nav_position_desktop == 'next_to_logo' %}
+{% set nav_type_desktop_class = block.settings.nav_type_desktop == 'hamburger' ? 'nav-type-hamburger' : 'nav-type-standard' %}
+{% set show_secondary_nav = languages | length > 1 and show_text and show_languages_header and not nav_inline %}
 
 {# Derived layout classes #}
 {% set secondary_menu_links = secondary_menu_id ? menus[secondary_menu_id] | default([]) : [] %}
-{% set has_secondary_menu = show_secondary_menu and secondary_menu_links | length > 0 %}
-{% set has_languages = languages | length > 1 %}
-{% set utilities_languages_secondary_nav = has_languages and show_text %}
-{% set nav_secondary_col = has_secondary_menu or utilities_languages_secondary_nav %}
+{% set has_secondary_menu = show_secondary_menu and secondary_menu_links | length > 0 and not nav_inline %}
 {% set nav_alignment_desktop = block.settings.nav_alignment_desktop | default('left') %}
 {% set nav_desktop_grid_class = 'nav-desktop-grid' ~ (nav_alignment_desktop == 'center' ? ' nav-desktop-grid-center') %}
 {% set nav_desktop_text_class = nav_uppercase ? 'nav-desktop-uppercase' %}
@@ -26,9 +27,11 @@
 
 {# Reusable inline padding for full-width dropdowns #}
 {% set horizontal_padding_style = full_width and horizontal_padding ? 'padding-left: ' ~ horizontal_padding ~ 'px; padding-right: ' ~ horizontal_padding ~ 'px;' : '' %}
+{# .head-row already applies this padding when nav-inline, so it's dropped here to avoid doubling it #}
+{% set nav_col_padding_style = not nav_inline ? horizontal_padding_style %}
 
-<div class="nav-desktop-container d-none d-md-block" {{ block | block_attributes }}>
-	<div class="js-nav-desktop-container {{ nav_desktop_grid_class }} {% if page_width %}container{% endif %}" style="visibility:hidden; height:0; {{ horizontal_padding_style }}">
+<div class="nav-desktop-container {{ nav_type_desktop_class }}" {{ block | block_attributes }}>
+	<div class="js-nav-desktop-container {{ nav_desktop_grid_class }} {% if page_width and not nav_inline %}container{% endif %}" style="visibility:hidden; height:0; {{ nav_col_padding_style }}">
 
 		{# Categories column #}
 		{% if show_categories_link %}
@@ -148,11 +151,11 @@
 						</li>
 					{% endfor %}
 				</ul>
-				{% if languages | length > 1 and show_text and show_languages_header %}
+				{% if show_secondary_nav %}
 					{% include 'snippets/header/header-language.tpl' with {secondary_nav: true} %}
 				{% endif %}
 			</div>
-		{% elseif languages | length > 1 and show_text and show_languages_header %}
+		{% elseif show_secondary_nav %}
 			<div class="js-desktop-secondary-nav-col nav-desktop-secondary">
 				{% include 'snippets/header/header-language.tpl' with {secondary_nav: true} %}
 			</div>
@@ -176,17 +179,31 @@
     },
     {
       "type": "setting",
+      "setting_type": "radio",
+      "id": "nav_type_desktop",
+      "label": "t:settings.nav_type_desktop",
+      "options": [
+        { "value": "standard", "label": "t:options.nav_type_standard" },
+        { "value": "hamburger", "label": "t:options.nav_type_hamburger" }
+      ],
+      "default": "standard",
+      "visible_if": "{{ section.settings.nav_position_desktop == 'next_to_logo' }}"
+    },
+    {
+      "type": "setting",
       "setting_type": "toggle",
       "id": "nav_uppercase",
       "label": "t:settings.nav_uppercase",
-      "default": true
+      "default": true,
+      "visible_if": "{{ block.settings.nav_type_desktop == 'standard' or section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
       "setting_type": "toggle",
       "id": "show_categories_link",
       "label": "t:settings.show_categories_link",
-      "default": false
+      "default": false,
+      "visible_if": "{{ block.settings.nav_type_desktop == 'standard' or section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
@@ -208,7 +225,8 @@
         { "value": "left", "label": "t:options.left" },
         { "value": "center", "label": "t:options.center" }
       ],
-      "default": "center"
+      "default": "center",
+      "visible_if": "{{ section.settings.nav_position_desktop == 'below_logo' or section.settings.logo_position_desktop == 'left' }}"
     },
     {
       "type": "header",
@@ -224,7 +242,8 @@
       "step": 2,
       "unit": "px",
       "default": 16,
-      "icon": "vertical_padding"
+      "icon": "vertical_padding",
+      "visible_if": "{{ block.settings.nav_type_desktop == 'standard' or section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
@@ -236,7 +255,8 @@
       "step": 2,
       "unit": "px",
       "default": 16,
-      "icon": "horizontal_padding"
+      "icon": "horizontal_padding",
+      "visible_if": "{{ block.settings.nav_type_desktop == 'standard' or section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "header",
@@ -247,21 +267,24 @@
       "setting_type": "color",
       "id": "background_color",
       "label": "t:settings.background",
-      "default_setting": "background_color"
+      "default_setting": "background_color",
+      "visible_if": "{{ section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
       "setting_type": "color",
       "id": "foreground_color",
       "label": "t:settings.text",
-      "default_setting": "text_color"
+      "default_setting": "text_color",
+      "visible_if": "{{ section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
       "setting_type": "color",
       "id": "nav_divider_color",
       "label": "t:settings.nav_divider_color",
-      "default_setting": "background_color"
+      "default_setting": "background_color",
+      "visible_if": "{{ section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
@@ -270,14 +293,15 @@
       "label": "t:names.featured_item",
       "default": false,
       "info": "t:info.featured_item_info",
-      "header_toggle": true
+      "header_toggle": true,
+      "visible_if": "{{ block.settings.nav_type_desktop == 'standard' or section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
       "setting_type": "menu_item",
       "id": "featured_link_item",
       "label": "t:settings.featured_link_item",
-      "visible_if": "{{ block.settings.show_featured_link }}"
+      "visible_if": "{{ block.settings.show_featured_link and block.settings.nav_type_desktop == 'standard' or block.settings.show_featured_link and section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
@@ -285,7 +309,7 @@
       "id": "featured_link_color",
       "label": "t:settings.featured_item_color",
       "default_setting": "text_color",
-      "visible_if": "{{ block.settings.show_featured_link }}"
+      "visible_if": "{{ block.settings.show_featured_link and block.settings.nav_type_desktop == 'standard' or block.settings.show_featured_link and section.settings.nav_position_desktop == 'below_logo' }}"
     },
     {
       "type": "setting",
@@ -294,6 +318,10 @@
       "label": "t:names.secondary_navigation",
       "default": false,
       "info": "t:info.secondary_navigation_info",
+      "info_variants": [
+        { "info": "t:info.secondary_navigation_info_mobile_menu", "visible_if": "{{ section.settings.nav_position_desktop == 'next_to_logo' and block.settings.nav_type_desktop == 'standard' }}" },
+        { "info": "t:info.secondary_navigation_info_hamburger_menu", "visible_if": "{{ section.settings.nav_position_desktop == 'next_to_logo' and block.settings.nav_type_desktop == 'hamburger' }}" }
+      ],
       "header_toggle": true
     },
     {

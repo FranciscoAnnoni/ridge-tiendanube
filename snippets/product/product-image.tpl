@@ -39,7 +39,11 @@
 				{{ component('nubesdk-slot', { type: "product_detail_image" }) }}
 			{% endif %}
 
-			<div class="js-product-slider swiper-container" data-product-images-amount="{{ product.media_count }}">
+			{# Deep-linked variant (?variant=): open the gallery on its image (the JS defaults to 0) #}
+			{% if product.selected_variant %}
+				{% set initial_slide = product.featured_media_position %}
+			{% endif %}
+			<div class="js-product-slider swiper-container" data-product-images-amount="{{ product.media_count }}" {% if initial_slide is defined %}data-initial-slide="{{ initial_slide }}"{% endif %}>
 				<div class="swiper-wrapper">
 					{% for media in product.media %}
 						{% if media.isImage %}

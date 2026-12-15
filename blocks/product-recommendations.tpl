@@ -9,7 +9,7 @@
 	data-columns-mobile="{{ columns_mobile }}"
 	data-store="product-recommendations-{{ block.id }}"
 >
-	{% include 'snippets/product-list/products-section.tpl' with {
+	{% include 'snippets/product-list/products.tpl' with {
 		id: section_id,
 		data_component: data_component,
 		products_amount: section_products | length,

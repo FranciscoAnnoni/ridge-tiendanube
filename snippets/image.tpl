@@ -12,6 +12,8 @@
     category_image     - true if image_src is a category image object
     post_image         - true if image_src is a post/blog image
     image_thumbs       - Array of thumb sizes for srcset, or false to disable srcset entirely
+    image_cover_height - Fixed height of the box the image fills with object-fit: cover, in image_cover_height_unit
+    image_cover_height_unit - Unit of image_cover_height: 'vh', or 'px' when not set
 #}
 
 {# Resolve image objects (product/category/post) into URLs, keeping the object for srcset generation #}
@@ -36,8 +38,20 @@
 	{% if not image_alt and media.altText %}
 		{% set image_alt = media.altText %}
 	{% endif %}
+	{% set image_aspect_ratio = true %}
 {% endif %}
 {% set has_media_library_srcsets = media and media.srcSets | length > 0 %}
+
+{# Cover sizes: when the box is taller than the image, the image is cropped and renders wider than the screen #}
+{% if image_cover_height and image_width and image_height %}
+	{% set cover_width = (image_cover_height * image_width / image_height) | round(0, 'ceil') %}
+	{% if image_cover_height_unit == 'vh' %}
+		{% set cover_sizes = '(max-aspect-ratio: ' ~ (image_cover_height * image_width) ~ '/' ~ (100 * image_height) ~ ') ' ~ cover_width ~ 'vh' %}
+	{% else %}
+		{% set cover_sizes = '(max-width: ' ~ cover_width ~ 'px) ' ~ cover_width ~ 'px' %}
+	{% endif %}
+	{% set image_sizes = cover_sizes ~ ', ' ~ (image_sizes | default('100vw')) %}
+{% endif %}
 
 {% set image_thumbs =
 	image_thumbs is same as(false) ? false :
@@ -130,7 +144,6 @@
 			{% set srcset = srcset ~ (srcset ? ', ') ~ srcSet.baseUrl ~ size.w ~ '.' ~ media.extension ~ ' ' ~ size.w ~ 'w' %}
 		{% endfor %}
 	{% endfor %}
-	{% set image_aspect_ratio = true %}
 {% endif %}
 
 {# Resolve data-src fallback for non-media images #}

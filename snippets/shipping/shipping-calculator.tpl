@@ -107,6 +107,7 @@
 		modal_id: 'modal-' ~ country_modal_id ~ '-shipping-country',
 		data_component: country_modal_id ~ '-shipping-country',
 		modal_footer: true,
+		form: false,
 		position: {
 			appear_from: 'bottom',
 		},

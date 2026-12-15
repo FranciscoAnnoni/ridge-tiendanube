@@ -37,6 +37,8 @@
 {% set show_secondary_image = secondary_image and product_multiple_images %}
 {% set slider_controls = slider_controls ?? true %}
 {% set slider_pagination = slider_pagination ?? true %}
+{% set image_link = image_link ?? true %}
+{% set image_square_mobile = image_square_mobile ?? false %}
 
 {# Aspect ratio (global setting): forces a fixed crop on the product image unless 'original' #}
 {% set is_forced_aspect = (settings.product_aspect_ratio | default('original')) != 'original' %}
@@ -107,9 +109,13 @@
     {{ component('nubesdk-slot', { type: "product_grid_item_image" }) }}
 
     {% if image_padding_spacing %}
-        <div style="padding-bottom: {{ image_padding_spacing_value }}%;" class="{{ product_item_image_classes.image_padding_container }}">
+        {# image_square_mobile: 1:1 on mobile, global aspect ratio from desktop (via --product-item-image-ratio). #}
+        <div style="{{ image_square_mobile ? '--product-item-image-ratio' : 'padding-bottom' }}: {{ image_padding_spacing_value }}%;" class="{% if image_square_mobile %}product-item-image-square-mobile {% endif %}{{ product_item_image_classes.image_padding_container }}">
     {% endif %}
-            <a href="{{ url_with_selected_variant }}" title="{{ product.name }}" aria-label="{{ product.name }}" class="js-product-item-image-link-private {{ product_item_image_classes.image_link }}">
+            {# Without link (image_link: false, e.g. buy together cards) the images sit directly in the container. #}
+            {% if image_link %}
+                <a href="{{ url_with_selected_variant }}" title="{{ product.name }}" aria-label="{{ product.name }}" class="js-product-item-image-link-private {{ product_item_image_classes.image_link }}">
+            {% endif %}
 
                 {# Slider format: Including slides and controls #}
 
@@ -125,7 +131,7 @@
                             image_src: product.is_placeholder ? product.placeholder_image_url : product.featured_image,
                             product_image: not product.is_placeholder,
                             image_thumbs: product.is_placeholder ? false : common_image_params.image_thumbs,
-                            image_classes: common_image_params.image_classes ~ ' ' ~ image_featured_class ~ product_item_image_classes.image_featured,
+                            image_classes: (buy_together ? 'js-buy-together-item-image ') ~ common_image_params.image_classes ~ ' ' ~ image_featured_class ~ product_item_image_classes.image_featured,
                             image_priority_high: image_priority_high,
                         }) %}
                 {% endif %}
@@ -146,7 +152,9 @@
                     <div class="{{ product_item_image_classes.placeholder }}">
                     </div>
                 {% endif %}
-            </a>
+            {% if image_link %}
+                </a>
+            {% endif %}
 
             {% if labels %}
                 {% set promotional_label_over_image = settings.promotion_labels_position == 'over' %}

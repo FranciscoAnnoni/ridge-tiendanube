@@ -15,6 +15,9 @@
   {% if page_width %}
     <div class="container">
   {% endif %}
+
+    {{ component('nubesdk-slot', { type: "before_account_content" }) }}
+
     <div class="account-form-container">
       {% if has_active_subscriptions %}
         <div class="alert alert-info">
@@ -114,6 +117,9 @@
         {% endblock %}
       {% endembed %}
     </div>
+
+    {{ component('nubesdk-slot', { type: "after_account_content" }) }}
+
   {% if page_width %}
     </div>
   {% endif %}

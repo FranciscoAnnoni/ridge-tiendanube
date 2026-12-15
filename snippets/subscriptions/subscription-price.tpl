@@ -43,12 +43,22 @@
 
 	{% set subscription_discount_position = subscription_discount_position | default('below') %}
 
+	{# Prepaid PDP prices use the configured block price, independently of classic discounts. #}
+	{% set max_discount_option = product.getSubscriptionData().getMaxDiscountSubscriptionOption() %}
+	{% set is_prepaid = is_product_detail and max_discount_option.getPrepaidPeriodMonths() is not null %}
+	{% if is_prepaid %}
+		{% set subscription_price = max_discount_option.getPricePerDelivery() %}
+		{% set subscription_discount = max_discount_option.getDisplayedDiscount(product_original_price) %}
+		{% set has_any_discount = subscription_discount > 0 %}
+		{% set subscription_price_without_taxes = subscription_price / (1 + product.tax_percent) %}
+	{% endif %}
+
 	{# Subscription discount message #}
 	{% set subscription_discount_message %}
 		<span class="js-subscription-price-discount-private subscription-price-discount {{ subscription_classes.discount }}" {% if not subscription_discount %}style="display:none;"{% endif %} data-component="subscription-price-discount">
 			<span class="js-subscription-discount-private subscription-price-discount-value {{ subscription_classes.discount_value }}">
 				{# Show + if it combines with product price discounts AND is not subscription only #}
-				{% if combines_with_price_discounts and product_has_price_discount and not is_subscription_only %}+{% endif %}<span class="js-subscription-discount-value-private">{{ subscription_discount }}</span>{{ 'subscriptions.discount_wording_off' | t }}
+				{% if not is_prepaid and combines_with_price_discounts and product_has_price_discount and not is_subscription_only %}+{% endif %}<span class="js-subscription-discount-value-private">{{ subscription_discount }}</span>{{ 'subscriptions.discount_wording_off' | t }}
 			</span>
 			<span class="subscription-price-discount-label {{ subscription_classes.discount_label }}">{{ 'subscriptions.with_subscription' | t }}</span>
 		</span>
@@ -75,14 +85,22 @@
 			{% set use_heading_tag = is_product_detail and is_subscription_only %}
 			{% set subscription_price_classes = 'js-subscription-price-private js-price-display subscription-price ' ~ subscription_classes.price_with_subscription %}
 			{% set subscription_price_attrs = 'data-product-price="' ~ subscription_price ~ '" data-component="subscription-price"' %}
+			{% set subscription_price_content %}
+				{% if is_prepaid %}
+					<span class="js-subscription-price-number-private">{{ subscription_price | money }}</span>
+					<span class="subscription-price-info">{{ 'subscriptions.prepaid_per_delivery_label' | t }}</span>
+				{% else %}
+					{{ subscription_price | money }}
+				{% endif %}
+			{% endset %}
 
 			{% if use_heading_tag %}
 				<h2 class="{{ subscription_price_classes }}" {{ subscription_price_attrs | raw }}>
-					{{ subscription_price | money }}
+					{{ subscription_price_content }}
 				</h2>
 			{% else %}
 				<span class="{{ subscription_price_classes }}" {{ subscription_price_attrs | raw }}>
-					{{ subscription_price | money }}
+					{{ subscription_price_content }}
 				</span>
 			{% endif %}
 			{# Discount message position 'inline' - only for product_detail #}

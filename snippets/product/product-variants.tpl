@@ -2,8 +2,15 @@
 {% set use_bullet_variants = bullet_variants ?? (settings.variant_format == 'buttons') %}
 {% set use_image_color_variants = image_color_variants ?? settings.image_color_variants %}
 {% set use_size_guide_url = size_guide_url ?? settings.size_guide_url %}
+{# Select id/for prefix. #}
+{% set use_variants_id_prefix = variants_id_prefix ?? 'variation_' %}
+{# Optional data-component for each variation group and for its option pickers (select and buttons). #}
+{% set variant_data_component = variant_data_component ?? null %}
+{% set variant_option_data_component = variant_option_data_component ?? null %}
+{# Extra classes for the wrapper (e.g. spacing utilities). #}
+{% set variants_classes = variants_classes ?? '' %}
 
-<div class="js-product-variants product-detail-variants {% if quickshop %}js-product-quickshop-variants{% endif %} {% if not (use_bullet_variants or use_image_color_variants) %}grid grid-2 align-items-center{% endif %}">
+<div class="js-product-variants product-detail-variants {{ variants_classes }} {% if quickshop %}js-product-quickshop-variants{% endif %} {% if not (use_bullet_variants or use_image_color_variants) %}grid grid-2 align-items-center{% endif %}">
 	{% set has_size_variations = false %}
 	{% if use_bullet_variants %}
 		{% set hidden_variant_select = ' d-none' %}
@@ -35,9 +42,9 @@
 				{% set variants_group_spacing = 'product-detail-variants-group-spaced' %}
 			{% endif %}
 		{% endif %}
-		<div class="js-product-variants-group product-detail-variants-group {{ variants_group_spacing }} {% if variation.name in ['Color', 'Cor'] %}js-color-variants-container{% endif %}" data-variation-id="{{ variation.id }}">
+		<div class="js-product-variants-group product-detail-variants-group {{ variants_group_spacing }} {% if variation.name in ['Color', 'Cor'] %}js-color-variants-container{% endif %}" data-variation-id="{{ variation.id }}" {% if variant_data_component %}data-component="{{ variant_data_component }}"{% endif %}>
 			{% if quickshop %}
-				{% embed "snippets/forms/form-select.tpl" with{select_label: true, select_label_name: '' ~ variation.name ~ '', select_for: 'variation_' ~ loop.index , select_id: 'variation_' ~ loop.index, select_name: 'variation' ~ '[' ~ variation.id ~ ']', select_group_custom_class: hidden_variant_select, select_custom_class: 'js-variation-option js-refresh-installment-data'} %}
+				{% embed "snippets/forms/form-select.tpl" with{select_label: true, select_label_name: '' ~ variation.name ~ '', select_for: use_variants_id_prefix ~ loop.index , select_id: use_variants_id_prefix ~ loop.index, select_name: 'variation' ~ '[' ~ variation.id ~ ']', select_data_component: variant_option_data_component, select_group_custom_class: hidden_variant_select, select_custom_class: 'js-variation-option js-refresh-installment-data'} %}
 					{% block select_options %}
 						{% for option in variation.options %}
 							<option value="{{ option.id }}" {% if product.default_options[variation.id] is same as(option.id) %}selected="selected"{% endif %}>{{ option.name }}</option>
@@ -45,7 +52,7 @@
 					{% endblock select_options%}
 				{% endembed %}
 			{% else %}
-				{% embed "snippets/forms/form-select.tpl" with{select_label: true, select_label_name: '' ~ variation.name ~ '', select_for: 'variation_' ~ loop.index , select_id: 'variation_' ~ loop.index, select_name: 'variation' ~ '[' ~ variation.id ~ ']', select_custom_class: 'js-variation-option js-refresh-installment-data', select_group_custom_class: hidden_variant_select} %}
+				{% embed "snippets/forms/form-select.tpl" with{select_label: true, select_label_name: '' ~ variation.name ~ '', select_for: use_variants_id_prefix ~ loop.index , select_id: use_variants_id_prefix ~ loop.index, select_name: 'variation' ~ '[' ~ variation.id ~ ']', select_data_component: variant_option_data_component, select_custom_class: 'js-variation-option js-refresh-installment-data', select_group_custom_class: hidden_variant_select} %}
 					{% block select_options %}
 						{% for option in variation.options %}
 							<option value="{{ option.id }}" {% if product.default_options[variation.id] is same as(option.id) %}selected="selected"{% endif %} data-option="{{ option.id }}">{{ option.name }}</option>
@@ -56,7 +63,7 @@
 			{% if is_button_variant %}
 				<label class="form-label">{{ variation.name }}: <strong class="js-insta-variation-label">{{ product.default_options[variation.id] }}</strong></label>
 				{% for option in variation.options %}
-					<a data-option="{{ option.id }}" class="js-variant-button btn btn-variant{% if product.default_options[variation.id] is same as(option.id) %} selected{% endif %}{% if variation.name in ['Color', 'Cor'] and (option.custom_data or use_image_color_variants) %} btn-variant-color{% endif %}" title="{{ option.name }}" data-option="{{ option.id }}" data-variation-id="{{ variation.id }}">
+					<a data-option="{{ option.id }}" class="js-variant-button btn btn-variant {% if product.default_options[variation.id] is same as(option.id) %}selected{% endif %} {% if variation.name in ['Color', 'Cor'] and (option.custom_data or use_image_color_variants) %}btn-variant-color{% endif %}" title="{{ option.name }}" data-option="{{ option.id }}" data-variation-id="{{ variation.id }}" {% if variant_option_data_component %}data-component="{{ variant_option_data_component }}"{% elseif quickshop %}data-component="product-list-item.variant"{% endif %}>
 						<span class="btn-variant-content {% if use_image_color_variants and variation.name in ['Color', 'Cor'] %} btn-variant-content-square{% endif %}"{% if option.custom_data and variation.name in ['Color', 'Cor'] and (use_bullet_variants and not use_image_color_variants) %} style="background: {{ option.custom_data }}; border: 1px solid #eee"{% endif %} data-name="{{ option.name }}">
 							{% if use_image_color_variants and variation.name in ['Color', 'Cor'] %}
 								{% if product.default_options[variation.id] is same as(option.id) %}

@@ -37,8 +37,9 @@ checkout.scss.tpl
   {% set label_border_radius = settings.label_border_radius | default(4) %}
   {% set label_style = settings.label_style | default('filled') %}
 
-  {% set header_background = settings.checkout_header_background | default(settings.background_color) %}
-  {% set header_foreground = settings.checkout_header_foreground | default(settings.text_color) %}
+  {# Header: the checkout header colors, else the storefront header section colors (`header_settings`, provided by the platform), else the page colors #}
+  {% set header_background = settings.checkout_header_background | default(header_settings.background_color | default(settings.background_color)) %}
+  {% set header_foreground = settings.checkout_header_foreground | default(header_settings.text_color | default(settings.text_color)) %}
 
   {#### Color tokens #}
 

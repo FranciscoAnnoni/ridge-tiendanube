@@ -2,6 +2,7 @@
   Subscription Cancel Modal
   Modal for confirming subscription cancellation with reason selection.
 #}
+
 {% if subscriber_permissions.can_cancel and subscription.is_active %}
 	{% set modal_id = 'subscription-cancel-modal-' ~ subscription.id %}
 	{% set reason_options = [

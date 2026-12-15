@@ -2,6 +2,7 @@
   Subscription Skip Modal
   Modal for confirming skipping the next subscription delivery.
 #}
+
 {% if skip_available %}
 	{% set modal_id = 'subscription-skip-modal-' ~ subscription.id %}
 

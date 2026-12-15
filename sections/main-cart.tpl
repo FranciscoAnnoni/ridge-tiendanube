@@ -18,9 +18,21 @@
 		<div class="container">
 	{% endif %}
 		<form action="{{ store.cart_url }}" method="post" class="cart-form" data-store="cart-form" data-component="cart">
-			{% if error.add %}
+			{% if error.add_products %}
+				{% set add_error_names = [] %}
+				{% for add_error_code_names in error.add_products %}
+					{% set add_error_names = add_error_names | merge(add_error_code_names) %}
+				{% endfor %}
+				{% set add_error_key = 'cart.error_messages.unavailable_product_named' ~ (add_error_names | length > 1 ? '_plural' : '') %}
 				{% include 'snippets/forms/alert.tpl' with {
 					type: 'warning',
+					data_component: 'cart.add-error',
+					message: add_error_key | t | replace('{1}', add_error_names | join(', '))
+				} %}
+			{% elseif error.add %}
+				{% include 'snippets/forms/alert.tpl' with {
+					type: 'warning',
+					data_component: 'cart.add-error',
 					message: ('cart.error_messages.' ~ error.add) | t
 				} %}
 			{% endif %}

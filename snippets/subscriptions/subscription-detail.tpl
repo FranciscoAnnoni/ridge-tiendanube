@@ -2,10 +2,12 @@
   Subscription Detail
   Complete subscription detail view with info and items sections.
 #}
+
 {% set subscription_action_success_keys = {
 	'skip': 'subscriptions.customer_subscriptions.skip_success',
 	'address': 'subscriptions.customer_subscriptions.address_success',
 	'cancel': 'subscriptions.customer_subscriptions.cancel_success',
+	'product': 'subscriptions.customer_subscriptions.product_success',
 } %}
 {% set subscription_action_success_key = subscription_action_success_keys[subscription_action_success] ?? null %}
 {% if subscription_action_success_key %}
@@ -19,7 +21,7 @@
 {% endif %}
 <div class="account-page-content">
 	{% include 'snippets/subscriptions/subscription-detail-info.tpl' %}
-	{% if last_order_items %}
+	{% if subscription_product or last_order_items %}
 		<div class="order-detail-items-container">
 			{% include 'snippets/subscriptions/subscription-detail-items.tpl' %}
 		</div>

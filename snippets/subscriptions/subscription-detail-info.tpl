@@ -2,6 +2,7 @@
   Subscription Detail Info
   Subscription info panel with status, frequency, next order, payment, and address.
 #}
+
 <div class="order-detail-info" data-store="account-subscription-info" data-component="account-subscription-info">
 	<div class="account-section-header">
 		<h6 class="account-section-title">{{ 'subscriptions.customer_subscriptions.about_subscription' | t }}</h6>
@@ -52,14 +53,30 @@
 			{% endif %}
 		</div>
 		<div class="order-detail-line">
-			<div>{{ address.first_name }} {{ address.last_name }}</div>
-			<div>{{ address.address }} {{ address.number }}{% if address.floor %}, {{ address.floor }}{% endif %}</div>
-			<div>{{ address.city }}{% if address.state %}, {{ address.state }}{% endif %} {{ address.zipcode }}</div>
-			{% if address.country %}
-				<div>{{ address.country }}</div>
-			{% endif %}
-			{% if address.phone %}
-				<div>{{ address.phone }}</div>
+			{% if subscription.is_pickup %}
+				<div>{{ subscription.pickup_location_name ?: ('subscriptions.customer_subscriptions.pickup_generic' | t) }}</div>
+				{% if subscription.pickup_location_address %}
+					<div>{{ 'subscriptions.customer_subscriptions.pickup_address_label' | t }}: {{ subscription.pickup_location_address }}</div>
+				{% endif %}
+				{% if subscription.pickup_location_city %}
+					<div>{{ 'subscriptions.customer_subscriptions.address_city' | t }}: {{ subscription.pickup_location_city }}</div>
+				{% endif %}
+				{% if subscription.pickup_location_province %}
+					<div>{{ 'subscriptions.customer_subscriptions.address_state' | t }}: {{ subscription.pickup_location_province }}</div>
+				{% endif %}
+				{% if address.first_name or address.last_name %}
+					<div>{{ 'subscriptions.customer_subscriptions.pickup_recipient' | t }}: {{ address.first_name }} {{ address.last_name }}</div>
+				{% endif %}
+			{% else %}
+				<div>{{ address.first_name }} {{ address.last_name }}</div>
+				<div>{{ address.address }} {{ address.number }}{% if address.floor %}, {{ address.floor }}{% endif %}</div>
+				<div>{{ address.city }}{% if address.state %}, {{ address.state }}{% endif %} {{ address.zipcode }}</div>
+				{% if address.country %}
+					<div>{{ address.country }}</div>
+				{% endif %}
+				{% if address.phone %}
+					<div>{{ address.phone }}</div>
+				{% endif %}
 			{% endif %}
 		</div>
 	{% endif %}

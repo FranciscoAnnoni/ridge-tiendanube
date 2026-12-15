@@ -59,6 +59,8 @@
           image_width: slide.image_width,
           image_height: slide.image_height,
           image_aspect_ratio: slide.image_width and slide.image_height,
+          image_cover_height: slide_cover_height,
+          image_cover_height_unit: slide_cover_height_unit,
         } %}
         {% if desktop_lazy %}
           <div class="placeholder placeholder-fade {{ has_responsive_images ? 'd-none d-md-block' }}"></div>
@@ -96,6 +98,8 @@
           image_width: slide.image_mobile_width,
           image_height: slide.image_mobile_height,
           image_aspect_ratio: slide.image_mobile_width and slide.image_mobile_height,
+          image_cover_height: slide_cover_height,
+          image_cover_height_unit: slide_cover_height_unit,
         } %}
         {% if not is_priority %}
           <div class="placeholder placeholder-fade {{ has_responsive_images ? 'd-md-none' }}"></div>

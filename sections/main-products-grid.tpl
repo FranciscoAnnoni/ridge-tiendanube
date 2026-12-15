@@ -66,7 +66,7 @@
     {% endif %}
 
     {# Mobile filter/sort controls + modals #}
-    {% if has_filters_available %}
+    {% if has_real_products %}
       {% include 'snippets/product-list/filters/filters-modals.tpl' %}
     {% endif %}
 
@@ -104,7 +104,11 @@
           {% endif %}
 
           {# Product list #}
-          <div class="js-product-table grid {{ grid_mobile_class }} {{ grid_desktop_class }}">
+          <div 
+            class="js-product-table grid {{ grid_mobile_class }} {{ grid_desktop_class }}"
+            {% if store.has_variants_as_products %}data-vap-enabled{% endif %}
+            {% if page_next %}data-vap-next="{{ page_next.page }}:{{ page_next.offset }}"{% endif %}
+          >
             {# Prioritize first 2 product images for LCP. Category bumps the threshold to absorb category-hero. #}
             {% set is_priority_section = section.index <= (template == 'category' ? 3 : 2) %}
             {% for product in display_products %}
@@ -115,9 +119,9 @@
           {# Pagination - not shown in preview mode with simulated products #}
           {% if products %}
             {% if section.settings.pagination == 'infinite' %}
-              {% include "snippets/product-list/pagination.tpl" with {infinite_scroll: true} %}
+              {% include "snippets/product-list/pagination.tpl" with {infinite_scroll: true, product_listing: true} %}
             {% else %}
-              {% include "snippets/product-list/pagination.tpl" with {infinite_scroll: false} %}
+              {% include "snippets/product-list/pagination.tpl" with {infinite_scroll: false, product_listing: true} %}
             {% endif %}
           {% endif %}
         {% else %}

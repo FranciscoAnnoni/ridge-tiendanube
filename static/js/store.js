@@ -435,15 +435,6 @@
    */
   function initTimerOffers() {
 
-    const timezoneOffsets = {
-      'America/Argentina/Buenos_Aires': -3 * 3600,
-      'America/Sao_Paulo': -3 * 3600,
-      'America/Mexico_City': -6 * 3600,
-      'America/Bogota': -5 * 3600,
-      'America/Santiago': -4 * 3600,
-      'UTC': 0
-    };
-
     // Loop through all timer offers sections
 
     document.querySelectorAll('.js-timer-offers-section').forEach(function(sectionWrapper) {
@@ -452,10 +443,9 @@
 
       const isPreview = timerContainer.dataset.preview === 'true';
 
-      // Resolve start and end timestamps from data attributes and local store timezone
+      // Resolve start and end timestamps (real UTC, converted server-side) from data attributes
       const startTimestamp = parseInt(timerContainer.dataset.startTimestamp, 10);
       const endTimestamp = parseInt(timerContainer.dataset.endTimestamp, 10);
-      const timezone = timerContainer.dataset.timezone;
 
       // If start or end timestamp is not valid, return
 
@@ -463,17 +453,11 @@
         return;
       }
 
-      const timezoneOffset = timezoneOffsets[timezone] || 0;
-
-      function getCurrentTimestamp() {
-        return Math.floor(Date.now() / 1000) + timezoneOffset;
-      }
-
       let sectionVisible = false;
       let countdownInterval;
 
       function updateCountdown() {
-        const currentTimestamp = getCurrentTimestamp();
+        const currentTimestamp = Math.floor(Date.now() / 1000);
         const timeLeft = endTimestamp - currentTimestamp;
 
         // If time left is less than 0, stop the countdown
@@ -484,14 +468,18 @@
           return;
         }
 
-        // If current timestamp is less than start timestamp, hide the section
+        // If current timestamp is less than start timestamp, hide the section.
+        // Reset the state so it shows again if the clock moves back (e.g. a DST rollback)
 
         if (currentTimestamp < startTimestamp) {
-          if (!isPreview) sectionWrapper.style.display = 'none';
+          if (!isPreview) {
+            sectionWrapper.style.display = 'none';
+            sectionVisible = false;
+          }
           return;
         }
 
-        // If section is not visible, show it and initialize the swiper
+        // If section is not visible, show it and initialize the swiper (a no-op once created)
 
         if (!sectionVisible) {
           sectionWrapper.style.display = '';
@@ -584,6 +572,7 @@
       const playButton = videoBlock.querySelector('.js-video-play-button') || (section && section.querySelector('.js-video-play-button'));
       const pauseButton = videoBlock.querySelector('.js-video-pause-button') || (section && section.querySelector('.js-video-pause-button'));
       let currentIframe = null;
+      let youtubePlayer = null;
 
       function insertIframe(src, allow) {
         const iframe = document.createElement('iframe');
@@ -603,6 +592,43 @@
         if (!currentIframe || !currentIframe.contentWindow) return;
         const msg = value !== undefined ? { method, value } : { method };
         currentIframe.contentWindow.postMessage(JSON.stringify(msg), '*');
+      }
+
+      // iOS blocks playback with sound outside a tap: when the start was blocked, the play button comes back for a second tap
+      function showPlayButtonIfBlocked(isBlocked) {
+        setTimeout(() => {
+          isBlocked((blocked) => {
+            // null: still loading, check again
+            if (blocked === null) showPlayButtonIfBlocked(isBlocked);
+            else if (blocked) fadeIn(playButton);
+          });
+        }, 2000);
+      }
+
+      // Reads a boolean Vimeo getter (getPaused, getMuted)
+      function vimeoGet(method, callback) {
+        window.addEventListener('message', function onReply(msg) {
+          if (!currentIframe || msg.source !== currentIframe.contentWindow) return;
+          if (typeof msg.data !== 'string' || msg.data.indexOf('"' + method + '"') === -1) return;
+          window.removeEventListener('message', onReply);
+          callback(JSON.parse(msg.data).value === true);
+        });
+        vimeoPost(method);
+      }
+
+      function vimeoIsBlocked(callback) {
+        vimeoGet('getPaused', (paused) => {
+          if (paused) {
+            callback(true);
+            return;
+          }
+          vimeoGet('getMuted', callback);
+        });
+      }
+
+      function youtubeIsBlocked(callback) {
+        const state = youtubePlayer.getPlayerState();
+        callback(state === YT.PlayerState.BUFFERING ? null : state !== YT.PlayerState.PLAYING);
       }
 
       function observeViewport(callback) {
@@ -641,7 +667,7 @@
           // background=1 removes all native Vimeo UI (controls, title, etc.)
           const iframe = insertIframe(
             'https://player.vimeo.com/video/' + videoId + '?autoplay=1&playsinline=1&background=1&dnt=1',
-            'autoplay; fullscreen'
+            'autoplay; fullscreen; encrypted-media'
           );
           currentIframe = iframe;
 
@@ -687,6 +713,10 @@
                 onReady: (event) => {
                   if (isAutoplay) event.target.mute();
                   event.target.playVideo();
+                  if (!isAutoplay) {
+                    youtubePlayer = event.target;
+                    showPlayButtonIfBlocked(youtubeIsBlocked);
+                  }
                 },
                 onApiChange: (event) => {
                   try {
@@ -735,8 +765,11 @@
           playButton.addEventListener('click', (e) => {
             e.preventDefault();
             if (currentIframe) {
+              // setVolume alone does not undo Vimeo's muted fallback
+              vimeoPost('setMuted', false);
               vimeoPost('setVolume', 1);
               vimeoPost('play');
+              showPlayButtonIfBlocked(vimeoIsBlocked);
             } else {
               loadVideo(false);
               // Wait for Vimeo player ready event, then unmute and play
@@ -747,8 +780,10 @@
                 if (data.event === 'ready') {
                   window.removeEventListener('message', onReady);
                   vimeoPost('setLoop', false);
+                  vimeoPost('setMuted', false);
                   vimeoPost('setVolume', 1);
                   vimeoPost('play');
+                  showPlayButtonIfBlocked(vimeoIsBlocked);
                 }
               });
             }
@@ -780,10 +815,15 @@
           }
 
         } else {
-          // YouTube: click play, load video, fade out and remove buttons
+          // YouTube: click play, load video (or play it if iOS blocked the first start), fade out and remove buttons
           playButton.addEventListener('click', (e) => {
             e.preventDefault();
-            loadVideo(false);
+            if (youtubePlayer) {
+              youtubePlayer.playVideo();
+              showPlayButtonIfBlocked(youtubeIsBlocked);
+            } else {
+              loadVideo(false);
+            }
             fadeOut(playButton);
             if (pauseButton) pauseButton.remove();
           });
@@ -955,6 +995,9 @@
       return;
     }
 
+    // Transparent header must overlay content from the first paint, not just past-scroll
+    const isTransparentHeader = header.dataset.transparentHeader === 'true';
+
     // Classify sections in the header group relative to the header
     const sectionWrappers = headerGroup.querySelectorAll('[data-section-type]');
     const sectionsAbove = [];
@@ -991,14 +1034,28 @@
     headerGroup.insertBefore(placeholder, headerGroup.firstChild);
     headerGroup.insertBefore(stickyWrapper, placeholder.nextSibling);
 
-    // Move announcements below the header to a non-sticky container
     if (sectionsBelow.length > 0) {
-      const staticContainer = document.createElement('div');
-      staticContainer.className = 'static-announcements';
-      sectionsBelow.forEach(function(section) {
-        staticContainer.appendChild(section);
-      });
-      headerGroup.appendChild(staticContainer);
+      if (isTransparentHeader) {
+        // Keeps them part of the fixed group instead of static flow, so they overlay the
+        // hero instead of blocking it. Inner div is what CSS animates to hide them away.
+        const belowGroup = document.createElement('div');
+        belowGroup.className = 'transparent-below-group';
+        const belowGroupInner = document.createElement('div');
+        belowGroupInner.className = 'transparent-below-group-inner';
+        sectionsBelow.forEach(function(section) {
+          belowGroupInner.appendChild(section);
+        });
+        belowGroup.appendChild(belowGroupInner);
+        stickyWrapper.appendChild(belowGroup);
+      } else {
+        // Non-sticky content: a plain sibling of headerGroup, scrolls away normally
+        const staticContainer = document.createElement('div');
+        staticContainer.className = 'static-announcements';
+        sectionsBelow.forEach(function(section) {
+          staticContainer.appendChild(section);
+        });
+        headerGroup.parentNode.insertBefore(staticContainer, headerGroup.nextSibling);
+      }
     }
 
     let lastScrollY = window.scrollY;
@@ -1006,6 +1063,12 @@
     let isHidden = false;
     const scrollThreshold = 10;
     const hideThreshold = 100;
+
+    // Skip the scroll-triggered toggle: go fixed immediately, no placeholder height reserved
+    if (isTransparentHeader) {
+      stickyWrapper.classList.add('is-fixed');
+      isFixed = true;
+    }
 
     // Calculate combined height of announcements above the header for CSS offset
     function updateAnnouncementsHeight() {
@@ -1031,7 +1094,7 @@
         if (!isFixed) {
           originalTop = stickyWrapper.getBoundingClientRect().top + window.scrollY;
         }
-        if (isFixed) {
+        if (isFixed && !isTransparentHeader) {
           placeholder.style.height = stickyWrapper.offsetHeight + 'px';
         }
       }, 100);
@@ -1056,24 +1119,28 @@
     // Toggle fixed positioning and hide announcements on scroll down
     function handleScroll() {
       const currentScrollY = window.scrollY;
-      const shouldBeFixed = currentScrollY > originalTop;
 
-      if (shouldBeFixed && !isFixed) {
-        placeholder.style.height = stickyWrapper.offsetHeight + 'px';
-        placeholder.classList.add('is-active');
-        stickyWrapper.classList.add('is-fixed');
-        isFixed = true;
-      } else if (!shouldBeFixed && isFixed) {
-        stickyWrapper.classList.remove('is-fixed');
-        placeholder.classList.remove('is-active');
-        placeholder.style.height = '0';
-        stickyWrapper.classList.remove('hide-announcements');
-        isFixed = false;
-        isHidden = false;
+      if (!isTransparentHeader) {
+        const shouldBeFixed = currentScrollY > originalTop;
+
+        if (shouldBeFixed && !isFixed) {
+          placeholder.style.height = stickyWrapper.offsetHeight + 'px';
+          placeholder.classList.add('is-active');
+          stickyWrapper.classList.add('is-fixed');
+          isFixed = true;
+        } else if (!shouldBeFixed && isFixed) {
+          stickyWrapper.classList.remove('is-fixed');
+          placeholder.classList.remove('is-active');
+          placeholder.style.height = '0';
+          stickyWrapper.classList.remove('hide-announcements');
+          isFixed = false;
+          isHidden = false;
+        }
       }
 
-      // Hide announcements above the header when scrolling down past threshold
-      if (isFixed && sectionsAbove.length > 0) {
+      // Hide announcements above (and, for transparent headers, below) the header when
+      // scrolling down past threshold
+      if (isFixed && (sectionsAbove.length > 0 || sectionsBelow.length > 0)) {
         const delta = currentScrollY - lastScrollY;
 
         if (Math.abs(delta) >= scrollThreshold) {
@@ -1083,6 +1150,12 @@
           }
           lastScrollY = currentScrollY;
         }
+      }
+
+      // isFixed stays permanently true here, so reveal hidden announcements on our own
+      if (isTransparentHeader && isHidden && currentScrollY <= hideThreshold) {
+        stickyWrapper.classList.remove('hide-announcements');
+        isHidden = false;
       }
     }
 
@@ -1176,6 +1249,8 @@
         navList.scrollBy({ left: -400, behavior: 'smooth' });
       });
     }
+
+    return { update: updateArrows };
   }
 
   /**
@@ -1204,7 +1279,7 @@
     updateNavColWidth();
     navList.style.whiteSpace = 'nowrap';
 
-    initScrollableNav(
+    const scrollableNav = initScrollableNav(
       navList,
       navContainer.querySelector('.js-nav-desktop-list-arrow-left'),
       navContainer.querySelector('.js-nav-desktop-list-arrow-right'),
@@ -1212,6 +1287,11 @@
     );
 
     revealNav(navContainer);
+
+    return function refreshNavOverflow() {
+      updateNavColWidth();
+      scrollableNav.update();
+    };
   }
 
   function revealNav(container) {
@@ -1242,6 +1322,7 @@
   function initDesktopDropdownHeight() {
     var dropdowns = document.querySelectorAll('.js-desktop-dropdown');
     var headerMain = document.querySelector('.js-head-main');
+    var navContainers = document.querySelectorAll('.js-nav-desktop-container');
     if (!dropdowns.length || !headerMain) return;
 
     function updateHeight() {
@@ -1249,10 +1330,29 @@
       dropdowns.forEach(function(dropdown) {
         dropdown.style.maxHeight = maxHeight + 'px';
       });
+
+      // Gap between the nav list's bottom edge (where the item hover bridge starts) and the fixed
+      // dropdown's top (the header's bottom), bridged in CSS via --nav-dropdown-gap.
+      var headerMainBottom = headerMain.getBoundingClientRect().bottom;
+      navContainers.forEach(function(navContainer) {
+        var navList = navContainer.querySelector('.js-nav-desktop-list') || navContainer;
+        var gap = headerMainBottom - navList.getBoundingClientRect().bottom;
+        navContainer.style.setProperty('--nav-dropdown-gap', Math.max(gap, 0) + 'px');
+      });
     }
 
     updateHeight();
     window.addEventListener('resize', updateHeight);
+
+    // The header and the nav also change size without a viewport resize (web font swap, the nav
+    // overflow toggling its scroll layout, announcement bar), which would leave a stale gap.
+    if ('ResizeObserver' in window) {
+      var resizeObserver = new ResizeObserver(updateHeight);
+      resizeObserver.observe(headerMain);
+      navContainers.forEach(function(navContainer) {
+        resizeObserver.observe(navContainer);
+      });
+    }
   }
 
   /**
@@ -1323,9 +1423,89 @@
     handleScroll();
   }
 
-  // Unified search trigger: desktop expands inline form, mobile opens modal.
-  function initSearchTrigger() {
+  /**
+   * Transparent Header
+   * Header renders transparent by default at the top of the homepage (already set by
+   * header.tpl, no flash on first paint). Goes opaque past a scroll threshold or on
+   * desktop hover only.
+   */
+  function initTransparentHeader() {
+    const header = document.querySelector('.js-head-main');
+    if (!header) return;
+
+    const isTransparentEnabled = header.dataset.transparentHeader === 'true';
+    if (!isTransparentEnabled) return;
+
+    // Remove admin preview toolbar's margin-top on main container to keep header on top position.
+    const main = document.querySelector('#MainContent');
+
+    function syncRootOffset() {
+      if (!main) return;
+      const rootOffset = parseFloat(getComputedStyle(document.documentElement).marginTop) || 0;
+      main.style.marginTop = rootOffset > 0 ? '-' + rootOffset + 'px' : '';
+    }
+
+    syncRootOffset();
+    new MutationObserver(syncRootOffset).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['style', 'class']
+    });
+
+    // Capture the style header.tpl already set, before any mutation
+    const transparentStyle = header.getAttribute('style') || '';
+    const normalStyle = header.dataset.normalStyle || '';
+    const scrollThreshold = 100;
     const isDesktop = window.matchMedia('(min-width: 768px)');
+
+    // A non-sticky header scrolls away with the hero it overlays, so the scroll
+    // threshold that turns a sticky header opaque doesn't apply: it should stay
+    // transparent regardless of scroll position.
+    const isSticky = header.getAttribute('data-sticky-header') === 'true';
+
+    let isHovering = false;
+
+    function applyState() {
+      const scrolledPosition = window.pageYOffset || document.documentElement.scrollTop;
+      const isAtTop = !isSticky || scrolledPosition < scrollThreshold;
+      const shouldBeTransparent = isAtTop && !isHovering;
+
+      header.classList.toggle('head-transparent-active', shouldBeTransparent);
+      header.setAttribute('style', shouldBeTransparent ? transparentStyle : normalStyle);
+    }
+
+    if (isSticky) {
+      window.addEventListener('scroll', applyState, { passive: true });
+    }
+
+    header.addEventListener('mouseenter', function() {
+      if (!isDesktop.matches) return;
+      isHovering = true;
+      applyState();
+    });
+    header.addEventListener('mouseleave', function() {
+      if (!isDesktop.matches) return;
+      isHovering = false;
+      applyState();
+    });
+
+    // Crossing the breakpoint mid-session (resize, tablet rotation) can leave a stale
+    // hover state from the desktop-only interaction, so clear it and reapply
+    isDesktop.addEventListener('change', function() {
+      isHovering = false;
+      applyState();
+    });
+
+    applyState();
+  }
+
+  // Unified search trigger: desktop expands inline form, mobile opens modal.
+  function initSearchTrigger(refreshNavOverflow) {
+    const isDesktop = window.matchMedia('(min-width: 768px)');
+
+    document.querySelectorAll('.js-search-expand-form').forEach(form => {
+      form.addEventListener('transitionend', e => {
+        if (e.target === form && e.propertyName === 'width' && refreshNavOverflow) refreshNavOverflow();
+      });
+    });
 
     document.querySelectorAll('.js-search-trigger').forEach(trigger => {
       trigger.addEventListener('click', () => {
@@ -1428,6 +1608,9 @@
     const loadMoreBtn = document.querySelector('.js-load-more');
     if (!loadMoreBtn) return;
 
+    const productTable = document.querySelector('.js-product-table');
+    const variantsAsProducts = !!(productTable && productTable.hasAttribute('data-vap-enabled'));
+
     LS.hybridScroll({
       productGridSelector: '.js-product-table',
       spinnerSelector: '#js-infinite-scroll-spinner',
@@ -1435,6 +1618,8 @@
       hideWhileScrollingSelector: '.js-hide-footer-while-scrolling',
       productsBeforeLoadMoreButton: 60,
       productsPerPage: 12,
+      restoreScrollPosition: true,
+      variantsAsProducts: variantsAsProducts,
       afterLoaded: function() {
         LS.productItemSlider({ pagination_type: 'fraction' });
       }
@@ -1530,6 +1715,15 @@
    * Handles quick shop modal for adding products without leaving the current page.
    */
   function initQuickshop() {
+    // LS.fillQuickshop sets the modal's variants right away, or once they load via AJAX
+    // (online-quick-shop-ajax): mark the out-of-stock variant buttons when they arrive
+    const quickshopContainer = document.querySelector('#quickshop-modal .js-quickshop-container');
+    if (quickshopContainer) {
+      new MutationObserver(function() {
+        noStockVariants(quickshopContainer);
+      }).observe(quickshopContainer, { attributes: true, attributeFilter: ['data-variants'] });
+    }
+
     // Handle quickshop modal open and close
     document.addEventListener('click', function(e) {
       const btn = e.target.closest('.js-quickshop-modal-open');
@@ -1541,11 +1735,6 @@
           if (modal) {
             modal.classList.add('js-swiper-slide-visible', 'js-item-slide');
           }
-        }
-        
-        const productContainer = btn.closest('.js-product-item-private');
-        if (productContainer && window.noStockVariants) {
-          window.noStockVariants(productContainer);
         }
         
         LS.fillQuickshop(btn);
@@ -1567,7 +1756,17 @@
     if (typeof LS.registerOnChangeVariant !== 'function') return;
 
     LS.registerOnChangeVariant(function(variant) {
-      const productContainer = document.querySelector('.js-product-item-private[data-product-id="' + variant.product_id + '"]');
+      let productContainer = null;
+      if (variant.element) {
+        const el = variant.element.nodeType ? variant.element
+          : (typeof variant.element.get === 'function' ? variant.element.get()[0] : null);
+        if (el && el.closest) {
+          productContainer = el.closest('.js-product-item-private');
+        }
+      }
+      if (!productContainer) {
+        productContainer = document.querySelector('.js-product-item-private[data-product-id="' + variant.product_id + '"]');
+      }
       if (productContainer) {
         const currentImage = productContainer.querySelector('.js-product-item-image-private');
         if (currentImage && variant.image_url) {
@@ -1726,10 +1925,13 @@
       const nextArrow = container.querySelector('.js-product-slider-next');
       const hasNavigation = prevArrow && nextArrow;
       
+      const initialSlide = parseInt(container.getAttribute('data-initial-slide'), 10) || 0;
+
       createSwiper(container, {
         slidesPerView: 1,
         spaceBetween: 0,
         lazy: true,
+        initialSlide: initialSlide,
         pagination: {
           el: container.querySelector('.js-product-slider-pagination') || container.parentElement.querySelector('.js-product-slider-pagination'),
           type: 'fraction'
@@ -1765,8 +1967,29 @@
           }
         }
       });
+
+      // Desktop grid ignores Swiper's initialSlide (the wrapper transform is disabled), so a
+      // deep-linked variant (?variant=) scrolls to its image instead, like a variant change does.
+      const isDesktopGrid = container.closest('[data-gallery-format="grid"]')
+        && window.matchMedia('(min-width: 768px)').matches;
+      // Fresh landings only: on reload / back-forward the browser restores the visitor's scroll
+      const navigation = window.performance && performance.getEntriesByType
+        ? performance.getEntriesByType('navigation')[0]
+        : null;
+      const isFreshNavigation = !navigation || navigation.type === 'navigate';
+      if (initialSlide > 0 && isDesktopGrid && isFreshNavigation) {
+        const liImage = container.querySelector('[data-image-position="' + initialSlide + '"]');
+        if (liImage) {
+          const target = liImage.querySelector('.js-product-slide-link') || liImage;
+          target.scrollIntoView({ block: 'center' });
+          const variantImg = liImage.querySelector('.js-product-slide-img');
+          if (variantImg) {
+            variantImg.classList.add('js-active-variant');
+          }
+        }
+      }
     });
-    
+
     // Thumbnail slider
     document.querySelectorAll('.js-product-slider-thumbs').forEach(function(container) {
       if (container.swiper) return;
@@ -1974,7 +2197,13 @@
     }
     if (!wrapperEl) return;
 
-    const dataVariantsAttr = wrapperEl.getAttribute('data-variants');
+    let dataVariantsAttr = wrapperEl.getAttribute('data-variants');
+    if (!dataVariantsAttr && window.LS && LS.resolveVariantsCarrierElement) {
+      const carrier = LS.resolveVariantsCarrierElement(wrapperEl);
+      if (carrier && carrier !== wrapperEl) {
+        dataVariantsAttr = carrier.getAttribute('data-variants');
+      }
+    }
     if (!dataVariantsAttr) return;
     
     let dataVariants;
@@ -1983,6 +2212,8 @@
     } catch (e) {
       return;
     }
+    // An empty list means the variants are not loaded yet (quick shop via AJAX), not that none has stock
+    if (!Array.isArray(dataVariants) || !dataVariants.length) return;
     
     const variantGroupEls = wrapperEl.querySelectorAll(config.variantsGroup);
     if (!variantGroupEls.length) return;
@@ -2271,7 +2502,9 @@
       const variant_price_raw = parseInt(variant_price_clean, 10);
 
       find('.js-price-display').forEach(function(el) {
-        el.textContent = variant.price_short;
+        // Preserve the prepaid per-delivery label when refreshing variant prices.
+        const priceNumber = el.querySelector('.js-subscription-price-number-private');
+        (priceNumber || el).textContent = variant.price_short;
         el.setAttribute('content', variant.price_number);
         el.dataset.productPrice = variant_price_raw;
         el.style.display = '';
@@ -2431,8 +2664,8 @@
       }
     }
 
-    // Update variant button stock status
-    noStockVariants();
+    // Update variant button stock status (in the quickshop modal or the PDP)
+    noStockVariants(isQuickshop ? parents[0] : undefined);
   }
   
   /**
@@ -2470,11 +2703,7 @@
         if (quickshopModal) {
           LS.changeVariant(changeVariant, '.js-quickshop-container');
         } else if (productItem) {
-          const quickshopId = productItem.getAttribute('data-quickshop-id');
-          if (quickshopId) {
-            const selector = '.js-product-item-private[data-quickshop-id="' + quickshopId + '"]';
-            LS.changeVariant(changeVariant, selector);
-          }
+          LS.changeVariant(changeVariant, productItem);
         }
       } else {
         LS.changeVariant(changeVariant, '#single-product');
@@ -2718,51 +2947,11 @@
               const qsClose = document.querySelector('#quickshop-modal .js-modal-close-private');
               if (qsClose) qsClose.click();
             }
-            
-            const modalCart = document.getElementById('modal-cart');
-            const cartOpenType = modalCart ? modalCart.getAttribute('data-cart-open-type') : null;
-    
-            if (cartOpenType === 'show_cart' && !shouldShowCrossSellingModal) {
-              setTimeout(function() {
-                modalHandler.modalOpen('#modal-cart');
-              }, isQuickShop ? 350 : 0);
-            } else {
-              setTimeout(function() {
-                const alertAddToCart = document.querySelector('.js-alert-add-to-cart-private');
-                if (alertAddToCart) {
-                  updateNotificationPosition();
-                  alertAddToCart.style.display = 'block';
-                  requestAnimationFrame(function() {
-                    requestAnimationFrame(function() {
-                      alertAddToCart.classList.add('notification-visible');
-                      alertAddToCart.classList.remove('notification-hidden');
-                    });
-                  });
-                }
-              }, 500);
 
-              // Auto-hide notification after 8s (skip on first add)
-              if (!cookieService.get('first_product_added_successfully')) {
-                cookieService.set('first_product_added_successfully', 1, 7);
-              } else {
-                setTimeout(function() {
-                  const alertAddToCart = document.querySelector('.js-alert-add-to-cart-private');
-                  if (alertAddToCart) {
-                    alertAddToCart.classList.remove('notification-visible');
-                    alertAddToCart.classList.add('notification-hidden');
-                    setTimeout(function() {
-                      const notificationImage = document.querySelector('.js-cart-notification-item-image-private');
-                      if (notificationImage) {
-                        notificationImage.setAttribute('src', '');
-                      }
-                      if (alertAddToCart) {
-                        alertAddToCart.style.display = 'none';
-                      }
-                    }, 500);
-                  }
-                }, 8000);
-              }
-            }
+            showAddToCartNotification(document.querySelector('.js-alert-add-to-cart-private'), {
+              isQuickShop: isQuickShop,
+              forceToastVisibility: shouldShowCrossSellingModal,
+            });
           }
 
           // Show cross-selling modal
@@ -2853,6 +3042,138 @@
           );
         }
       }
+    });
+  }
+
+  /**
+   * After an ajax add: opens the cart modal (cart_open_type = show_cart) or shows the given toast,
+   * which auto-hides after 8s (skipped on the very first add). forceToastVisibility keeps the toast even with show_cart.
+   */
+  function showAddToCartNotification(toast, options) {
+    const isQuickShop = options && options.isQuickShop;
+    const forceToastVisibility = options && options.forceToastVisibility;
+
+    const modalCart = document.getElementById('modal-cart');
+    const cartOpenType = modalCart ? modalCart.getAttribute('data-cart-open-type') : null;
+
+    if (cartOpenType === 'show_cart' && !forceToastVisibility) {
+      setTimeout(function() {
+        modalHandler.modalOpen('#modal-cart');
+      }, isQuickShop ? 350 : 0);
+
+      return;
+    }
+
+    if (!toast) return;
+
+    setTimeout(function() {
+      updateNotificationPosition(toast);
+      toast.style.display = 'block';
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          toast.classList.add('notification-visible');
+          toast.classList.remove('notification-hidden');
+        });
+      });
+    }, 500);
+
+    // Auto-hide notification after 8s (skip on first add)
+    if (!cookieService.get('first_product_added_successfully')) {
+      cookieService.set('first_product_added_successfully', 1, 7);
+    } else {
+      setTimeout(function() {
+        hideAddToCartToast(toast);
+      }, 8000);
+    }
+  }
+
+  function hideAddToCartToast(toast) {
+    toast.classList.remove('notification-visible');
+    toast.classList.add('notification-hidden');
+    setTimeout(function() {
+      const notificationImage = toast.querySelector('.js-cart-notification-item-image-private');
+      if (notificationImage) {
+        notificationImage.setAttribute('src', '');
+      }
+      toast.style.display = 'none';
+    }, 500);
+  }
+
+  /**
+   * The Buy Together JS dispatches 'buyTogether:added' after adding the bundle.
+   * e.detail: { count, triggerName, triggerPrice, images (URLs), message, total, savings } — texts already formatted.
+   * One added item reuses the regular add-to-cart toast; two or more fill the multiple-items toast (notification.tpl with multiple_items).
+   */
+  function initBuyTogetherFeedback() {
+    const BUNDLE_STACK_IMAGES = 4;
+
+    document.addEventListener('buyTogether:added', function(e) {
+      const added = e.detail;
+
+      // The promotion applies once per purchase: the CTA fades out and the "already added" line takes its place (singular with only the trigger).
+      const form = e.target;
+      const addedText = form.querySelector('.js-buy-together-added-text');
+      if (addedText) addedText.textContent = addedText.getAttribute(added.count === 1 ? 'data-singular' : 'data-plural');
+      fadeOut(form.querySelector('.js-buy-together-submit'));
+      setTimeout(function() { fadeIn(form.querySelector('.js-buy-together-added-message')); }, 300);
+      form.querySelectorAll('.js-buy-together-checkbox').forEach(function(checkbox) { checkbox.disabled = true; });
+
+      // One product: the regular toast, filled with the current product.
+      if (added.count === 1) {
+        const imageSrc = added.images[0] || '';
+        document.querySelectorAll('.js-cart-notification-item-image-private').forEach(function(img) {
+          img.setAttribute('srcset', imageSrc);
+          img.setAttribute('src', imageSrc);
+        });
+        document.querySelectorAll('.js-cart-notification-item-name-private').forEach(function(el) { el.textContent = added.triggerName; });
+        document.querySelectorAll('.js-cart-notification-item-quantity-private').forEach(function(el) { el.textContent = '1'; });
+        document.querySelectorAll('.js-cart-notification-item-price-private').forEach(function(el) { el.textContent = added.triggerPrice; });
+        document.querySelectorAll('.js-cart-notification-item-variant-container-private').forEach(function(el) { el.style.display = 'none'; });
+
+        showAddToCartNotification(document.querySelector('.js-notification-cart'));
+
+        return;
+      }
+
+      // Several products: the multiple-items toast, with message, total and savings.
+      const toast = document.querySelector('.js-notification-multiple');
+      if (!toast) return;
+
+      toast.querySelectorAll('.js-notification-multiple-message').forEach(function(el) { el.textContent = added.message; });
+      toast.querySelectorAll('.js-notification-multiple-total').forEach(function(el) { el.textContent = added.total; });
+      toast.querySelectorAll('.js-notification-multiple-savings').forEach(function(el) { el.textContent = added.savings; });
+
+      // Up to 4 stacked images, one per product.
+      toast.querySelectorAll('.js-notification-multiple-stack-image').forEach(function(img, index) {
+        const src = added.images[index];
+        const isShown = Boolean(src) && index < BUNDLE_STACK_IMAGES;
+        if (isShown) img.src = src;
+        img.style.display = isShown ? '' : 'none';
+        const stackItem = img.closest('.js-notification-multiple-stack-item');
+        if (stackItem) stackItem.style.display = isShown ? '' : 'none';
+      });
+
+      // The stack spreads the shown images along its whole diagonal.
+      const stack = toast.querySelector('.js-notification-multiple-stack');
+      if (stack) {
+        stack.style.setProperty('--notification-cart-stack-count', Math.max(1, Math.min(added.images.length, BUNDLE_STACK_IMAGES)));
+      }
+
+      // "+N" badge on the last slot for the products that didn't fit.
+      const overflowCount = added.images.length - BUNDLE_STACK_IMAGES;
+      const overflow = toast.querySelector('.js-notification-multiple-stack-overflow');
+      if (overflow) {
+        overflow.textContent = overflowCount > 0 ? '+' + overflowCount : '';
+        overflow.style.display = overflowCount > 0 ? '' : 'none';
+      }
+
+      showAddToCartNotification(toast);
+    });
+
+    document.addEventListener('click', function(e) {
+      const closeButton = e.target.closest('.js-notification-multiple-close');
+      if (!closeButton) return;
+      hideAddToCartToast(closeButton.closest('.js-notification-multiple'));
     });
   }
 
@@ -3239,6 +3560,74 @@
    * ======================================== */
 
   /**
+   * Async Cart
+   * Pages render with an empty cart (for full-page caching). The platform
+   * (LS.asyncCart) fetches GET /cart/hydrate and restores the cart state; this
+   * only supplies the drawer DOM work through its hooks. asyncCartConfig is
+   * only rendered when the feature is on, and never on the cart page or in preview.
+   */
+  function initAsyncCart() {
+    if (!window.LS || !LS.asyncCart || !window.asyncCartConfig) return;
+
+    const sectionGroup = window.asyncCartConfig.group;
+
+    function drawerHasItems() {
+      return !!document.querySelector('#modal-cart .js-cart-item');
+    }
+
+    function swapDrawerSection(html) {
+      if (!html) return;
+      const current = document.getElementById('ns-section-' + sectionGroup);
+      if (!current) return;
+
+      const modal = document.getElementById('modal-cart');
+
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      const freshModal = template.content.querySelector('#modal-cart');
+
+      // Keep the live #modal-cart and swap only its content: the platform observes
+      // that element (view_cart, NubeSDK cart:view) from DOMContentLoaded, and it
+      // may already have been moved to <body> by the first open. Also done while
+      // open, so a drawer opened before hydration shows the cart the badge and
+      // totals were just patched with instead of the cached empty one.
+      if (modal && freshModal) {
+        modal.innerHTML = freshModal.innerHTML;
+        return;
+      }
+
+      current.outerHTML = html;
+    }
+
+    function updateHeaderCartVisibility() {
+      const badge = document.querySelector('.js-cart-widget-amount');
+      if (badge) {
+        const count = parseInt(badge.textContent, 10) || 0;
+        badge.style.display = count === 0 ? 'none' : '';
+      }
+      const money = document.querySelector('.js-cart-widget-total');
+      if (money && window.innerWidth > 768) {
+        money.classList.remove('d-none', 'd-md-inline-block');
+      }
+    }
+
+    // The platform already refreshes the free-shipping bar; shipping on load ran
+    // against the cached empty drawer, so it is re-run on the hydrated one.
+    function onHydrated() {
+      updateHeaderCartVisibility();
+      calculateCartShippingOnLoad();
+    }
+
+    LS.asyncCart.start({
+      hooks: {
+        swapDrawer: swapDrawerSection,
+        onHydrated: onHydrated,
+        isDrawerShowingItems: drawerHasItems
+      }
+    });
+  }
+
+  /**
    * Cart Favicon
    * Swap the favicon for a custom one when the cart has items.
    * URL comes from the settings.cart_favicon image_picker, resolved
@@ -3333,13 +3722,13 @@
       }
     });
 
-    // Clear first-add notification cookie on cart form submit (checkout)
-    const cartForm = document.querySelector('[data-store="cart-form"]');
-    if (cartForm) {
-      cartForm.addEventListener('submit', function() {
+    // Clear first-add notification cookie on cart form submit (checkout).
+    // Delegated: the async cart can replace the drawer form after load.
+    document.addEventListener('submit', function(e) {
+      if (e.target.matches('[data-store="cart-form"]')) {
         cookieService.remove('first_product_added_successfully');
-      });
-    }
+      }
+    });
   }
 
   /**
@@ -3456,10 +3845,10 @@
   }
 
   /**
-   * Positions the add-to-cart notification below the cart icon on desktop.
+   * Positions the add-to-cart notification (or the given toast) below the cart icon on desktop.
    */
-  function updateNotificationPosition() {
-    const notification = document.querySelector('.js-notification-cart');
+  function updateNotificationPosition(toast) {
+    const notification = toast || document.querySelector('.js-notification-cart');
     if (!notification || window.innerWidth < 768) {
       return;
     }
@@ -3698,16 +4087,20 @@
   function init() {
     // Initialize modal handler first
     initModalHandler();
-    
+
+    // Start cart hydration before the rest, so the fetch goes out as early as possible
+    initAsyncCart();
+
     // CORE
     initStickyHeader();
-    initDesktopNav();
+    const refreshNavOverflow = initDesktopNav();
     initDesktopDropdownHeight();
     initHeaderDropdownPosition();
     initNavigationBars();
     initNavToggles();
     initSlimHeaderOnScroll();
-    initSearchTrigger();
+    initTransparentHeader();
+    initSearchTrigger(refreshNavOverflow);
     initNotificationObserver();
     initNotificationScrollListener();
     initInactiveTabMessage();
@@ -3741,6 +4134,7 @@
     initContactRedirect();
     initPinterestShare();
     initAddToCart();
+    initBuyTogetherFeedback();
     initShippingCalculator();
     initCartItemActions();
     initCartFavicon();

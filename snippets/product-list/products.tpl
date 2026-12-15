@@ -1,5 +1,5 @@
 {#
-  Products Section
+  Products
   Renders a product grid/slider with title and navigation controls.
   Used by related products, cart related products, and timer offers.
 #}

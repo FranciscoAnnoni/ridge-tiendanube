@@ -6,6 +6,10 @@
 {% set gap = block.settings.gap %}
 {% set avatar_layout = block.settings.avatar_layout %}
 {% set image_style = block.settings.image_style %}
+{% set image_size = block.settings.image_size | default(48) %}
+{% set image_aspect_ratio = block.settings.image_aspect_ratio | default('original') %}
+{% set is_forced_aspect = image_aspect_ratio != 'original' %}
+{% set crop_class = is_forced_aspect ? 'image-aspect-cropped image-aspect-' ~ image_aspect_ratio : '' %}
 
 {% set content_alignment = alignment %}
 {% set item_count = block.blocks | length %}
@@ -28,7 +32,7 @@
 								{% if use_slider %}
 									<div class="swiper-slide">
 								{% endif %}
-									{% include 'blocks/' ~ child_block.type ~ '.tpl' with { block: child_block, avatar_layout: avatar_layout, content_alignment: content_alignment, image_style: image_style } %}
+									{% include 'blocks/' ~ child_block.type ~ '.tpl' with { block: child_block, avatar_layout: avatar_layout, content_alignment: content_alignment, image_style: image_style, image_size: image_size, crop_class: crop_class } %}
 								{% if use_slider %}
 									</div>
 								{% endif %}
@@ -143,6 +147,32 @@
         { "value": "left", "label": "t:options.left" }
       ],
       "default": "top"
+    },
+    {
+      "type": "setting",
+      "setting_type": "select",
+      "id": "image_aspect_ratio",
+      "label": "t:settings.image_format",
+      "icon": "ArrowsDiagonalOutIcon",
+      "options": [
+        { "value": "original", "label": "t:options.aspect_original" },
+        { "value": "square", "label": "t:options.aspect_square" },
+        { "value": "horizontal", "label": "t:options.aspect_horizontal" },
+        { "value": "vertical", "label": "t:options.aspect_vertical" }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "setting",
+      "setting_type": "range",
+      "id": "image_size",
+      "label": "t:settings.image_size",
+      "min": 40,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 48,
+      "icon": "SizeWidthIcon"
     }
   ]
 }

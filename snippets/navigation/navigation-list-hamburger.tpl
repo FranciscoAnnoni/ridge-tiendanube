@@ -39,9 +39,11 @@
 				title: item.name,
 				position: {
 					appear_from: 'right',
+					dock_desktop: hamburger_dock,
 				},
 				layout: {
 					overlay: false,
+					width_desktop: 'small',
 				},
 				modal_classes: {
 					modal: 'modal-nav-hamburger',
@@ -63,7 +65,7 @@
 						</div>
 					{% endif %}
 					{% if item.subitems %}
-						{% include 'snippets/navigation/navigation-list-hamburger.tpl' with { 'navigation' : item.subitems, 'subitem' : true } %}
+						{% include 'snippets/navigation/navigation-list-hamburger.tpl' with { 'navigation' : item.subitems, 'subitem' : true, 'hamburger_dock' : hamburger_dock } %}
 					{% endif %}
 					{% for banner_block in item_banners %}
 						<div class="nav-mobile-banner-item">

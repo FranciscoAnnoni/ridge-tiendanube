@@ -1,6 +1,8 @@
 {#
   Product Item
   Single product card for grids, sliders and cross-selling with image, price and add-to-cart.
+
+  buy_together (optional): { trigger_id, offers, selectable } from blocks/buy-together-form.tpl.
 #}
 
 {# Global item settings #}
@@ -33,8 +35,22 @@
 
 {% set url_with_selected_variant = has_filters ? ( product.url | add_param('variant', product.selected_or_first_available_variant.id)) : product.url %}
 {% set labels = labels_value %}
-{% set discount_rate = discount_rate_value %}
-{% set price_compare = price_compare_value %}
+
+{% set item_data_component = item_data_component ?? null %}
+
+{# Buy Together: the trigger item gets the label/hidden input, linked items the offer prices. #}
+{% set buy_together = buy_together ?? null %}
+{% set is_buy_together_trigger = buy_together and product.id == buy_together.trigger_id %}
+{% set buy_together_offer = buy_together ? buy_together.offers['p' ~ product.id] | default(null) : null %}
+{% set js_buy_together_item_classes = buy_together ? (buy_together_offer ? 'js-buy-together-linked-item' : 'js-buy-together-trigger') %}
+{% set buy_together_item_classes = (buy_together ? 'buy-together-item') ~ (is_buy_together_trigger and buy_together.selectable ? ' buy-together-item-current-selectable') %}
+
+{# Always visible in Buy Together; otherwise they depend on the product having a discount. Labels stay off (reduced_item) so the product promo badge does not show a second discount next to the bundle one. #}
+{% set discount_rate = buy_together ? true : discount_rate_value %}
+{% set price_compare = buy_together ? true : price_compare_value %}
+{% set item_price = buy_together_offer ? buy_together_offer.promo_price : product.price %}
+{% set item_compare_price = buy_together_offer ? buy_together_offer.original_price : product.compare_at_price %}
+{% set item_discount_percentage = buy_together_offer ? buy_together_offer.discount_percentage : product.promotional_price_percentage %}
 {% set installments_short_wording = installments_short_wording ?? true %}
 {% set modal_trigger_data = 'data-target=#quickshop-modal' %}
 
@@ -44,13 +60,13 @@
 
 {% if show_color_variants_settings_value %}
     {% set include_variants_data = true %}
-    {% set variants_data_value = product.variants_object_reduced | json_encode %}
+    {% set variants_data_value = product.carries_variants_payload ? (product.variants_object_reduced | json_encode) %}
 {% elseif show_quick_shop_settings_value and store.has_quick_shop_ajax %}
     {% set include_variants_data = true %}
     {% set variants_data_value = '[]' %}
 {% elseif show_quick_shop_settings_value %}
     {% set include_variants_data = true %}
-    {% set variants_data_value = product.variants_object_reduced | json_encode %}
+    {% set variants_data_value = product.carries_variants_payload ? (product.variants_object_reduced | json_encode) %}
 {% endif %}
 
 {% set include_quickshop_id = show_color_variants_settings_value or show_quick_shop_settings_value %}
@@ -88,7 +104,46 @@
 {% set promotion_only_value = has_custom_percentage_off_promotion_label ? false : true %}
 {% set offer_only_value = has_custom_percentage_off_promotion_label ? true : false %}
 
-<div class="js-product-item-private product-item {{ product_item_classes.item }}" data-product-type="list" data-product-id="{{ product.id }}" data-store="product-item-{{ product.id }}" data-component="product-list-item" data-component-value="{{ product.id }}"{% if include_variants_data %} data-variants="{{ variants_data_value }}"{% endif %}{% if include_quickshop_id %} data-quickshop-id="quick{{ product.id }}"{% endif %}>
+<div
+  class="js-product-item-private {{ js_buy_together_item_classes }} product-item {{ product_item_classes.item }} {{ buy_together_item_classes }}"
+  data-product-type="list"
+  data-product-id="{{ product.id }}"
+  data-store="product-item-{{ product.id }}{% if product.dom_id_suffix and not product.carries_variants_payload %}-{{ product.dom_id_suffix }}{% endif %}"
+  data-component="{{ item_data_component ?: 'product-list-item' }}"
+  data-component-value="{{ product.id }}"
+  {% if include_variants_data %}data-variants="{{ variants_data_value }}"{% endif %}
+  {% if include_variants_data and not product.carries_variants_payload %}data-vap-carrier-ref="{{ product.id }}"{% endif %}
+  {% if include_quickshop_id %}data-quickshop-id="quick{{ product.id }}{% if product.dom_id_suffix %}-{{ product.dom_id_suffix }}{% endif %}"{% endif %}
+  {% if buy_together_offer %}
+    data-buy-together-index="{{ buy_together_offer.index }}"
+    data-original-price="{{ buy_together_offer.original_price }}"
+    data-promo-price="{{ buy_together_offer.promo_price }}"
+    {% if product.variations | length > 0 %}data-has-variants{% endif %}
+    data-discount-percentage="{{ buy_together_offer.discount_percentage }}"
+    data-bundle-percentage="{{ buy_together_offer.bundle_percentage }}"
+  {% endif %}
+>
+
+	{# Checkboxes when buy_together.selectable. #}
+	{% if is_buy_together_trigger %}
+		{% if buy_together.selectable %}
+		{% endif %}
+		<input type="hidden" name="trigger_variant_id" value="{{ product.selected_or_first_available_variant.id }}" />
+	{% elseif buy_together_offer %}
+		{# Desktop-only "+" between the trigger and the first linked product. #}
+		{% if buy_together_offer.index == 0 %}
+			<svg class="icon-inline buy-together-plus" aria-hidden="true"><use xlink:href="#plus"/></svg>
+		{% endif %}
+		{% if buy_together.selectable %}
+			<label class="buy-together-check checkbox-container">
+				<input type="checkbox" class="js-buy-together-checkbox" aria-label="{{ product.name }}" checked data-component="{{ item_data_component ? item_data_component ~ '.checkbox' : 'buy-together.checkbox' }}" />
+				<span class="checkbox checkbox-big">
+					<span class="checkbox-icon"></span>
+				</span>
+			</label>
+		{% endif %}
+		<input type="hidden" class="js-buy-together-variant-id" name="variant_ids[]" value="{{ product.selected_or_first_available_variant.id }}" />
+	{% endif %}
 
 	{% include 'snippets/product-list/product-item/item-image.tpl' with {
 		image_data_expand: data_expand,
@@ -96,14 +151,19 @@
 		slider: show_image_slider,
 		slider_pagination_container: true,
 		image_priority_high: image_priority_high,
+		image_link: not buy_together,
+		image_square_mobile: buy_together,
 	} %}
 
-	<div class="product-item-information {{ product_item_classes.information }}" data-store="product-item-info-{{ product.id }}">
+	<div class="product-item-information {{ product_item_classes.information }}" data-store="product-item-info-{{ product.id }}{% if product.dom_id_suffix and not product.carries_variants_payload %}-{{ product.dom_id_suffix }}{% endif %}">
+		{% if is_buy_together_trigger %}
+			<span class="buy-together-current-label">{{ 'product.buy_together.this_product' | t }}</span>
+		{% endif %}
 		<a href="{{ url_with_selected_variant }}" title="{{ product.name }}" aria-label="{{ product.name }}" class="product-item-link {{ product_item_classes.link }}">
 
 			{{ component('nubesdk-slot', { type: "before_product_grid_item_name" }) }}
 
-			<div class="js-item-name product-item-name" data-store="product-item-name-{{ product.id }}">{{ product.name }}</div>
+			<div class="{% if buy_together %}js-buy-together-item-name{% endif %} js-item-name product-item-name" data-store="product-item-name-{{ product.id }}{% if product.dom_id_suffix and not product.carries_variants_payload %}-{{ product.dom_id_suffix }}{% endif %}" data-component="{{ item_data_component ? item_data_component ~ '.name' : 'product-list-item.name' }}">{{ product.name }}</div>
 
 			{{ component('nubesdk-slot', { type: "after_product_grid_item_name" }) }}
 
@@ -116,18 +176,18 @@
 						subscription_classes: product_item_classes.subscription_classes,
 					} %}
 				{% else %}
-					<div class="product-item-price-container {{ product_item_classes.price_container }}" data-store="product-item-price-{{ product.id }}">
-						<span class="js-price-display product-item-price">
-							{{ product.price | money }}
+					<div class="product-item-price-container {{ product_item_classes.price_container }}" data-store="product-item-price-{{ product.id }}{% if product.dom_id_suffix and not product.carries_variants_payload %}-{{ product.dom_id_suffix }}{% endif %}" data-component="product-list-item.prices">
+						<span class="js-price-display product-item-price" data-component="{{ item_data_component ? item_data_component ~ '.price' : 'product-list-item.final-price' }}">
+							{{ item_price | money }}
 						</span>
 						{% if price_compare %}
-							<span class="js-compare-price-display product-item-price-compare {{ product_item_classes.price_compare }}" {% if not product.compare_at_price or not product.display_price %}style="display:none;"{% endif %}>
-								{{ product.compare_at_price | money }}
+							<span class="js-compare-price-display product-item-price-compare {{ product_item_classes.price_compare }}" data-component="{{ item_data_component ? item_data_component ~ '.compare-price' : 'product-list-item.compare-price' }}" {% if not item_compare_price or not product.display_price %}data-nosnippet style="display:none;"{% endif %}>
+								{{ item_compare_price | money }}
 							</span>
 						{% endif %}
 						{% if discount_rate %}
-							<span class="{{ product_item_classes.discount_rate }}" {% if not product.compare_at_price %}style="display:none;"{% endif %}>
-								<span class="js-offer-percentage">{{ product.promotional_price_percentage | round }}</span>% {{ 'payments.off_label' | t }}
+							<span class="{% if buy_together %}js-buy-together-discount{% endif %} {{ product_item_classes.discount_rate }}" {% if not item_compare_price %}data-nosnippet style="display:none;"{% endif %} {% if item_data_component %}data-component="{{ item_data_component }}.discount-percentage"{% endif %}>
+								<span class="js-offer-percentage" data-component="product-list-item.percentage-off">{{ item_discount_percentage | round }}</span>% {{ 'payments.off_label' | t }}
 							</span>
 						{% endif %}
 					</div>
@@ -163,6 +223,9 @@
 					visibility_condition: settings.payment_discount_price,
 					location: 'product',
 					container_classes: 'product-item-payment-discount',
+					data_attributes: {
+						'component': 'product-list-item.payment-discount-price'
+					},
 				} %}
 				
 				{% include 'snippets/subscriptions/subscription-message.tpl' with {
@@ -190,6 +253,7 @@
 		</a>
 		{% if
 			not product.is_placeholder
+			and not buy_together
 			and ((settings.quick_shop and not product.isSubscribable()) or settings.product_color_variants)
 			and product.available
 			and product.display_price
@@ -205,6 +269,8 @@
 					{% set texts = {'cart': 'product.add_to_cart', 'contact': 'product.contact_for_price', 'nostock': 'product.out_of_stock', 'catalog': 'product.contact_for_price'} %}
 
 					{% set show_product_quantity = product.available and product.display_price %}
+
+					{{ component('nubesdk-slot', { type: "before_quick_buy_add_to_cart" }) }}
 
 					<div class="quickshop-actions {% if show_product_quantity %}grid grid-auto-1{% endif %}">
 						{% if show_product_quantity %}
@@ -227,7 +293,10 @@
 	</div>
 
 	{% if not product.is_placeholder %}
-		<span class="hidden" data-store="stock-product-{{ product.id }}-{% if product.has_stock %}{% if product.stock %}{{ product.stock }}{% else %}infinite{% endif %}{% else %}0{% endif %}"></span>
-		{% include 'snippets/structured-data/structured-data.tpl' with {'item': true} %}
+		<span class="hidden" data-store="stock-product-{{ product.id }}{% if product.dom_id_suffix and not product.carries_variants_payload %}-{{ product.dom_id_suffix }}{% endif %}-{% if product.has_stock %}{% if product.stock %}{{ product.stock }}{% else %}infinite{% endif %}{% else %}0{% endif %}"></span>
+		{# On the PDP the main product is described by the page structured data; cards (related, complementary) must not emit extra Product entities #}
+		{% if template != 'product' %}
+			{% include 'snippets/structured-data/structured-data.tpl' with {'item': true} %}
+		{% endif %}
 	{% endif %}
 </div>

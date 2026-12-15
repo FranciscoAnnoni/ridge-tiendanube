@@ -31,6 +31,8 @@
 	'Fraunces',
 	'Fredoka+One',
 	'Gabarito',
+	'Geist',
+	'Geist+Mono',
 	'Gilda+Display',
 	'Golos+Text',
 	'Handlee',
@@ -41,6 +43,7 @@
 	'Istok+Web',
 	'Italiana',
 	'Josefin+Sans',
+	'Jost',
 	'Kanit',
 	'Karla',
 	'Lato',
@@ -84,6 +87,7 @@
 	'Sora',
 	'Source+Sans+Pro',
 	'Space+Grotesk',
+	'Syncopate',
 	'Tenor+Sans',
 	'Ubuntu',
 	'Ubuntu+Mono',
@@ -271,6 +275,10 @@
   --success: #4bb98c;
   --danger: #dd7774;
   --warning: #dc8f38;
+
+  {% if settings.stock_foreground_color %}
+    --stock-color: {{ settings.stock_foreground_color }};
+  {% endif %}
 
   {#/*============================================================================
     #Fonts

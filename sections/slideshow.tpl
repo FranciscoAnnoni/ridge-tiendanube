@@ -26,6 +26,10 @@
   {% set height_style = 'min-height: ' ~ height_pixels ~ 'px;' %}
 {% endif %}
 
+{# A fixed height crops the slide images to fill it, so they are sized by it #}
+{% set cover_height = auto_height ? 0 : (full_width ? height_percentage : height_pixels) %}
+{% set cover_height_unit = full_width ? 'vh' : 'px' %}
+
 {% set has_slides = section.blocks | length > 0 %}
 {% set content_animation = section.settings.content_animation | default('none') %}
 
@@ -52,7 +56,7 @@
       <div class="swiper-wrapper">
         {% for block in section.blocks %}
           {% if block.type == 'slide' %}
-            {% include 'blocks/slide.tpl' with { block: block, is_priority: is_priority_section and loop.first, slide_height_style: height_style, slide_auto_height: auto_height, slide_index: loop.index0, slide_content_animation: content_animation } %}
+            {% include 'blocks/slide.tpl' with { block: block, is_priority: is_priority_section and loop.first, slide_height_style: height_style, slide_auto_height: auto_height, slide_cover_height: cover_height, slide_cover_height_unit: cover_height_unit, slide_index: loop.index0, slide_content_animation: content_animation } %}
           {% endif %}
         {% endfor %}
       </div>
@@ -208,6 +212,9 @@
     {
       "name": "t:names.carousel",
       "category": "t:categories.media",
+      "settings": {
+        "auto_height": false
+      },
       "blocks": [
         {
           "type": "slide",

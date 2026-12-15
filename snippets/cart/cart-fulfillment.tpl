@@ -8,7 +8,7 @@
 
       {# Saved shipping not available #}
 
-      <div class="js-shipping-method-unavailable shipping-unavailable-alert alert alert-warning" style="display: none;">
+      <div class="js-shipping-method-unavailable shipping-unavailable-alert alert alert-warning" data-nosnippet style="display: none;">
         <div>{{ 'cart.shipping_not_available' | t }}</div>
         <div>{{ 'cart.dont_worry' | t }}</div>
       </div>

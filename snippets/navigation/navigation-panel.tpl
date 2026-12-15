@@ -5,7 +5,7 @@
 {% if primary_links %}
     {# Main navigation list - shown in modal body #}
     <div class="nav-list" data-store="navigation" data-component="menu">
-        {% include 'snippets/navigation/navigation-list-hamburger.tpl' with { nav_banner_blocks: nav_block.blocks } %}
+        {% include 'snippets/navigation/navigation-list-hamburger.tpl' with { nav_banner_blocks: nav_block.blocks, hamburger_dock: hamburger_dock } %}
     </div>
     
     {# Secondary navigation - from navigation virtual block or global settings #}

@@ -18,7 +18,7 @@
                 <a href="#installment_{{ method_clean }}" class="js-tab-link tab-link">
                     {{ payment_methods_config[method].name }}
                     {% set hasGeneralDiscount = payment_methods_config[method].has_general_discount %}
-                    <span class="js-modal-tab-discount payments-discount-badge" style="{{discountStyle}}">
+                    <span class="js-modal-tab-discount payments-discount-badge" {% if discountStyle %}data-nosnippet{% endif %} style="{{discountStyle}}">
                         <strong>{% if not hasGeneralDiscount %}{{ 'payments.up_to' | t }} {% endif %}{{ maxDiscount }}% {{ 'payments.off_label' | t }}</strong>
                     </span>
                 </a>

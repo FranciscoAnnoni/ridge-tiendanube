@@ -2,6 +2,7 @@
   Subscription Address Form
   Form for updating the shipping address of a subscription.
 #}
+
 {% set address = subscription.shipping_address %}
 <div class="subscription-address-form" data-store="account-subscription-address" data-component="account-subscription-address">
 	{% if result.errors is not empty %}
@@ -10,7 +11,12 @@
 		</div>
 	{% endif %}
 	<div class="alert alert-info">
-		{{ 'subscriptions.customer_subscriptions.address_notice' | t }}
+		{% if subscription.is_pickup %}
+			<strong>{{ 'subscriptions.customer_subscriptions.pickup_notice_highlight' | t }}</strong><br>
+			{{ 'subscriptions.customer_subscriptions.pickup_notice_text' | t }}
+		{% else %}
+			{{ 'subscriptions.customer_subscriptions.address_notice' | t }}
+		{% endif %}
 	</div>
 	<form method="POST" action="{{ store.customer_subscription_url(subscription) }}/address/">
 		{% embed 'snippets/forms/form-input.tpl' with {

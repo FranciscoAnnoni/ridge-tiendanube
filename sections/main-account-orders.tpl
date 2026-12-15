@@ -15,6 +15,9 @@
   {% if page_width %}
     <div class="container">
   {% endif %}
+
+    {{ component('nubesdk-slot', { type: "before_account_content" }) }}
+
     <div class="account-page-content account-page-sidebar-wide">
       <div class="account-orders-sidebar">
         <div class="account-section-header">
@@ -99,6 +102,9 @@
             {% for order in customer.orders %}
               {% set add_checkout_link = order.pending %}
               <div class="account-order-card" data-store="account-order-item-{{ order.id }}">
+
+                {{ component('nubesdk-slot', { type: "before_account_order_item", pick: order.id }) }}
+
                 {% embed "snippets/card.tpl" with{card_footer: true, card_custom_class: 'card-collapse', card_collapse: true} %}
                   {% block card_head %}
                     <div class="account-order-header-content">
@@ -165,6 +171,9 @@
                     {% include 'snippets/modals/cancel-order-modal.tpl' with { redirect_to: store.customer_order_url(order), cancellation_type: order.cancellation_type } %}
                   {% endblock %}
                 {% endembed %}
+
+                {{ component('nubesdk-slot', { type: "after_account_order_item", pick: order.id }) }}
+
               </div>
             {% endfor %}
           </div>
@@ -177,6 +186,9 @@
         {% endif %}
       </div>
     </div>
+
+    {{ component('nubesdk-slot', { type: "after_account_content" }) }}
+
   {% if page_width %}
     </div>
   {% endif %}

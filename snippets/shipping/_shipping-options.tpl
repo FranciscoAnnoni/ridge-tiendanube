@@ -148,8 +148,22 @@
 
     {% endif %}
 
-    {% if store.has_smart_dates and show_time %}
-        <div class="font-small">{{ 'shipping.delivery_time_notice' | t | raw }}</div>
+    {# Made-to-order notice: the product page shows this product's own time, the cart shows a general note #}
+    {% set preparation_product = shipping_preparation.product ?? null %}
+    {% set show_product_preparation = variant is not null and preparation_product and preparation_product.days > 0 %}
+    {% set show_cart_preparation = variant is null and (shipping_preparation.cart_has_items ?? false) %}
+
+    {% if show_product_preparation or show_cart_preparation %}
+        <div class="font-small" data-component="shipping.preparation-note" data-store="shipping-preparation-note">
+            {% if show_product_preparation %}
+                {% set preparation_unit = preparation_product.saturday and preparation_product.sunday ? 'calendar' : (preparation_product.saturday or preparation_product.sunday ? 'days' : 'business') %}
+                {% set preparation_count = preparation_product.days == 1 ? 'singular' : 'plural' %}
+                {% set preparation_duration = ('shipping.preparation_' ~ preparation_unit ~ '_' ~ preparation_count) | t(preparation_product.days) %}
+                {{ 'shipping.preparation_product_note' | t(preparation_duration) | raw }}
+            {% else %}
+                {{ 'shipping.preparation_cart_note' | t }}
+            {% endif %}
+        </div>
     {% endif %}
 {% else %}
 <span>{{ 'shipping.no_shipping_costs' | t }}</span>

@@ -6,7 +6,7 @@
 {% set card_align = content_alignment == 'left' ? 'align-items-start text-left' : content_alignment == 'right' ? 'align-items-end text-right' : 'align-items-center text-center' %}
 {% set header_direction = avatar_layout == 'top' ? 'flex-column' : 'flex-row' %}
 
-<div class="testimonial d-flex flex-column {{ card_align }}">
+<div class="testimonial d-flex flex-column {{ card_align }}" {{ block | block_attributes }}>
 	{% set has_avatar = testimonial.image %}
 	{% set has_meta = testimonial.name or (rating != 'none') %}
 	{% if has_avatar or has_meta %}
@@ -14,7 +14,7 @@
 		{% set header_align = header_direction == 'flex-row' ? 'align-items-center' : (content_alignment == 'center' ? 'align-items-center' : content_alignment == 'right' ? 'align-items-end' : 'align-items-start') %}
 		<div class="testimonial-header d-inline-flex {{ header_direction }} {{ header_align }}">
 			{% if testimonial.image %}
-				<div class="testimonial-avatar {% if image_style == 'rounded' %}img-circle{% endif %}">
+				<div class="testimonial-avatar {{ crop_class }} {% if image_style == 'rounded' %}img-circle{% endif %}" style="width: {{ image_size }}px;">
 					{% set image_alt = testimonial.image | media_alt | default(testimonial.name) %}
 					{% include 'snippets/image.tpl' with {
 						image_src: testimonial.image,

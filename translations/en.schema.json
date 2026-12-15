@@ -59,6 +59,9 @@
     "product_description": "Product description",
     "shipping": "Shipping",
     "related_products": "Related products",
+    "buy_together": "Cross selling promotion",
+    "buy_together_form": "Purchase form",
+    "buy_together_button": "Buy button",
     "quick_cart": "Quick add to cart",
     "for_designers": "For web designers",
     "announcement_bar": "Announcement bar",
@@ -85,6 +88,7 @@
     "newsletter": "Newsletter",
     "newsletter_form": "Newsletter form",
     "cart_form": "Cart form",
+    "cart_drawer": "Cart drawer",
     "main_404": "Page not found",
     "icon": "Icon",
     "accordion": "Accordion",
@@ -161,7 +165,8 @@
     "navbar_icons": "Informative icons",
     "page_width": "Page width",
     "primary_label": "Primary label",
-    "account_subscription_address": "Subscription shipping address"
+    "account_subscription_address": "Subscription shipping address",
+    "account_subscription_product": "Subscription product"
   },
   "settings": {
     "code": "Add HTML, CSS, or JS",
@@ -261,8 +266,13 @@
     "content_position": "Content position",
     "text_outside": "Place text outside image",
     "sticky_header": "Header always visible when browsing",
+    "transparent_header": "Transparent header",
+    "transparent_text_color": "Text and icon color",
+    "transparent_logo": "Alternative logo",
     "logo_position_mobile": "Logo position on mobile",
     "logo_position_desktop": "Logo position",
+    "nav_position_desktop": "Menu position on desktop",
+    "nav_type_desktop": "Navigation type on desktop",
     "nav_uppercase": "Use uppercase text",
     "show_categories_link": "Show a 'Categories' link on desktop",
     "utility_display": "Utilities display",
@@ -460,6 +470,10 @@
     "left": "Left",
     "center": "Center",
     "right": "Right",
+    "below_logo": "Below the logo",
+    "next_to_logo": "Next to the logo",
+    "nav_type_standard": "Dropdown menu",
+    "nav_type_hamburger": "Hamburger menu",
     "background": "Background",
     "grid": "Grid",
     "slider": "Slider",
@@ -595,6 +609,7 @@
     "navbar_mobile_in_header": "In the header"
   },
   "info": {
+    "transparent_header": "Shows a transparent background at the top of the homepage.",
     "heading_size_visual_only": "Defines visual size only. Does not affect the page's SEO structure.",
     "video_url": "Paste a YouTube or Vimeo video URL",
     "video_cover_image": "Replaces the video thumbnail and improves loading performance.",
@@ -613,7 +628,9 @@
     "low_stock_threshold": "Shows available units when stock is below this number",
     "featured_item_info": "Highlights an item in the main menu.",
     "featured_banner_info": "Shows a banner inside all expandable first-level menu items.",
-    "secondary_navigation_info": "Adds a second menu in the header.",
+    "secondary_navigation_info": "Adds a second navigation menu.",
+    "secondary_navigation_info_mobile_menu": "Adds a second navigation menu in the mobile menu.",
+    "secondary_navigation_info_hamburger_menu": "Adds a second navigation menu in the hamburger menu.",
     "category_image_description": "Show a specific image for each category. <a href='/admin/categories/' target='_blank' rel='noopener noreferrer'>Upload from here</a>",
     "products_source_organize": "<a href='/admin/products/organize' target='_blank' rel='noopener noreferrer'>Choose which products to feature</a>"
   },
@@ -783,6 +800,9 @@
     },
     "alternative_products": {
       "heading": "Similar products"
+    },
+    "buy_together": {
+      "heading": "Buy them together and save"
     },
     "view_all_button": "See all",
     "announcements": {

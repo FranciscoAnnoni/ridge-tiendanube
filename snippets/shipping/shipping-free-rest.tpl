@@ -16,7 +16,7 @@
 
 {% else %}
 
-	<div class="js-fulfillment-info js-allows-non-shippable" {% if not cart.has_shippable_products %}style="display: none"{% endif %}>
+	<div class="js-fulfillment-info js-allows-non-shippable" data-nosnippet {% if not cart.has_shippable_products %}style="display: none"{% endif %}>
 
 		{# Free shipping progress bar — always rendered, hidden until available #}
 		{% set shipping_best_discount = cart.free_shipping.min_price_free_shipping %}

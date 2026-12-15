@@ -45,6 +45,7 @@ style-async.css
   #Product detail
     // Promotional price tooltip
     // Payments info
+    // Buy together
     // Image
     // Related cart notification
     // Subscriptions
@@ -206,6 +207,7 @@ style-async.css
   background-color: var(--main-background);
   -webkit-overflow-scrolling: touch;
   overflow-y: auto;
+  overscroll-behavior: contain;
   transition: var(--transition-normal);
 }
 .modal-header {
@@ -249,6 +251,7 @@ style-async.css
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .modal form {
   display: flex;
@@ -460,6 +463,64 @@ style-async.css
 }
 .notification-cart-success {
   font-weight: bold;
+}
+.notification-cart-stack {
+  --notification-cart-stack-size: 80px;
+  --notification-cart-stack-image-size: 60px;
+  --notification-cart-stack-count: 4;
+  --notification-cart-stack-offset: calc((var(--notification-cart-stack-size) - var(--notification-cart-stack-image-size)) / max(var(--notification-cart-stack-count) - 1, 1));
+  position: relative;
+  width: var(--notification-cart-stack-size);
+  height: var(--notification-cart-stack-size);
+  margin-right: var(--spacing-base);
+}
+.notification-cart-stack-item {
+  position: absolute;
+  bottom: calc(var(--index, 0) * var(--notification-cart-stack-offset));
+  left: calc(var(--index, 0) * var(--notification-cart-stack-offset));
+  z-index: calc(10 - var(--index, 0));
+  width: var(--notification-cart-stack-image-size);
+  height: var(--notification-cart-stack-image-size);
+}
+.notification-cart-stack-item:nth-child(2) {
+  --index: 1;
+}
+.notification-cart-stack-item:nth-child(3) {
+  --index: 2;
+}
+.notification-cart-stack-item:nth-child(4) {
+  --index: 3;
+}
+.notification-cart-stack-item .notification-cart-image {
+  height: 100%;
+  object-fit: cover;
+}
+.notification-cart-stack-overflow {
+  --index: 3;
+  position: absolute;
+  bottom: calc(var(--index) * var(--notification-cart-stack-offset));
+  left: calc(var(--index) * var(--notification-cart-stack-offset));
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--notification-cart-stack-image-size);
+  height: var(--notification-cart-stack-image-size);
+  font-size: var(--font-smallest);
+  font-weight: var(--title-font-weight);
+  color: var(--main-foreground);
+  background-color: var(--main-foreground-opacity-20);
+}
+.notification-multiple-savings {
+  color: var(--accent-color);
+}
+.notification-multiple-message {
+  font-weight: bold;
+}
+.notification-multiple-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-half);
 }
 
 /* // Forms */
@@ -699,6 +760,7 @@ style-async.css
 .header-account-label {
   display: flex;
   align-items: center;
+  white-space: nowrap;
   cursor: pointer;
 }
 .nav-language-title {
@@ -979,6 +1041,9 @@ style-async.css
   height: 17px;
 }
 .footer-logo img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
   max-height: 50px;
 }
 .footer-main-password {
@@ -1054,10 +1119,6 @@ style-async.css
 .brand-logo-link {
   display: block;
 }
-.brand-logo-slide {
-  align-self: center;
-  width: auto;
-}
 .featured-brands-section .swiper:not(.swiper-container-initialized) .swiper-wrapper {
   justify-content: center;
   column-gap: var(--brand-logo-gap);
@@ -1105,6 +1166,7 @@ style-async.css
 
 .timer-offers-products .swiper-button-prev,
 .timer-offers-products .swiper-button-next {
+  display: inline-block;
   right: initial;
   left: initial;
 }
@@ -1191,15 +1253,31 @@ style-async.css
 }
 
 .testimonial-avatar {
-  width: 48px;
-  height: 48px;
+  flex-shrink: 0;
   overflow: hidden;
 }
 
 .testimonial-avatar img {
   width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.image-aspect-cropped img {
   height: 100%;
   object-fit: cover;
+}
+
+.image-aspect-square {
+  aspect-ratio: 1 / 1;
+}
+
+.image-aspect-horizontal {
+  aspect-ratio: 4 / 3;
+}
+
+.image-aspect-vertical {
+  aspect-ratio: 3 / 4;
 }
 
 .testimonial-meta {
@@ -1626,6 +1704,208 @@ style-async.css
   font-size: var(--font-small);
 }
 
+/* // Buy together (cross-sell) */
+.buy-together-blocks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* Cards stacked, each card a row (thumb + info). */
+.buy-together-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-base);
+}
+.buy-together-item,
+.buy-together-summary {
+  width: 100%;
+  min-width: 0;
+}
+.buy-together-item {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.buy-together-plus {
+  display: none;
+}
+.buy-together-item .product-item-image-container {
+  flex: 0 0 78px;
+  width: 78px;
+  height: auto;
+}
+.buy-together-item .product-item-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buy-together-item .product-item-information {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: var(--spacing-2);
+  padding: 0;
+}
+.buy-together-check {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 0 0 auto;
+  /* 14px of padding make a 44px tap target; the negative margin keeps the row at the box width. */
+  margin: 0 -14px;
+  padding: 14px;
+  cursor: pointer;
+}
+.buy-together-check input[type="checkbox"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Aligns the current product with the checkbox column of the other items. */
+.buy-together-item-current-selectable {
+  padding-left: calc(16px + var(--spacing-2));
+}
+.buy-together-current-label {
+  display: block;
+  margin-bottom: var(--spacing-1);
+  font-size: var(--font-small);
+  color: var(--main-foreground-opacity-50);
+}
+/* Unchecked product: image and texts fade, the checkbox stays usable. */
+.buy-together-item-unchecked .product-item-image-container,
+.buy-together-item-unchecked .product-item-information {
+  opacity: 0.6;
+}
+.buy-together-total {
+  font-size: var(--h5);
+  font-weight: var(--title-font-weight);
+}
+.buy-together-savings {
+  margin-top: var(--spacing-2);
+  font-size: var(--font-base);
+  font-weight: var(--title-font-weight);
+  color: var(--accent-color);
+}
+/* Totals and CTA in a row. */
+.buy-together-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-2) var(--spacing-base);
+}
+/* Add-to-cart error alert, inserted after the CTA: full width below it. */
+.buy-together-summary .alert {
+  width: 100%;
+  margin-bottom: 0;
+}
+/* "Already added" line replacing the CTA: full width below the totals. */
+.buy-together-summary .product-added-message {
+  width: 100%;
+  margin: 0;
+  padding-bottom: 0;
+}
+
+.buy-together-modal-thumb {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  margin-right: var(--spacing-base);
+  background: var(--main-foreground-opacity-05);
+  overflow: hidden;
+}
+.buy-together-modal-thumb-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buy-together-modal-row {
+  padding-top: var(--spacing-base);
+  padding-bottom: var(--spacing-base);
+  border-bottom: var(--border-solid) var(--main-foreground-opacity-03);
+}
+.buy-together-modal-row:last-of-type {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.buy-together-modal-item {
+  display: flex;
+  align-items: flex-start;
+}
+.buy-together-modal-info {
+  flex-grow: 1;
+}
+.buy-together-modal-this,
+.buy-together-modal-compare,
+.buy-together-modal-toggle {
+  font-size: var(--font-small);
+}
+.buy-together-modal-toggle {
+  margin-top: var(--spacing-1);
+}
+.buy-together-modal-option {
+  margin-top: var(--spacing-1);
+  font-size: var(--font-small);
+}
+.buy-together-modal-this,
+.buy-together-modal-option {
+  opacity: 0.8;
+}
+.buy-together-modal-compare .price-compare {
+  opacity: 0.8;
+}
+/* Same breathing room as the cart line items. */
+.buy-together-modal-compare {
+  margin-bottom: var(--spacing-1);
+}
+.buy-together-modal-discount {
+  margin-right: var(--spacing-1);
+}
+.buy-together-modal-prices {
+  flex-shrink: 0;
+  margin-left: var(--spacing-base);
+  text-align: right;
+}
+.buy-together-modal-total,
+.buy-together-modal-savings {
+  font-weight: bold;
+}
+.buy-together-modal-remove {
+  padding: var(--spacing-3) 0 var(--spacing-3) var(--spacing-3);
+}
+.buy-together-modal-variants {
+  margin-top: var(--spacing-base);
+}
+/* The row padding already closes the last picker. */
+.buy-together-modal-variants .product-detail-variants-group:last-child {
+  margin-bottom: 0;
+}
+.buy-together-modal-total-row {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--spacing-base);
+}
+.buy-together-modal-totals {
+  text-align: right;
+}
+.buy-together-modal-total-label {
+  font-size: var(--font-big);
+}
+.buy-together-modal-total {
+  font-size: var(--font-huge);
+}
+
 /* // Image */
 
 .fancybox__container .has-inline .fancybox__content {
@@ -1837,15 +2117,34 @@ style-async.css
   margin-top: var(--spacing-4);
   margin-bottom: var(--spacing-2);
 }
+.purchase-option-layout {
+  position: relative;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.purchase-option-info-container {
+  flex: 1 1 min-content;
+  min-width: 0;
+}
 .purchase-option-name {
   font-weight: bold;
+  overflow-wrap: break-word;
 }
 .purchase-option-discount {
+  display: inline-block;
   margin-left: var(--spacing-1);
+  white-space: nowrap;
 }
 .purchase-option-price {
+  min-width: 0;
+  margin-left: auto;
   text-align: right;
+  overflow-wrap: anywhere;
 }
+.purchase-option-info-container > .subscription-frequencies {
+  position: static;
+}
+
 .subscription-option-single {
   margin-top: var(--spacing-2);
   padding-top: var(--spacing-1);
@@ -1868,6 +2167,27 @@ style-async.css
 .subscription-option-price {
   font-size: var(--font-small);
 }
+.subscription-option-prepaid {
+  column-gap: var(--spacing-2);
+}
+.subscription-option-prepaid .subscription-option-frequency,
+.subscription-option-prepaid .subscription-option-price {
+  font-weight: bold;
+}
+.subscription-option-prepaid .subscription-option-price {
+  text-align: right;
+}
+.subscription-option-frequency-info,
+.subscription-option-price-info,
+.purchase-option-price-info {
+  display: block;
+  font-size: var(--font-small);
+  font-weight: normal;
+}
+.subscription-option-frequency-info {
+  margin-top: var(--spacing-1);
+  color: var(--main-foreground-opacity-60);
+}
 .subscription-frequencies {
   margin-top: var(--spacing-3);
   margin-bottom: 0;
@@ -1879,7 +2199,7 @@ style-async.css
 .subscription-message {
   display: flex;
   gap: var(--spacing-1);
-  align-self: center;
+  align-self: start;
   margin-top: var(--spacing-2);
   font-size: var(--font-small);
   font-weight: bold;
@@ -2754,10 +3074,10 @@ style-async.css
   #Media queries
 ==============================================================================*/
 
-@media (min-width: 768px) { 
+@media (min-width: 768px) {
 
   /* //// Components */
-  
+
   /* // Modals */
 
   /* Modals - Structure */
@@ -2984,6 +3304,7 @@ style-async.css
 
   .nav-desktop-container {
     border-top: 1px solid var(--header-nav-divider-color, transparent);
+    transition: var(--transition-normal);
   }
 
   .nav-dropdown-content:hover,
@@ -2992,6 +3313,24 @@ style-async.css
     visibility: visible;
     opacity: 1;
     transition-delay: 0s;
+    pointer-events: auto;
+  }
+  /* Invisible hover bridge over the gap before the fixed dropdown's top */
+  .nav-desktop-container .nav-dropdown:has(.desktop-dropdown)::after {
+    /* Starts inside the item's bottom padding, above decorations drawn over the header's edge */
+    --nav-bridge-overlap: min(var(--spacing-1), var(--nav-item-vertical-padding, var(--spacing-4)));
+    position: absolute;
+    top: calc(100% - var(--nav-bridge-overlap));
+    right: 0;
+    left: 0;
+    z-index: 1;
+    /* Ends inside the dropdown's top padding (--spacing-4), so a short --nav-dropdown-gap leaves no hole */
+    height: calc(var(--nav-dropdown-gap, 0px) + var(--nav-bridge-overlap) + var(--spacing-3));
+    pointer-events: none;
+    content: '';
+  }
+  /* Only the hovered item's bridge is hit-testable: sibling bridges share the nav's width */
+  .nav-desktop-container .nav-dropdown:has(.desktop-dropdown):hover::after {
     pointer-events: auto;
   }
   .desktop-dropdown::-webkit-scrollbar {
@@ -3076,16 +3415,16 @@ style-async.css
   .nav-desktop-banners {
     display: contents;
   }
-  .nav-banner-item {
+  .nav-desktop-banners .nav-banner-item {
     gap: var(--spacing-2);
   }
-  .nav-banner-item-img {
+  .nav-desktop-banners .nav-banner-item-img {
     width: 100%;
     height: auto;
     object-fit: contain;
   }
-  .nav-banner-item-title {
-    margin: 0 0 var(--spacing-1) 0;  
+  .nav-desktop-banners .nav-banner-item-title {
+    margin: 0 0 var(--spacing-1) 0;
   }
   .price-filter-container .filter-input-price-container {
     width: calc(50% - 25px);
@@ -3100,6 +3439,56 @@ style-async.css
   }
   .product-shipping-wrapper {
     width: 80%;
+  }
+
+  /* //// Product detail */
+
+  /* // Buy together (cross-sell) */
+  .buy-together .buy-together-content {
+    flex-wrap: nowrap;
+  }
+  .buy-together-content .buy-together-item {
+    flex: 0 1 20%;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+  /* Totals, CTA and alert stacked, the CTA as wide as the column. */
+  .buy-together-content .buy-together-summary {
+    flex: 0 0 max(20%, 220px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-3);
+  }
+  /* "+" between the first two cards */
+  .buy-together-item:first-child + .buy-together-item {
+    margin-left: calc(16px + var(--spacing-base));
+  }
+  .buy-together-plus {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: calc(-1 * (var(--spacing-base) + 8px));
+    transform: translate(-50%, -50%);
+    font-size: 16px;
+    color: var(--main-foreground-opacity-40);
+  }
+  .buy-together-item .product-item-image-container {
+    flex: none;
+    width: 100%;
+  }
+  .buy-together-item .product-item-information {
+    margin-left: 0;
+    padding-top: var(--spacing-2);
+  }
+  .buy-together-check {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+  .buy-together-item-current-selectable {
+    padding-left: 0;
   }
 
   /* //// Cart detail */

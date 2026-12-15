@@ -17,7 +17,7 @@
 			data-columns-mode="auto"
 			data-slide-gap="{{ visible_logo_count <= 1 ? 0 : carousel_gap }}"
 			data-center-slides="{{ center_slides | default(false) ? 'true' : 'false' }}"
-			style="--brand-logo-gap: {{ carousel_gap }}px;">
+			style="--brand-logo-gap: {{ carousel_gap }}px; --brand-logo-size: {{ logo_size }}px;">
 			<div class="swiper-wrapper">
 				{% for logo in logo_blocks %}
 					<div class="swiper-slide brand-logo-slide">

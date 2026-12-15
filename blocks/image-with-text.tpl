@@ -22,28 +22,14 @@
 
 <div
 	class="media-grid media-grid-md-horizontal {% if content_before_image %}media-grid-content-left{% endif %}"
-	{% if block_gap %}style="gap: {{ block_gap }}px;"{% endif %}
+	{% if item.gap is defined %}style="gap: {{ block_gap }}px;"{% endif %}
 	{{ block | block_attributes }}
 	data-store="image-with-text-{{ block.id }}"
 >
 	{# Image column #}
 	<div class="media-visual">
 		{% if image_child and image_child.settings.image %}
-			{% set image_lazy = not is_priority %}
-			{% set image_alt = image_child.settings.image | media_alt | default(image_child.settings.alt | default('accessibility.banner' | t)) %}
-			{% include 'snippets/image.tpl' with {
-				image_src: image_child.settings.image,
-				image_alt: image_alt,
-				image_classes: 'img-fluid w-100' ~ (image_lazy ? ' fade-in'),
-				image_priority_high: is_priority,
-				image_lazy_js: image_lazy,
-				image_width: image_child.settings.image_width,
-				image_height: image_child.settings.image_height,
-				image_aspect_ratio: image_child.settings.image_width and image_child.settings.image_height,
-			} %}
-			{% if image_lazy %}
-				<div class="placeholder placeholder-fade"></div>
-			{% endif %}
+			{% include 'blocks/image.tpl' with { block: image_child } %}
 		{% elseif image_child %}
 			{# Fallback placeholder only when no image is configured. Cycles image-text-1/2/3.webp by position. #}
 			{% set placeholder_num = ((block_index | default(0)) % 3) + 1 %}

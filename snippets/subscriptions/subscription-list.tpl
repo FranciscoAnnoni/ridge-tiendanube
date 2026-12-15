@@ -2,6 +2,7 @@
   Subscription List
   List of a customer's active and cancelled subscriptions.
 #}
+
 {% if subscriptions %}
 	<div class="account-subscriptions-list" data-store="account-subscriptions">
 		<div class="account-orders-heading">

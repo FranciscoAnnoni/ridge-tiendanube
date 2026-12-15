@@ -1,6 +1,8 @@
-{# Timer Block - Countdown container with background image support #}
+{# Timer Block - Countdown container with an optional background image over the background color #}
 
-{% set timer_image = block.settings.image | default('images/placeholders/timer/timer-placeholder.webp' | static_url) %}
+{# Background image toggle: on (default) keeps the placeholder when no image is set, off shows the background color #}
+{% set show_background_image = block.settings.show_background_image %}
+{% set timer_image = show_background_image ? (block.settings.image | default('images/placeholders/timer/timer-placeholder.webp' | static_url)) : null %}
 {% set background_color = block.settings.background_color | default('#FFFFFF') %}
 {% set text_color = block.settings.text_color | default('#000000') %}
 
@@ -21,22 +23,23 @@
 	{% set timer_styles = timer_styles ~ 'color: ' ~ text_color ~ ';' %}
 {% endif %}
 
-{% set image_alt = block.settings.image | media_alt | default('accessibility.timer' | t) %}
-
 <div
 	class="timer-block d-flex flex-column {{ align_class }} position-relative"
 	{{ block | block_attributes }}
 	data-store="timer-{{ block.id }}"
 	{% if timer_styles %} style="{{ timer_styles }}"{% endif %}
 >
-	<div class="media-visual position-absolute">
-		{% include 'snippets/image.tpl' with {
-			image_src: timer_image,
-			image_alt: image_alt,
-			image_lazy_js: true,
-			image_classes: 'timer-offers-image fade-in',
-		} %}
-	</div>
+	{% if timer_image %}
+		{% set image_alt = block.settings.image | media_alt | default('accessibility.timer' | t) %}
+		<div class="media-visual position-absolute">
+			{% include 'snippets/image.tpl' with {
+				image_src: timer_image,
+				image_alt: image_alt,
+				image_lazy_js: true,
+				image_classes: 'timer-offers-image fade-in',
+			} %}
+		</div>
+	{% endif %}
 
 	<div class="timer-offers-content d-flex flex-column {{ align_class }} position-relative" style="gap: {{ block_gap }}px; padding: {{ vertical_padding }}px {{ horizontal_padding }}px;">
 		{% for child_block in block.blocks %}
@@ -68,9 +71,18 @@
   "settings": [
     {
       "type": "setting",
+      "setting_type": "toggle",
+      "id": "show_background_image",
+      "label": "t:settings.background_image",
+      "default": true,
+      "header_toggle": true
+    },
+    {
+      "type": "setting",
       "setting_type": "image_picker",
       "id": "image",
-      "label": "t:settings.background_image"
+      "label": "t:settings.image",
+      "visible_if": "{{ block.settings.show_background_image }}"
     },
     {
       "type": "header",

@@ -208,6 +208,10 @@
       "default_setting": "text_color"
     }
   ],
+  "enabled_on": {
+    "page_templates": "all",
+    "layout_templates": ["header", "footer"]
+  },
   "presets": [
     {
       "name": "t:names.custom",

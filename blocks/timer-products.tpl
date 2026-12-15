@@ -22,7 +22,7 @@
 	{% endfor %}
 {% endif %}
 
-{% include 'snippets/product-list/products-section.tpl' with {
+{% include 'snippets/product-list/products.tpl' with {
 	title: product_list_title,
 	products_array: products_array,
 	product_template_path: 'snippets/product-list/product-item/item.tpl',

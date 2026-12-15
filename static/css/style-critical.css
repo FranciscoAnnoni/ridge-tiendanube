@@ -37,9 +37,10 @@ style-critical.css
     // Sections spacing
     // Media
     // Video
-    // Banners
     // Carousel
-    // Custom color sections
+    // Banners
+    // Featured categories
+    // Featured brands
   #Header and nav
     // Sticky Header
     // Adbars
@@ -90,11 +91,9 @@ style-critical.css
 html {
   box-sizing:border-box;
   -ms-overflow-style:scrollbar;
-  overscroll-behavior: none;
 }
 body {
   margin: 0;
-  overscroll-behavior: none;
   font-family: var(--body-font);
   font-size: var(--font-base);
   background-color:var(--main-background);
@@ -1041,6 +1040,10 @@ button {
   object-fit: cover;
 }
 
+.product-item-image-square-mobile {
+  padding-bottom: 100%;
+}
+
 /* // Forms */
 
 .form-group {
@@ -1279,6 +1282,104 @@ input[type=number] {
   font-size: var(--font-medium);
 }
 
+/* // Checkboxes */
+
+.checkbox-container .checkbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-base);
+  padding-left: var(--spacing-4);
+  font-weight: normal;
+  text-decoration: none;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.checkbox-container .checkbox-text {
+  margin-top: 2px;
+  font-size: var(--font-small);
+}
+
+.checkbox-container .checkbox-icon {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: block;
+  width: var(--checkbox-size, 15px);
+  height: var(--checkbox-size, 15px);
+  background: var(--main-background);
+  border: var(--border-solid) var(--main-foreground);
+  border-radius: var(--border-radius-small);
+  transform: translateY(-50%);
+}
+
+.checkbox-container .checkbox-icon:after {
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  display: none;
+  width: 4px;
+  height: 9px;
+  content: '';
+  border: solid var(--main-foreground);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox-container .checkbox-color {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: -1px 0 0 5px;
+  vertical-align: middle;
+  border: var(--border-solid) var(--main-foreground);
+  border-radius: var(--border-radius-full);
+}
+
+.checkbox-container input{
+  display: none;
+}
+
+.checkbox-container input:checked ~ .checkbox {
+  opacity: 1;
+}
+
+.checkbox-container .checkbox:hover,
+.checkbox-container input:checked ~ .checkbox {
+  color: var(--main-foreground);
+  fill: var(--main-foreground);
+}
+
+.checkbox-container .checkbox:hover .checkbox-icon, 
+.checkbox-container input:checked ~ .checkbox .checkbox-icon {
+  border: var(--border-solid) var(--main-foreground);
+}
+
+.checkbox-container input:checked ~ .checkbox .checkbox-icon:after {
+  display: block;
+}
+
+/* Checkbox without text: box and check mark scale with --checkbox-size (the mark keeps the 4x9 ratio of the 15px one). */
+.checkbox-container .checkbox.checkbox-big {
+  --checkbox-size: 16px;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  padding: 0;
+}
+.checkbox-container .checkbox.checkbox-big .checkbox-icon:after {
+  top: 45%;
+  left: 50%;
+  width: calc(var(--checkbox-size) * 0.28);
+  height: calc(var(--checkbox-size) * 0.56);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.checkbox-container input:focus-visible ~ .checkbox.checkbox-big .checkbox-icon {
+  outline: var(--border-solid) var(--main-foreground);
+  outline-offset: 2px;
+}
+
 .password-toggle {
   position: absolute;
   right: 0;
@@ -1382,8 +1483,10 @@ input[type=number] {
   overflow-x: clip;
 }
 
+/* Padding offsets the bleed so Swiper centers slides on the content width */
 .carousel-section-edge .swiper {
-  margin-right: calc(-1 * var(--carousel-section-edge, 0px));
+  margin: 0 calc(-1 * var(--carousel-section-edge, 0px));
+  padding: 0 var(--carousel-section-edge, 0px);
 }
 
 .swiper-button-inline {
@@ -1406,6 +1509,11 @@ input[type=number] {
   z-index: 9;
   width: auto;
   font-size: var(--font-medium);
+}
+
+/* Hide the slide counter only under a transparent header, and only on the page's first section */
+body:has(.head-transparent-page) .main-container > :first-child .swiper-fractions {
+  display: none;
 }
 
 /* // Group */
@@ -1528,10 +1636,11 @@ input[type=number] {
   top: -14px;
   right: -10px;
   min-width: 16px;
+  height: 16px;
   padding: 0 3px;
   font-size: 10px;
   font-weight: bold;
-  line-height: 14px;
+  line-height: 16px;
   text-align: center;
   border-radius: 50%;
 }
@@ -1682,6 +1791,13 @@ input[type=number] {
   max-width: 100%;
 }
 
+.banners-slider-wrapper .swiper-container:not(.swiper-container-initialized) .swiper-wrapper {
+  gap: var(--grid-gap);
+}
+.banners-slider-wrapper .swiper-container:not(.swiper-container-initialized) .swiper-slide {
+  width: calc((100% - (var(--cols) - 1) * var(--grid-gap)) / var(--cols));
+}
+
 /* Media - Visual layer (image/video) */
 
 .media-visual {
@@ -1720,6 +1836,11 @@ input[type=number] {
   width: 100%;
   height: auto;
   object-fit: cover;
+}
+
+/* A lazy image still on its 1x1 placeholder has no reserved aspect ratio, so it must not size the slide */
+.media-auto img.swiper-lazy:not(.swiper-lazy-loaded):not([style*="aspect-ratio"]) {
+  height: 0;
 }
 
 /* Media - Content layer (text/blocks) */
@@ -2390,6 +2511,18 @@ input[type=number] {
   width: 100%;
 }
 
+/* // Featured Brands */
+
+.brand-logo-slide {
+  align-self: center;
+  width: auto;
+}
+
+.brand-logo-block img {
+  display: inline-block;
+  width: var(--brand-logo-size);
+}
+
 /*============================================================================
   #Header and nav
 ==============================================================================*/
@@ -2399,6 +2532,44 @@ input[type=number] {
 .header {
   position: relative;
   z-index: 1000;
+}
+
+/* Positions the whole `.header` group, not just `.head-main`, so sibling sections move
+   with it instead of being overlapped. Sticky = fixed; non-sticky = scrolls like normal. */
+.header:has(.head-main.head-transparent-page) {
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1000;
+}
+.header:has(.head-main.head-transparent-page[data-sticky-header="true"]) {
+  position: fixed;
+}
+.header:has(.head-main.head-transparent-page[data-sticky-header="false"]) {
+  position: absolute;
+}
+
+.head-main.head-transparent-page {
+  position: relative;
+}
+
+/* Collapses and slides up all sections below transparent header on scroll */
+.transparent-below-group {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  transition: var(--transition-normal);
+}
+.transparent-below-group-inner {
+  align-self: start;
+  min-height: 0;
+  transition: var(--transition-normal);
+}
+.sticky-header-wrapper.hide-announcements .transparent-below-group {
+  grid-template-rows: 0fr;
+}
+.sticky-header-wrapper.hide-announcements .transparent-below-group-inner {
+  transform: translateY(-100%);
 }
 
 .header.sticky-disabled {
@@ -2450,6 +2621,8 @@ input[type=number] {
   line-height: 1.4;
   text-align: center;
   padding: var(--adbar-mobile-py) var(--adbar-mobile-px, 0);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .adbar a,
 .adbar svg {
@@ -2569,6 +2742,14 @@ input[type=number] {
 .utilities-language-desktop {
   display: none;
 }
+/* Hidden desktop-only nav — mobile always uses the hamburger drawer instead */
+.nav-desktop-container {
+  display: none;
+}
+/* Invisible to layout by default; becomes a real flex box only for nav-inline + logo-md-center */
+.utilities-group {
+  display: contents;
+}
 .search-container {
   position: relative;
   display: flex;
@@ -2611,6 +2792,30 @@ input[type=number] {
 .logo-text {
   margin: 0;
   font-size: var(--h5);
+}
+
+/* Transparent header — alternate logo floats over the default one and cross-fades via opacity */
+.has-transparent-logo .logo-transparent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.has-transparent-logo .logo-transparent .logo-img {
+  max-width: none;
+}
+.logo-center .has-transparent-logo .logo-transparent {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.head-transparent-active .has-transparent-logo .logo-default {
+  opacity: 0;
+}
+.head-transparent-active .has-transparent-logo .logo-transparent {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Logo left — menu first, logo fills remaining space */
@@ -2707,9 +2912,9 @@ input[type=number] {
 }
 
 .head-main .badge {
-  color: var(--header-background);
-  background-color: var(--header-foreground);
-  border: var(--border-solid) var(--header-foreground);
+  color: var(--header-badge-background);
+  background-color: var(--header-badge-foreground);
+  border: var(--border-solid) var(--header-badge-foreground);
 }
 
 .header-icon {
@@ -2718,7 +2923,9 @@ input[type=number] {
 .utility-icon {
   font-size: var(--utility-icon-size-mobile, 20px);
   color: var(--header-utilities-foreground, inherit);
+  fill: var(--header-utilities-foreground, inherit);
 }
+
 .header-cart-text {
   display: none;
   align-items: center;
@@ -2806,6 +3013,34 @@ input[type=number] {
   color: var(--main-foreground-opacity-30);
 }
 
+/* Suggestions dropdown stays opaque on transparent header */
+.head-transparent-active .form-control {
+  background-color: transparent;
+  color: var(--header-foreground);
+  fill: var(--header-foreground);
+  border-color: var(--header-foreground);
+}
+.head-transparent-active .form-control::-webkit-input-placeholder {
+  color: var(--header-foreground);
+  opacity: 0.6;
+}
+.head-transparent-active .form-control:-moz-placeholder {
+  color: var(--header-foreground);
+  opacity: 0.6;
+}
+.head-transparent-active .form-control::-moz-placeholder {
+  color: var(--header-foreground);
+  opacity: 0.6;
+}
+.head-transparent-active .form-control:-ms-input-placeholder {
+  color: var(--header-foreground);
+  opacity: 0.6;
+}
+.head-transparent-active .search-submit-btn .icon-inline,
+.head-transparent-active .search-empty-btn .icon-inline {
+  color: var(--header-foreground);
+}
+
 .search-suggestions-text:before {
   position: absolute;
   right: 0;
@@ -2850,9 +3085,6 @@ input[type=number] {
 }
 .nav-categories-mobile > .nav-item:first-child {
   margin-left: var(--header-padding-x-mobile, var(--spacing-3));
-}
-.nav-list-link-heading {
-  font-weight: bold;
 }
 
 /* // Navigation bar */
@@ -3085,6 +3317,7 @@ input[type=number] {
 
 .grid-1 .product-item .product-item-image-container {
   grid-column: 1 / 1;
+  align-self: start;
 }
 
 .grid-1 .product-item .product-item-information {
@@ -3278,82 +3511,6 @@ input[type=number] {
 
 /* // Filters */
 
-.checkbox-container .checkbox {
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin-bottom: var(--spacing-base);
-  padding-left: var(--spacing-4);
-  font-weight: normal;
-  text-decoration: none;
-  transition: all 0.4s ease;
-  cursor: pointer;
-}
-
-.checkbox-container .checkbox-text {
-  margin-top: 2px;
-  font-size: var(--font-small);
-}
-
-.checkbox-container .checkbox-icon {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  display: block;
-  width: 15px;
-  height: 15px;
-  background: var(--main-background);
-  border: var(--border-solid) var(--main-foreground);
-  border-radius: var(--border-radius-small);
-  transform: translateY(-50%);
-}
-
-.checkbox-container .checkbox-icon:after {
-  position: absolute;
-  top: 1px;
-  left: 5px;
-  display: none;
-  width: 4px;
-  height: 9px;
-  content: '';
-  border: solid var(--main-foreground);
-  border-width: 0 1px 1px 0;
-  transform: rotate(45deg);
-}
-
-.checkbox-container .checkbox-color {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin: -1px 0 0 5px;
-  vertical-align: middle;
-  border: var(--border-solid) var(--main-foreground);
-  border-radius: var(--border-radius-full);
-}
-
-.checkbox-container input{
-  display: none;
-}
-
-.checkbox-container input:checked ~ .checkbox {
-  opacity: 1;
-}
-
-.checkbox-container .checkbox:hover,
-.checkbox-container input:checked ~ .checkbox {
-  color: var(--main-foreground);
-  fill: var(--main-foreground);
-}
-
-.checkbox-container .checkbox:hover .checkbox-icon, 
-.checkbox-container input:checked ~ .checkbox .checkbox-icon {
-  border: var(--border-solid) var(--main-foreground);
-}
-
-.checkbox-container input:checked ~ .checkbox .checkbox-icon:after {
-  display: block;
-}
-
 .products-list-slider,
 .testimonial-group {
   position: relative;
@@ -3421,23 +3578,15 @@ input[type=number] {
   position: relative;
   max-height: 130px;
   overflow: hidden;
-}
-.product-description::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 50px;
-  background: linear-gradient(to bottom, transparent, var(--main-background, #fff));
-  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
 }
 
 .product-description-full {
-  max-height: fit-content;
-}
-.product-description-full::after {
-  display: none;
+  max-height: none;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .product-promo-label {
@@ -3550,6 +3699,12 @@ input[type=number] {
   margin-bottom: var(--spacing-2);
   font-size: var(--font-small);
   color: var(--main-foreground-opacity-60);
+}
+
+.product-subscription-main-price .subscription-price-info {
+  display: block;
+  font-size: var(--font-small);
+  font-weight: normal;
 }
 
 .product-price-without-taxes {
@@ -3716,6 +3871,7 @@ input[type=number] {
 .product-added-message-link {
   margin-left: var(--spacing-1);
   font-size: var(--font-small);
+  white-space: nowrap;
 }
 
 .product-detail-variants {
@@ -4015,6 +4171,23 @@ input[type=number] {
     padding-bottom: 100%;
   }
 
+  .product-item-image-square-mobile {
+    padding-bottom: var(--product-item-image-ratio);
+  }
+
+  /* Checkboxes */
+
+  .checkbox-container .checkbox.checkbox-big {
+    --checkbox-size: 24px;
+  }
+
+  /* Buttons */
+
+  .btn-big-md {
+    padding: 14px 28px;
+    font-size: var(--font-big);
+  }
+
   /* Titles and texts */
 
   .heading-custom {
@@ -4158,6 +4331,7 @@ input[type=number] {
   }
   .logo-md-left .logo-container {
     flex: 1;
+    margin: 0;
     text-align: left;
   }
   /* Reset mobile search wrap */
@@ -4186,6 +4360,31 @@ input[type=number] {
     flex: 0 0 auto;
   }
 
+  /* Lets the nav shrink instead of overlapping the other columns */
+  .head-row.nav-inline .nav-desktop-container {
+    min-width: 0;
+  }
+
+  /* Prevents wrapping now that nav shares the row with the logo */
+  .head-row.nav-inline.logo-md-left {
+    flex-wrap: nowrap;
+  }
+  .head-row.nav-inline.logo-md-left .logo-container {
+    flex: 0 0 auto;
+  }
+  .head-row.nav-inline.logo-md-left .nav-desktop-container {
+    flex: 1;
+    padding-left: var(--spacing-5);
+  }
+  .head-row.nav-inline.logo-md-left .search-container {
+    margin-left: 0;
+  }
+  .head-row.nav-inline.logo-md-left:not(.search-icon-md) .search-container {
+    flex: 1;
+    max-width: 400px;
+    margin-right: 0;
+  }
+
   /* Logo center — grid with logo overlaying full row */
   .head-row.logo-md-center {
     display: grid;
@@ -4205,6 +4404,7 @@ input[type=number] {
     grid-row: 1;
     justify-self: center;
     flex: 0 0 auto;
+    margin: 0;
     text-align: center;
   }
   /* Search always on the left */
@@ -4230,7 +4430,74 @@ input[type=number] {
     grid-row: 1;
   }
 
+  /* Nav inline with centered logo */
+  .head-row.nav-inline.logo-md-center {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .head-row.nav-inline.logo-md-center .logo-container {
+    grid-column: 2;
+  }
+  .head-row.nav-inline.logo-md-center .nav-desktop-container {
+    grid-column: 1;
+    grid-row: 1;
+    margin-right: var(--spacing-4);
+  }
+  /* Utilities align to the row's right edge */
+  .head-row.nav-inline.logo-md-center .utilities-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--utility-items-gap, var(--spacing-3));
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .head-row.nav-inline.logo-md-center.search-icon-md .search-container,
+  .head-row.nav-inline.logo-md-center .header-account,
+  .head-row.nav-inline.logo-md-center .utilities-language-desktop,
+  .head-row.nav-inline.logo-md-center .header-cart {
+    flex: 0 0 auto;
+  }
+  .head-row.nav-inline.logo-md-center .search-container {
+    order: 0;
+    min-width: 0;
+    margin: 0 0 0 var(--spacing-4);
+  }
+  .head-row.nav-inline.logo-md-center:not(.search-icon-md) .search-container {
+    flex: 1;
+    max-width: 320px;
+  }
+  .head-row.nav-inline.logo-md-center .nav-desktop-grid-center {
+    justify-content: flex-start;
+  }
+
+  /* Desktop hamburger: reuses the mobile trigger/drawer */
+  .head-row.nav-inline:has(.nav-type-hamburger) .menu-container {
+    display: block;
+  }
+  .head-row.nav-inline .nav-desktop-container.nav-type-hamburger {
+    display: none;
+  }
+  .head-row.nav-inline:has(.nav-type-hamburger).logo-md-left .menu-container {
+    order: -1;
+  }
+  .head-row.nav-inline:has(.nav-type-hamburger).logo-md-left .search-container {
+    margin-left: auto;
+  }
+  .head-row.nav-inline:has(.nav-type-hamburger).logo-md-center .menu-container {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
   /* //Search */
+
+  .head-row.nav-inline .search-btn {
+    padding: 8px;
+  }
+  .head-row.nav-inline .search-input {
+    padding: 8px 35px 8px 8px;
+  }
 
   /* Restore inline form that mobile icon mode hides */
   .head-row.search-icon-mobile .search-floating-container {
@@ -4245,6 +4512,12 @@ input[type=number] {
     display: grid;
     align-items: center;
     grid-auto-flow: column;
+    opacity: 1;
+    transition: var(--transition-fast);
+  }
+  .head-row.search-icon-md .search-trigger.visible {
+    opacity: 0;
+    pointer-events: none;
   }
   /* Icon mode: floating form expands on click */
   .head-row.search-icon-md .search-floating-container {
@@ -4270,12 +4543,26 @@ input[type=number] {
   .head-row.search-icon-md.logo-md-left .search-floating-container { right: 0; }
   .head-row.search-icon-md.logo-md-center .search-floating-container { left: 0; }
 
+  /* Nav-inline: push the row instead of floating over it, so the nav's own
+     min-width:0 + scroll-arrows can shrink it to make room */
+  .head-row.nav-inline.search-icon-md .search-floating-container {
+    position: static;
+    flex: 0 0 auto;
+  }
+  .head-row.nav-inline.search-icon-md .search-trigger.visible {
+    display: none;
+  }
+
   .search-suggestions-text:before {
     display: none;
   }
 
   /* //Utilities */
 
+  /* Hidden on desktop by default */
+  .menu-container {
+    display: none;
+  }
   .header-utility {
     column-gap: 12px;
   }
@@ -4308,9 +4595,14 @@ input[type=number] {
   /* // Nav */
 
   .nav-desktop-container {
+    display: block;
     background-color: var(--header-desktop-nav-background);
     color: var(--header-desktop-nav-foreground);
     fill: var(--header-desktop-nav-foreground);
+  }
+  .head-row.nav-inline .nav-desktop-container {
+    background-color: transparent;
+    border-top: none;
   }
   .nav-desktop-container a,
   .nav-desktop-container button,
@@ -4356,7 +4648,7 @@ input[type=number] {
   .nav-desktop-list::-webkit-scrollbar {
     height: 0;
   }
-  .nav-item {
+  .nav-desktop-container .nav-item {
     display: inline-flex;
     position: initial;
     padding: var(--spacing-2) var(--spacing-3);
@@ -4411,30 +4703,37 @@ input[type=number] {
     width: 100%; 
     overflow-y: auto;
   }
-  
+  .nav-desktop-container,
+  .navigation-bar {
+    --nav-arrow-width: 40px;
+  }
   .nav-desktop-with-scroll {
-    padding: 0 var(--spacing-5);
-    margin: 0;
+    display: flex;
+    padding: 0;
+    margin: 0 var(--nav-arrow-width);
     overflow-x: scroll;
     scrollbar-width: none;
+  }
+  /* Items keep their natural width and stretch to the list's height, so no hover hole opens under shorter items */
+  .nav-desktop-with-scroll > .nav-item {
+    flex: 0 0 auto;
   }
 
   .nav-desktop-list-arrow {
     position: absolute;
     top: 0;
     z-index: 1;
-    width: 40px;
+    width: var(--nav-arrow-width);
     height: 100%;
     cursor: pointer;
     align-items: center;
     justify-content: center;
-    background-color: var(--header-desktop-nav-background, var(--header-background));
   }
   .nav-desktop-list-arrow-left {
-    left: calc(var(--spacing-2) * -1);
+    left: 0;
   }
   .nav-desktop-list-arrow-right {
-    right: calc(var(--spacing-3) * -1);
+    right: 0;
   }
   .nav-desktop-list-arrow.disable {
     cursor: initial; 
@@ -4460,7 +4759,7 @@ input[type=number] {
     justify-content: flex-end;
     gap: var(--spacing-2) var(--nav-item-horizontal-padding, var(--spacing-3));
   }
-  .secondary-menu-item {
+  .nav-desktop-secondary-list .secondary-menu-item {
     display: inline-block;
     font-size: var(--font-small);
     white-space: nowrap;
@@ -4619,7 +4918,8 @@ input[type=number] {
   }
 
   .carousel-section-edge .swiper {
-    margin-right: 0;
+    margin: 0;
+    padding: 0;
   }
 
   .swiper-button-inline {
@@ -4879,6 +5179,9 @@ input[type=number] {
     position: relative;
     width: 100%;
     height: auto;
+  }
+  .banners-slider-wrapper .swiper-container:not(.swiper-container-initialized) .swiper-slide {
+    width: calc((100% - (var(--cols-md) - 1) * var(--grid-gap)) / var(--cols-md));
   }
 
 

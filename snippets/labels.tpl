@@ -16,7 +16,7 @@
 
 {% set shipping_best_discount = cart.free_shipping.min_price_free_shipping %}
 {% set product_price_above_free_shipping_minimum = shipping_best_discount and (product.price >= shipping_best_discount.min_price_raw) %}
-{% set free_shipping_combines_with_discounts = shipping_best_discount.combines_with_other_discounts %}
+{% set free_shipping_combines_with_discounts = not shipping_best_discount or shipping_best_discount.combines_with_other_discounts %}
 {% set can_show_config_free_shipping = free_shipping_combines_with_discounts or not product.promotional_price_percentage %}
 {% set show_free_shipping_label = product.free_shipping or (product_price_above_free_shipping_minimum and can_show_config_free_shipping) %}
 {# Promotions labels visibility #}
@@ -63,7 +63,7 @@
 			and not free_shipping_and_no_stock_only
 			and not without_offer
 		%}
-			<div class="js-offer-label-private label {{ labels_classes.offer }}" data-store="product-item-offer-label" data-promotion-type="price-discounts" {% if not product.compare_at_price or not product.display_price %}style="display:none;"{% endif %}>
+			<div class="js-offer-label-private label {{ labels_classes.offer }}" data-store="product-item-offer-label" data-promotion-type="price-discounts" {% if not product.compare_at_price or not product.display_price %}data-nosnippet style="display:none;"{% endif %}>
 				{% set custom_label = product.getPriceDiscountCustomLabel %}
 				{% set has_custom_promotion_label = custom_label and custom_label | trim %}
 
@@ -107,7 +107,7 @@
 			and not promotion_and_offer_only 
 			and not product.is_non_shippable
 		%}
-			<div class="js-shipping-label-private {% if not product.free_shipping %}js-free-shipping-minimum-label{% endif %} label {{ labels_classes.shipping }}" data-store="product-item-label-shipping" data-promotion-type="free-shipping" {% if not show_free_shipping_label %} style="display: none;"{% endif %}>
+			<div class="js-shipping-label-private {% if shipping_best_discount and not product.free_shipping %}js-free-shipping-minimum-label{% endif %} label {{ labels_classes.shipping }}" data-store="product-item-label-shipping" data-promotion-type="free-shipping" {% if not show_free_shipping_label %}data-nosnippet style="display: none;"{% endif %}>
 				<svg class="label-icon icon-inline {{ labels_classes.shipping_icon }}"><use xlink:href="#truck"/></svg>
 				{% if shipping_icon %}
 					<span class="label-shipping-text {{ labels_classes.shipping_text }}">

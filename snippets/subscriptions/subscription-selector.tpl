@@ -9,43 +9,52 @@
 	combines_with_price_discounts,
 	product_has_price_discount
 ) %}
-	<div class="radio-button-text d-grid grid-1-auto">
-		<span class="purchase-option-info-container">
-			<span class="purchase-option-name">
-				{{ option_name | t }}
-			</span>
-			{% if is_subscription and subscription_options|length > 0 %}
-
-				<span class="js-subscription-main-option-discount-private purchase-option-discount label label-primary label-small" data-subscription-discount="{{ max_subscription_discount }}" {% if not max_subscription_discount %}style="display:none;"{% endif %}>
-					{% if combines_with_price_discounts and product_has_price_discount %}+{% endif %}<span class="js-subscription-main-option-discount-value-private purchase-option-discount-value">{{ max_subscription_discount }}</span>{{ 'subscriptions.discount_wording_off' | t }}
+	{% set prepaid_period_months = max_discount_option.getPrepaidPeriodMonths() %}
+	{% set is_prepaid = is_subscription and prepaid_period_months is not null %}
+	<div class="radio-button-text purchase-option-layout">
+		<div class="purchase-option-info-container">
+			<div class="purchase-option-heading">
+				<span class="purchase-option-name">
+					{{ option_name | t }}
 				</span>
+				{% if is_subscription and subscription_options|length > 0 %}
 
-				{% if subscription_options|length == 1 %}
-
-					<div class="js-subscription-frequencies-private subscription-option-single" style="display:none;">
-						{{ ('subscriptions.frequency' | t) | replace('{1}', (subscription_options|first).getFrequencyParam()) }}
-					</div>
+					<span class="js-subscription-main-option-discount-private purchase-option-discount label label-primary label-small" data-subscription-discount="{{ max_subscription_discount }}" {% if not max_subscription_discount %}style="display:none;"{% endif %}>
+						{% if not is_prepaid and combines_with_price_discounts and product_has_price_discount %}+{% endif %}<span class="js-subscription-main-option-discount-value-private purchase-option-discount-value">{{ max_subscription_discount }}</span>{{ 'subscriptions.discount_wording_off' | t }}
+					</span>
 
 				{% endif %}
+			</div>
+			{% if is_subscription and subscription_options|length == 1 %}
+				<div class="js-subscription-frequencies-private subscription-option-single" style="display:none;">
+					{% if is_prepaid %}
+						{{ ('subscriptions.prepaid_period_' ~ prepaid_period_months) | t }}
+						<span class="subscription-option-frequency-info">{{ 'subscriptions.prepaid_delivery_subtitle' | t }}</span>
+					{% else %}
+						{{ ('subscriptions.frequency' | t) | replace('{1}', (subscription_options|first).getFrequencyParam()) }}
+					{% endif %}
+				</div>
+			{% elseif is_subscription and subscription_options|length > 1 %}
+				{% include 'snippets/subscriptions/subscription-options.tpl' with {
+					product: product,
+					subscription_options: subscription_options,
+					max_discount_option: max_discount_option,
+					combines_with_price_discounts: combines_with_price_discounts,
+					product_has_price_discount: product_has_price_discount,
+					product_original_price: product_original_price,
+				} %}
 			{% endif %}
-		</span>
+		</div>
 
 		<span class="{% if is_subscription %}js-subscription-main-option-price-private{% else %}js-price-display{% endif %} purchase-option-price" data-product-price="{{ price }}">
-			{{ price | money }}
+			{% if is_prepaid %}
+				<span class="js-subscription-price-number-private">{{ price | money }}</span>
+				<span class="purchase-option-price-info">{{ 'subscriptions.prepaid_per_delivery_suffix' | t }}</span>
+			{% else %}
+				{{ price | money }}
+			{% endif %}
 		</span>
 	</div>
-
-	{% if is_subscription and subscription_options|length > 1 %}
-
-		{% include 'snippets/subscriptions/subscription-options.tpl' with {
-			product: product,
-			subscription_options: subscription_options,
-			max_discount_option: max_discount_option,
-			combines_with_price_discounts: combines_with_price_discounts,
-			product_has_price_discount: product_has_price_discount,
-			product_original_price: product_original_price,
-		} %}
-	{% endif %}
 
 	{# Hidden inputs with subscription frequency data #}
 	<input type="hidden" name="subscription_frequency_option_id" value="{{ max_discount_option.getId() }}" />
@@ -61,13 +70,17 @@
 	{% set max_discount_option = subscription_data.getMaxDiscountSubscriptionOption() %}
 	{% set max_subscription_discount = subscription_data.getMaxDiscountAvailableForSubscription() %}
 	{% set is_subscription_only = product.isSubscriptionOnly() and allow_subscription_only %}
+	{% set is_prepaid = max_discount_option.getPrepaidPeriodMonths() is not null %}
 
 	{# Subscription price calculation with combined discounts support #}
 	{% set product_original_price = product.compare_at_price ? product.compare_at_price : product.price %}
 	{% set combines_with_price_discounts = subscription_data.combinesWithPriceDiscounts() %}
 	{% set product_has_price_discount = product.compare_at_price and product.compare_at_price > product.price %}
 
-	{% if combines_with_price_discounts and product_has_price_discount %}
+	{% if is_prepaid %}
+		{% set subscription_main_price = max_discount_option.getPricePerDelivery() %}
+		{% set max_subscription_discount = max_discount_option.getDisplayedDiscount(product_original_price) %}
+	{% elseif combines_with_price_discounts and product_has_price_discount %}
 		{# CASE: Combined discounts - apply BOTH discounts on the base price #}
 		{% set product_discount_percentage = ((product.compare_at_price - product.price) / product.compare_at_price) * 100 %}
 		{% set product_discount_amount = product_original_price * (product_discount_percentage / 100) %}
@@ -85,6 +98,7 @@
 		data-subscription-default-frequency-type="{{ max_discount_option.getFrequencyType() }}"
 		data-subscription-default-frequency="{{ max_discount_option.getFrequencyParam() }}"
 		data-subscription-default-discount="{{ max_subscription_discount }}"
+		{% if is_prepaid %}data-subscription-default-price-per-delivery="{{ subscription_main_price }}"{% endif %}
 		data-combines-with-free-shipping="{{ subscription_data.combinesWithFreeShipping() ? 'true' : 'false' }}"
 		data-combines-with-price-discounts="{{ subscription_data.combinesWithPriceDiscounts() ? 'true' : 'false' }}"
 		data-combines-with-quantity-discounts="{{ subscription_data.combinesWithQuantityDiscounts() ? 'true' : 'false' }}"

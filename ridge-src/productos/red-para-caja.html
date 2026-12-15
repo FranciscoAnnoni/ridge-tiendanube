@@ -279,6 +279,26 @@
   @media(min-width:760px){.rdg .dets{grid-template-columns:repeat(4,1fr)}}
   /* Oculta el bloque de reseñas viejo que arma la plantilla de la tienda */
   .rv-section,.rv-rating{display:none!important}
+
+  #rdgGal{display:none}
+  @media(min-width:768px){
+    #rdgGal{display:block;margin-bottom:16px;width:100%;flex:0 0 100%}
+    .rdg-gal-on .product-images-slider,.rdg-gal-on .js-product-slider-pagination{display:none!important}
+  }
+  #rdgGal .gm{position:relative;aspect-ratio:1/1;background:#fff;border-radius:12px;overflow:hidden;cursor:zoom-in}
+  #rdgGal .gm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+  #rdgGal .gm img.on{opacity:1}
+  #rdgGal .ga{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(11,16,22,.85);color:#e9a23b;font-size:24px;line-height:1;cursor:pointer;z-index:4;opacity:0;transition:opacity .2s,background .2s;display:grid;place-items:center}
+  #rdgGal .gm:hover .ga{opacity:1}
+  #rdgGal .ga:hover{background:#e9a23b;color:#0b1016}
+  #rdgGal .ga.l{left:12px}#rdgGal .ga.r{right:12px}
+  #rdgGal .gc{position:absolute;top:12px;right:12px;z-index:4;background:rgba(11,16,22,.8);color:#fff;font:600 12px 'Barlow',sans-serif;padding:3px 9px;border-radius:20px}
+  #rdgGal .gt{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  #rdgGal .gt::-webkit-scrollbar{display:none}
+  #rdgGal .gt button{flex:0 0 76px;height:76px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#fff;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s}
+  #rdgGal .gt button:hover{opacity:.9}
+  #rdgGal .gt button.on{border-color:#e9a23b;opacity:1}
+  #rdgGal .gt img{width:100%;height:100%;object-fit:cover;display:block}
   .rdg .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
   .rdg .rv.on{opacity:1;transform:none}
   @media(min-width:760px){
@@ -696,6 +716,43 @@
     ['mouseleave','touchend'].forEach(function(ev){ track.addEventListener(ev, function(){ paused = false; restart(); }, {passive:true}); });
     window.addEventListener('resize', renderDots);
     renderDots(); restart();
+  })();
+
+
+  // ===== Galería en compu: carrusel con miniaturas abajo (en celu queda la nativa) =====
+  (function(){
+    var wrap = document.querySelector('.js-product-images');
+    if (!wrap || document.getElementById('rdgGal')) return;
+    var links = Array.prototype.slice.call(wrap.querySelectorAll('.js-product-slide-link'));
+    var urls = links.map(function(a){
+      var im = a.querySelector('img');
+      return a.getAttribute('href') || (im && (im.currentSrc || im.src));
+    }).filter(Boolean);
+    if (urls.length < 1) return;
+    var thumb = function(u){ return u.replace(/-\d+-\d+\.(webp|jpg|jpeg|png)/, '-480-0.$1'); };
+    var g = document.createElement('div');
+    g.id = 'rdgGal';
+    g.innerHTML = '<div class="gm">'+ urls.map(function(u,i){ return '<img src="'+u+'" alt="Red para caja RIDGE foto '+(i+1)+'"'+(i===0?' class="on"':' loading="lazy"')+'>'; }).join('') +
+      (urls.length > 1 ? '<button type="button" class="ga l" aria-label="Anterior">‹</button><button type="button" class="ga r" aria-label="Siguiente">›</button><span class="gc">1 / '+urls.length+'</span>' : '') +
+      '<span class="rdg-badge l"><b>2,1 m</b>extensible</span><span class="rdg-badge r"><b>8</b>mosquetones</span></div>'+
+      (urls.length > 1 ? '<div class="gt">'+ urls.map(function(u,i){ return '<button type="button"'+(i===0?' class="on"':'')+' aria-label="Foto '+(i+1)+'"><img src="'+thumb(u)+'" alt="" onerror="this.src=\''+u+'\'"></button>'; }).join('') +'</div>' : '');
+    wrap.insertBefore(g, wrap.firstChild);
+    wrap.classList.add('rdg-gal-on');
+    var cur = 0, mains = g.querySelectorAll('.gm img'), ths = g.querySelectorAll('.gt button'), cnt = g.querySelector('.gc');
+    var show = function(i){
+      cur = (i + urls.length) % urls.length;
+      Array.prototype.forEach.call(mains, function(m,k){ m.classList.toggle('on', k === cur); });
+      Array.prototype.forEach.call(ths, function(t,k){ t.classList.toggle('on', k === cur); });
+      if (ths[cur]) ths[cur].scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
+      if (cnt) cnt.textContent = (cur+1)+' / '+urls.length;
+    };
+    Array.prototype.forEach.call(ths, function(t,k){ t.addEventListener('click', function(){ show(k); }); });
+    var gl = g.querySelector('.ga.l'), gr = g.querySelector('.ga.r');
+    if (gl) gl.addEventListener('click', function(e){ e.stopPropagation(); show(cur-1); });
+    if (gr) gr.addEventListener('click', function(e){ e.stopPropagation(); show(cur+1); });
+    // Click en la foto: abre el zoom nativo de la tienda
+    g.querySelector('.gm').addEventListener('click', function(){ if (links[cur]) links[cur].click(); });
+    g.addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft') show(cur-1); if (e.key === 'ArrowRight') show(cur+1); });
   })();
 
   // Videos de Instagram: primera sección de la landing

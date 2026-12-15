@@ -85,7 +85,7 @@
 							{{ product.price | money }}
 						{% endif %}
 					</span>
-					<span class="js-offer-label product-offer-label" {% if not product.compare_at_price %}style="display:none;"{% endif %}>
+					<span class="js-offer-label product-offer-label" {% if not product.compare_at_price %}data-nosnippet style="display:none;"{% endif %}>
 						<span class="js-offer-percentage">{{ discount_rate_percentage | round }}</span>% {{ 'payments.off_label' | t }}
 					</span>
 					{{ component('promotional-price-details', {
@@ -159,9 +159,16 @@
 		{% set hideDiscountContainer = not (hasDiscount and product.showMaxPaymentDiscount) %}
 		{% set hideDiscountDisclaimer = not product.showMaxPaymentDiscountNotCombinableDisclaimer %}
 
-		<div class="js-product-discount-container product-payment-discount" {% if hideDiscountContainer %}style="display: none;"{% endif %}>
+		<div class="js-product-discount-container product-payment-discount" {% if hideDiscountContainer %}data-nosnippet style="display: none;"{% endif %}>
 			<span class="text-accent">{{ product.maxPaymentDiscount.value }}% {{ 'product.discount_off' | t }}</span> {{ 'product.paying_with' | t }} {{ product.maxPaymentDiscount.paymentProviderName }}
-			<div class="js-product-discount-disclaimer product-payment-discount-disclaimer" {% if hideDiscountDisclaimer %}style="display: none;"{% endif %}>
+			{% set max_installments = product.maxPaymentDiscount.maxInstallments %}
+			<span
+				class="js-payment-discount-installments"
+				data-text-singular="{{ 'product.in_installments_singular' | t('{1}') }}"
+				data-text-plural="{{ 'product.in_installments_plural' | t('{1}') }}"
+				{% if not max_installments %}data-nosnippet style="display: none;"{% endif %}
+			>{{ (max_installments == 1 ? 'product.in_installments_singular' : 'product.in_installments_plural') | t(max_installments) }}</span>
+			<div class="js-product-discount-disclaimer product-payment-discount-disclaimer" {% if hideDiscountDisclaimer %}data-nosnippet style="display: none;"{% endif %}>
                 {{ product.showMaxPaymentDiscountCombinesWithSomeDiscounts
                     ? 'product.not_combinable_some' | t
                     : 'product.not_combinable' | t }}
@@ -199,7 +206,7 @@
 		{% set has_product_free_shipping = product.free_shipping %}
 
 		{% if not product.is_non_shippable and show_product_quantity %}
-			<div class="js-free-shipping-minimum-message free-shipping-message product-free-shipping" {% if not (has_shipping_best_discount or has_product_free_shipping) %}style="display: none;"{% endif %}>
+			<div class="js-free-shipping-minimum-message free-shipping-message product-free-shipping" {% if not (has_shipping_best_discount or has_product_free_shipping) %}data-nosnippet style="display: none;"{% endif %}>
 				<div class="product-free-shipping-inner">
 					<span class="product-free-shipping-icon">
 						<svg class="free-shipping-icon icon-inline"><use xlink:href="#truck"/></svg>
@@ -214,7 +221,8 @@
 						{% endif %}
 						<span class="text-accent">{{ shipping_discount_label }}</span>
 						{% set has_min_price_threshold = shipping_best_discount.min_price_raw > 0 %}
-						<span {% if not has_product_free_shipping %}class="js-shipping-minimum-label"{% endif %} {% if has_product_free_shipping or cart.free_shipping.cart_has_free_shipping or not has_min_price_threshold %}style="display: none;"{% endif %}>
+						{% set hide_shipping_minimum_label = has_product_free_shipping or cart.free_shipping.cart_has_free_shipping or not has_min_price_threshold %}
+						<span {% if not has_product_free_shipping %}class="js-shipping-minimum-label"{% endif %} {% if hide_shipping_minimum_label %}data-nosnippet style="display: none;"{% endif %}>
 							{{ 'product.free_shipping_exceeding' | t }} <span class="js-ship-free-min-price">{{ shipping_best_discount.min_price }}</span>
 						</span>
 						{% if not has_product_free_shipping %}

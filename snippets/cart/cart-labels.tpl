@@ -46,6 +46,15 @@
         </div>
     {% endif %}
 
+    {% if item.preparation_days > 0 %}
+        {% set preparation_unit = item.preparation_saturday and item.preparation_sunday ? 'calendar' : (item.preparation_saturday or item.preparation_sunday ? 'days' : 'business') %}
+        {% set preparation_count = item.preparation_days == 1 ? 'singular' : 'plural' %}
+        {% set preparation_duration = ('shipping.preparation_' ~ preparation_unit ~ '_' ~ preparation_count) | t(item.preparation_days) %}
+        <div class="font-smallest opacity-80 mt-1 mb-1" data-component="line-item.preparation-label" data-store="cart-item-preparation-label">
+            {{ 'cart.preparation_label' | t(preparation_duration) }}
+        </div>
+    {% endif %}
+
     {% if item.is_subscription_item and item.subscription_frequency_value %}
         <div class="cart-item-subscription-frequency" data-component="line-item.subscription-frequency">
             {{ 'our_components.subscriptions.cart_frequency' | tt({'frequency': item.subscription_frequency_value}) }}

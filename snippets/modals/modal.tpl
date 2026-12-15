@@ -35,7 +35,7 @@
 						<span class="modal-title {{ modal_classes.title }}">{{ title }}</span>
 					{% endif %}
 				{% endif %}
-				<button class="js-modal-close-private {{ modal_close_all_classes }} modal-close {{ modal_classes.close_button }}" data-target="#{{ modal_id }}" data-modal-url="{{ modal_id }}">
+				<button class="js-modal-close-private {{ modal_close_all_classes }} modal-close {{ modal_classes.close_button }}" data-target="#{{ modal_id }}" data-modal-url="{{ modal_id }}" {% if close_data_component %}data-component="{{ close_data_component }}"{% endif %}>
 					<svg class="modal-close-icon {{ modal_classes.close_icon }}"><use xlink:href="#times"/></svg>
 				</button>
 			</div>
@@ -52,5 +52,5 @@
 	{% endif %}
 </div>
 {% if overlay %}
-	<div class="js-modal-close-private js-modal-overlay-private modal-overlay {{ modal_classes.overlay }}" data-overlay-id="#{{ modal_id }}" data-target="#{{ modal_id }}" data-modal-url="{{ modal_id }}" style="display: none;"></div>
+	<div class="js-modal-close-private {{ modal_close_all_classes }} js-modal-overlay-private modal-overlay {{ modal_classes.overlay }}" data-overlay-id="#{{ modal_id }}" data-target="#{{ modal_id }}" data-modal-url="{{ modal_id }}" style="display: none;"></div>
 {% endif %}

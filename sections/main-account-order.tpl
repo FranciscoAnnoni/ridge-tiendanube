@@ -19,6 +19,11 @@
     {% if is_subscription %}
       {% include 'snippets/subscriptions/subscription-detail.tpl' %}
     {% else %}
+
+      {{ component('nubesdk-slot', { type: "before_account_content" }) }}
+
+      {{ component('nubesdk-slot', { type: "before_account_order_detail" }) }}
+
     {% if cancel_error == 'in_review' %}
       <div class="alert alert-info">
         <p class="font-weight-bold">{{ 'order.cancel_review_title' | t }}</p>
@@ -86,6 +91,9 @@
         {% include 'snippets/modals/cancel-order-modal.tpl' with { order: order, cancellation_type: order.cancellation_type } %}
       </div>
       <div class="order-detail-items-container">
+
+        {{ component('nubesdk-slot', { type: "before_account_order_items" }) }}
+
         <div class="order-items-header bottom-line d-none d-md-grid">
           <div>{{ 'order.product' | t }}</div>
           <div class="order-items-header-center">{{ 'general.price' | t }}</div>
@@ -115,6 +123,9 @@
             </div>
           {% endfor %}
         </div>
+
+        {{ component('nubesdk-slot', { type: "after_account_order_items" }) }}
+
         {% set totals_text_classes = 'order-totals-line' %}
         <div class="order-totals-container">
           {% if order.show_shipping_price %}
@@ -156,6 +167,11 @@
         </div>
       </div>
     </div>
+
+      {{ component('nubesdk-slot', { type: "after_account_order_detail" }) }}
+
+      {{ component('nubesdk-slot', { type: "after_account_content" }) }}
+
     {% endif %}
   {% if page_width %}
     </div>

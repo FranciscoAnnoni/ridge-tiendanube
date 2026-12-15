@@ -2,6 +2,7 @@
   Subscription Address Section
   Form page for updating a subscription's shipping address.
 #}
+
 {# Layout settings #}
 {% set page_width = section.settings.section_width | default('page') == 'page' %}
 {% set vertical_padding = section.settings.vertical_padding | default(0) %}

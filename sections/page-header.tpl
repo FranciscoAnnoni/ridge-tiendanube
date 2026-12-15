@@ -12,6 +12,10 @@
 {% set text_color = section.settings.text_color %}
 
 
+{% if template == 'account/order' %}
+  {{ component('nubesdk-slot', { type: "before_account_order_header" }) }}
+{% endif %}
+
 <div
   class="page-header"
   data-store="page-title"
@@ -98,6 +102,10 @@
     </div>
   {% endif %}
 </div>
+
+{% if template == 'account/order' %}
+  {{ component('nubesdk-slot', { type: "after_account_order_header" }) }}
+{% endif %}
 
 
 {% schema %}

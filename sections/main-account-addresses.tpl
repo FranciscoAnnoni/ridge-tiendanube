@@ -15,6 +15,9 @@
   {% if page_width %}
     <div class="container">
   {% endif %}
+
+    {{ component('nubesdk-slot', { type: "before_account_content" }) }}
+
     <div class="account-page-content account-page-sidebar-wide">
       {% for address in customer.addresses %}
         {% if loop.first %}
@@ -44,6 +47,9 @@
         {% endif %}
       {% endfor %}
     </div>
+
+    {{ component('nubesdk-slot', { type: "after_account_content" }) }}
+
   {% if page_width %}
     </div>
   {% endif %}

@@ -31,8 +31,14 @@
         {% endif %}
 
         {# Payment Method Discount #}
-        <div class="js-payment-method-discount payments-method-discount" style="{{discountStyle}}">
-            <span><strong>{{ paymentMethod.discount }}% {{ 'payments.off_discount' | t }}</strong> {{ 'payments.paying_with' | t }} {{ paymentMethod.name }}</span>
+        {% set method_discount = payment_methods_config[method].payment_method_discounts[paymentMethod.id] ?? null %}
+        {% set max_installments = method_discount ? method_discount.max_installments : null %}
+        <div class="js-payment-method-discount payments-method-discount" {% if discountStyle %}data-nosnippet{% endif %} style="{{discountStyle}}">
+            <span><strong>{{ paymentMethod.discount }}% {{ 'payments.off_discount' | t }}</strong> {{ 'payments.paying_with' | t }} {{ paymentMethod.name }}
+                {% if max_installments and paymentMethod.id == 'credit_card' %}
+                    <span class="js-payment-discount-installments">{{ (max_installments == 1 ? 'product.in_installments_singular' : 'product.in_installments_plural') | t(max_installments) }}</span>
+                {% endif %}
+            </span>
         </div>
 
         {# Payment Method Total #}
@@ -55,12 +61,12 @@
             {% endif %}
         </div>
 
-        <div class="js-discount-explanation payments-explanation" style="{{discountStyle}}">{{ 'payments.discount_explanation' | t }}</div>
+        <div class="js-discount-explanation payments-explanation" {% if discountStyle %}data-nosnippet{% endif %} style="{{discountStyle}}">{{ 'payments.discount_explanation' | t }}</div>
 
         {% set showDisclaimer = showDiscount and product.showDiscountNotCombinableDisclaimer(paymentMethod) %}
         {% set discountDisclaimerStyle = (not showDisclaimer or not discounts_conditional_visibility) ? 'display: none'  %}
 
-        <div class="js-discount-disclaimer payments-disclaimer" style="{{ discountDisclaimerStyle }}">
+        <div class="js-discount-disclaimer payments-disclaimer" {% if discountDisclaimerStyle %}data-nosnippet{% endif %} style="{{ discountDisclaimerStyle }}">
             {{ ( product.showCombinesWithSomeDiscountsDisclaimer(paymentMethod)
                 ? 'payments.not_combinable_with_some'
                 : 'payments.non_combinable_discount')

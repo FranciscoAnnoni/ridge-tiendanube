@@ -15,6 +15,9 @@
   {% if page_width %}
     <div class="container">
   {% endif %}
+
+    {{ component('nubesdk-slot', { type: "before_account_content" }) }}
+
     <div class="account-form-container">
       {% embed "snippets/forms/form.tpl" with{form_id: 'info-form', submit_custom_class: 'btn-block', submit_text: 'account.save_changes' | t } %}
         {% block form_body %}
@@ -42,6 +45,9 @@
       {% endembed %}
       <p class="account-form-help">{{ 'account.change_password' | t | a_tag(store.customer_reset_password_url, '', 'btn-link') }}</p>
     </div>
+
+    {{ component('nubesdk-slot', { type: "after_account_content" }) }}
+
   {% if page_width %}
     </div>
   {% endif %}

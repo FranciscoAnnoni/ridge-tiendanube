@@ -13,7 +13,7 @@
 					{% if variation.options | length > 1 %}
 						<div class="product-item-colors">
 							{% for option in variation.options | take(3) if option.custom_data %}
-								<span title="{{ option.name }}" data-option="{{ option.id }}" data-variation-id="{{ variation.id }}" class="js-product-item-colors-bullet product-item-colors-bullet js-variation-option js-color-variant" style="background: {{ option.custom_data }}"></span>
+								<span title="{{ option.name }}" data-option="{{ option.id }}" data-variation-id="{{ variation.id }}" class="js-product-item-colors-bullet product-item-colors-bullet js-variation-option js-color-variant" style="background: {{ option.custom_data }}" data-component="product-list-item.variant"></span>
 							{% endfor %}
 
 							{% for option in variation.options %}

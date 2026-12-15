@@ -2,6 +2,7 @@
   Subscription Summary
   Brief subscription information shown within an order detail view.
 #}
+
 <div data-store="account-subscription-summary" data-component="account-subscription-summary">
 	<div class="order-detail-line">
 		<strong>{{ 'subscriptions.customer_subscriptions.subscription' | t }}</strong>

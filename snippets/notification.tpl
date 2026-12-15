@@ -26,9 +26,32 @@
 	</div>
 {% endif %}
 
-{# Add to cart notification #}
+{# Add to cart notification for 1 + N products added at once: stacked images, message, total and savings #}
 
-{% if type == 'add_to_cart' %}
+{% if type == 'add_to_cart' and multiple_items %}
+	<div class="js-notification-multiple notification-cart-container notification-hidden" style="display: none;" data-component="cross-sell-widget.notification">
+		<div class="notification">
+			<button class="js-notification-multiple-close notification-close" data-component="cross-sell-widget.notification.close">
+				<svg class="notification-close-icon icon-inline"><use xlink:href="#times"/></svg>
+			</button>
+			<div class="notification-cart-item d-grid grid-auto-1" data-store="buy-together-notification-item">
+				<div class="js-notification-multiple-stack notification-cart-stack">
+					{% for i in 1..4 %}
+						<div class="js-notification-multiple-stack-item notification-cart-stack-item notification-cart-image-container">
+							<img class="js-notification-multiple-stack-image notification-cart-image img-absolute-centered-vertically" alt="" style="display: none;" />
+						</div>
+					{% endfor %}
+					<span class="js-notification-multiple-stack-overflow notification-cart-stack-overflow" style="display: none;"></span>
+				</div>
+				<div class="notification-info-container notification-multiple-info">
+					<span class="js-notification-multiple-message notification-multiple-message" data-component="cross-sell-widget.notification.message"></span>
+					<span class="js-notification-multiple-total" data-component="cross-sell-widget.notification.total"></span>
+					<span class="js-notification-multiple-savings notification-multiple-savings" data-component="cross-sell-widget.notification.savings"></span>
+				</div>
+			</div>
+		</div>
+	</div>
+{% elseif type == 'add_to_cart' %}
 	{% set cart_item_classes = 'd-grid grid-auto-1' %}
 	{% set cart_image_container_classes = 'mr-3' %}
 	{% set cart_image_classes = 'img-absolute-centered-vertically' %}
