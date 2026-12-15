@@ -5,6 +5,26 @@
 (function () {
   if (Date.now() > new Date("{{HASTA}}T23:59:59-03:00").getTime()) return;
   document.documentElement.classList.add("xmas");
+  // Botones de compra: "Agregar" + regalo. La landing de Red para caja los dibuja
+  // tarde y ridge.js cambia el texto del nativo, así que se repasa unos segundos.
+  function gifts() {
+    document.querySelectorAll(".ridge-feat__btn, #rdgBuy .cta, #rdgSticky button, .rdg .btn:not(.ghost)").forEach(function (b) {
+      if (b.querySelector(".x-gift")) return;
+      var arrow = b.querySelector(".ridge-cta__arrow");
+      if (arrow) arrow.remove();
+      if (!b.querySelector(".ridge-feat__label") && /agregar/i.test(b.textContent)) b.textContent = "Agregar";
+      var g = document.createElement("i"); g.className = "x-gift"; g.setAttribute("aria-hidden", "true");
+      b.appendChild(g);
+    });
+    document.querySelectorAll('input.js-addtocart[type="submit"]').forEach(function (i) {
+      if (/agregar al carrito/i.test(i.value)) i.value = "Agregar";
+    });
+    document.querySelectorAll(".js-addtocart-text, .js-addtocart-text .btn").forEach(function (e) {
+      if (!e.children.length && /^\s*agregar al carrito\s*$/i.test(e.textContent)) e.textContent = "Agregar";
+    });
+  }
+  var n = 0, t = setInterval(function () { gifts(); if (++n > 20) clearInterval(t); }, 300);
+  document.addEventListener("DOMContentLoaded", gifts);
   var bar = document.querySelector("#ridge-header .rh__bar");
   if (!bar || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var snow = document.createElement("div");
