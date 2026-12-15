@@ -71,6 +71,10 @@ for (const file of pages) {
     const s = h.lastIndexOf("<", f);
     h = h.slice(0, s) + catBlock + h.slice(s);
   }
+  // Navidad: simula el 5% (navidad-precio.mjs) en la copia, sin tocar la tienda.
+  if (headerBlock.includes("x-promo")) {
+    h = h.replaceAll("80.999", "76.949").replaceAll("89.999", "85.499").replaceAll("89999", "85499").replaceAll("8999900", "8549900");
+  }
   fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });
   fs.writeFileSync(path.join(out, rel), h);
 }

@@ -35,6 +35,10 @@ export const FEATURED_PRODUCT_ID = 369263124; // Red para caja
 // coincidir con la promoción de envío gratis del panel de Tiendanube
 // (Marketing → Promociones): la barra solo informa, quien cobra es Tiendanube.
 export const FREE_SHIPPING_FROM = 130000;
+// Navidad: luces en el menú, bordes en las fotos, botón de compra rojo y la
+// franja del 5% (navidad.css + navidad.html). Se apaga solo pasada esta fecha;
+// null = sin Navidad. El descuento en sí lo cobra Tiendanube: ridge-src/navidad-precio.mjs.
+export const NAVIDAD_HASTA = "2026-12-25";
 export const FREE_SHIPPING_ZONE = ""; // vacío = todo el país; si no, " en <zona>"
 // Favicon e imagen para compartir, subidos con ridge-src/brand/upload.mjs.
 const BRAND = readJson("ridge-src/brand/urls.json");
@@ -129,6 +133,15 @@ hdr.blocks.navigation.settings.nav_uppercase = false;
 hdr.blocks.navigation.settings.nav_alignment_desktop = "left";
 hdr.blocks.utilities.settings.cart_icon = "cart";
 hdr.blocks.utilities.settings.icon_size = 22;
+function headerCode() {
+  let html = src("header.html").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim());
+  let css = src("header.css");
+  if (NAVIDAD_HASTA) {
+    css += src("navidad.css");
+    html = html.replace("</header>", "</header>" + src("navidad.html").replace(/<!--[\s\S]*?-->\s*/, "").replaceAll("{{HASTA}}", NAVIDAD_HASTA).trim());
+  }
+  return `<style>${minCss(css)}</style>` + html;
+}
 // Header propio (copia del prototipo): primero en el grupo del header.
 header.sections.ridge_header = {
   type: "custom",
@@ -136,7 +149,7 @@ header.sections.ridge_header = {
   blocks: {
     code: {
       type: "code",
-      settings: { code: `<style>${minCss(src("header.css"))}</style>` + src("header.html").replace("{{LOGO}}", LOGO).replace("{{MARK}}", src("mark.svg").trim()), width: "fill" },
+      settings: { code: headerCode(), width: "fill" },
     },
   },
   block_order: ["code"],

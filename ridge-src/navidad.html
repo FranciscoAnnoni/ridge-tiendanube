@@ -1,0 +1,19 @@
+<!-- Navidad: franja de la promo + nieve en la barra. build.mjs lo mete en el
+     header, justo después de </header>. Se apaga solo después de {{HASTA}}. -->
+<div class="x-promo" role="note">🎄 <span>Navidad en Ridge: <b>5% OFF extra</b> en toda la tienda<em> · hasta el 25/12</em></span></div>
+<script>
+(function () {
+  if (Date.now() > new Date("{{HASTA}}T23:59:59-03:00").getTime()) return;
+  document.documentElement.classList.add("xmas");
+  var bar = document.querySelector("#ridge-header .rh__bar");
+  if (!bar || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var snow = document.createElement("div");
+  snow.className = "x-snow"; snow.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < 28; i++) {
+    var f = document.createElement("i"), s = 2 + Math.random() * 3;
+    f.style.cssText = "left:" + (Math.random() * 100) + "%;width:" + s + "px;height:" + s + "px;--dx:" + (Math.random() * 30 - 15) + "px;animation-duration:" + (4 + Math.random() * 5) + "s;animation-delay:-" + (Math.random() * 9) + "s";
+    snow.appendChild(f);
+  }
+  bar.appendChild(snow);
+})();
+</script>

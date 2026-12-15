@@ -1,0 +1,153 @@
+/* Navidad 2026. Va en el bloque de código del header (no cuenta para los 15.000
+   del CSS global). Todo cuelga de html.xmas, que pone navidad.html solo hasta
+   NAVIDAD_HASTA (build.mjs): pasada la fecha el sitio vuelve solo a la normalidad.
+   Rojo #D7263D, verde #1F8A4C, dorado = el naranja de marca. */
+:root { --x-red: #d7263d; --x-green: #1f8a4c; --x-gold: #e9a23b; --x-snow: #f4f7fb; }
+
+/* ---------- menú: guirnalda de luces debajo de la barra ---------- */
+.xmas .rh__bar { position: relative; }
+.xmas .rh__bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 14px; pointer-events: none;
+  /* cable + lamparitas en 4 colores, que titilan en dos tandas */
+  background:
+    radial-gradient(circle 4px at 12px 9px, var(--x-red) 98%, transparent) 0 0 / 96px 14px repeat-x,
+    radial-gradient(circle 4px at 36px 9px, var(--x-gold) 98%, transparent) 0 0 / 96px 14px repeat-x,
+    radial-gradient(circle 4px at 60px 9px, var(--x-green) 98%, transparent) 0 0 / 96px 14px repeat-x,
+    radial-gradient(circle 4px at 84px 9px, #3a8dde 98%, transparent) 0 0 / 96px 14px repeat-x,
+    linear-gradient(#2b3a2f, #2b3a2f) 0 3px / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 3px rgba(255, 210, 120, 0.55));
+  animation: x-twinkle 1.6s steps(2, jump-none) infinite;
+}
+.xmas .rh__bar::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle 4px at 12px 9px, #fff6 98%, transparent) 48px 0 / 96px 14px repeat-x,
+    radial-gradient(circle 4px at 60px 9px, #fff6 98%, transparent) 48px 0 / 96px 14px repeat-x;
+  animation: x-twinkle 1.6s steps(2, jump-none) 0.8s infinite reverse;
+}
+@keyframes x-twinkle { 0% { opacity: 1; } 100% { opacity: 0.45; } }
+
+/* Links del menú: subrayado de bastón de caramelo y estrellita al pasar. */
+.xmas .rh__link::after {
+  background: repeating-linear-gradient(-45deg, var(--x-red) 0 6px, var(--x-snow) 6px 12px);
+}
+.xmas .rh__link:hover { color: var(--x-gold) !important; }
+
+/* Nieve en la barra (navidad.html dibuja los copos). */
+.x-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.x-snow i {
+  position: absolute; top: -10px; width: 4px; height: 4px; border-radius: 50%;
+  background: #fff; opacity: 0.8; animation: x-fall linear infinite;
+}
+@keyframes x-fall { to { transform: translate3d(var(--dx, 10px), 100px, 0); opacity: 0; } }
+
+/* Menú del celu: guirnalda arriba, nieve y saludo abajo. */
+.xmas .rh-panel { background: radial-gradient(120% 60% at 100% 0, rgba(215, 38, 61, 0.16), transparent 60%), var(--r-bg); }
+.xmas .rh-panel::before {
+  content: "🎄 ¡Felices fiestas!"; display: block; margin-bottom: 16px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--x-gold);
+}
+.xmas .rh-panel::after {
+  content: "5% OFF extra por Navidad"; display: block; margin-top: 24px; padding: 12px 14px;
+  border: 1px dashed rgba(233, 162, 59, 0.6); border-radius: 12px;
+  background: rgba(215, 38, 61, 0.12); color: var(--r-ink); font-size: 14px; font-weight: 700; text-align: center;
+}
+.xmas .rh-panel__link { border-bottom-style: dashed; }
+.xmas .rh-panel__link:active { color: var(--x-gold) !important; }
+
+/* ---------- franja de la promo (todas las páginas) ---------- */
+.x-promo {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 7px 16px; font-size: 12.5px; font-weight: 600; color: #fff; text-align: center;
+  background: repeating-linear-gradient(-45deg, #b81d31 0 14px, #c8243a 14px 28px);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.x-promo b { color: #ffe3a3; font-weight: 800; letter-spacing: 0.02em; }
+.x-promo[hidden], html:not(.xmas) .x-promo, html:not(.xmas) .x-snow { display: none; }
+/* La franja suma alto al header fijo: se corre el contenido lo mismo. */
+.xmas body:not(.template-home) .main-content { padding-top: calc(64px + 32px) !important; }
+@media (min-width: 768px) { .xmas body:not(.template-home) .main-content { padding-top: calc(80px + 32px) !important; } }
+.ridge-scrolled .x-promo { padding-top: 5px; padding-bottom: 5px; }
+
+/* ---------- bordes de las fotos: bastón de caramelo que avanza ---------- */
+.xmas .js-item-product .product-item-image-container,
+.xmas .template-product .js-product-slide .product-slide-link,
+.xmas #rdgGal .gm,
+.xmas .rdg .img-card,
+.xmas .ridge-feat__img { position: relative; }
+.xmas .js-item-product .product-item-image-container::after,
+.xmas .template-product .js-product-slide .product-slide-link::after,
+.xmas #rdgGal .gm::after,
+.xmas .rdg .img-card::after,
+.xmas .ridge-feat__img::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit; padding: 4px;
+  background: repeating-linear-gradient(45deg, var(--x-red) 0 10px, var(--x-snow) 10px 20px, var(--x-green) 20px 30px, var(--x-snow) 30px 40px);
+  background-size: 56.57px 56.57px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: x-cane 2.4s linear infinite;
+}
+.xmas .ridge-feat__img::after { padding: 3px; }
+@keyframes x-cane { to { background-position: 56.57px 0; } }
+/* Moñito en la esquina de las fotos de producto. */
+.xmas .js-item-product .product-item-image-container::before,
+.xmas #rdgGal .gm:first-child::before {
+  content: "🎀"; position: absolute; top: -6px; left: -4px; z-index: 4; pointer-events: none;
+  font-size: 26px; line-height: 1; transform: rotate(-18deg); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* ---------- botón de comprar: rojo navideño con nieve arriba ---------- */
+.xmas .btn-primary, .xmas input.btn-primary, .xmas .js-addtocart.btn-primary,
+.xmas .ridge-feat__btn, .xmas #rdgBuy .cta, .xmas #rdgSticky button, .xmas .rdg .btn:not(.ghost) {
+  background-color: var(--x-red) !important;
+  color: #fff !important;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 227, 163, 0.35), 0 6px 18px rgba(215, 38, 61, 0.35) !important;
+}
+/* "Nieve" acumulada en el borde de arriba (no tapa el texto). */
+.xmas .ridge-feat__btn, .xmas #rdgBuy .cta, .xmas #rdgSticky button { overflow: visible; }
+.xmas input.js-addtocart.btn-primary {
+  background-image:
+    radial-gradient(circle 7px at 10% 0, #fff 96%, transparent), radial-gradient(circle 9px at 26% 0, #fff 96%, transparent),
+    radial-gradient(circle 6px at 44% 0, #fff 96%, transparent), radial-gradient(circle 8px at 63% 0, #fff 96%, transparent),
+    radial-gradient(circle 7px at 81% 0, #fff 96%, transparent), radial-gradient(circle 6px at 95% 0, #fff 96%, transparent),
+    linear-gradient(#fff, #fff), linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.3) 46%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.3) 54%, transparent 68%) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 3px, 250% 100% !important;
+  background-repeat: no-repeat !important;
+  animation: x-shine 3s ease-in-out infinite !important;
+}
+@keyframes x-shine {
+  0%, 55% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 130% 0; }
+  100% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, -30% 0; }
+}
+.xmas .ridge-feat__btn::before, .xmas #rdgBuy .cta::before, .xmas #rdgSticky button::before {
+  content: ""; position: absolute; left: 4px; right: 4px; top: -4px; height: 10px; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(circle 6px at 8% 100%, #fff 96%, transparent), radial-gradient(circle 8px at 24% 100%, #fff 96%, transparent),
+    radial-gradient(circle 5px at 40% 100%, #fff 96%, transparent), radial-gradient(circle 7px at 58% 100%, #fff 96%, transparent),
+    radial-gradient(circle 6px at 76% 100%, #fff 96%, transparent), radial-gradient(circle 8px at 93% 100%, #fff 96%, transparent),
+    linear-gradient(#fff, #fff) 0 100% / 100% 4px no-repeat;
+  border-radius: 8px 8px 0 0; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}
+.xmas #rdgBuy .cta, .xmas #rdgSticky button { position: relative; }
+.xmas #rdgBuy .cta::after { content: " 🎁"; }
+.xmas .ridge-feat__label::before { content: "🎁 "; }
+
+/* Etiqueta "-X%" de las fotos y del bloque de oferta: en rojo. */
+.xmas .ridge-off, .xmas #rdgBuy .of .off, .xmas .js-offer-label, .xmas .label-accent {
+  background: var(--x-red) !important; color: #fff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas .rh__bar::after, .xmas .rh__bar::before, .x-snow i,
+  .xmas .js-item-product .product-item-image-container::after, .xmas .template-product .js-product-slide .product-slide-link::after,
+  .xmas #rdgGal .gm::after, .xmas .rdg .img-card::after, .xmas .ridge-feat__img::after,
+  .xmas input.js-addtocart.btn-primary { animation: none !important; }
+}
+
+/* Celu: la franja en una línea. */
+.x-promo em { font-style: normal; }
+@media (max-width: 480px) { .x-promo { font-size: 12px; padding: 6px 10px; } .x-promo em { display: none; } }
+/* Sin stock: sin marco ni moño (la card va en blanco y negro). */
+.xmas .ridge-locked .product-item-image-container::after,
+.xmas .ridge-locked .product-item-image-container::before { content: none; }
