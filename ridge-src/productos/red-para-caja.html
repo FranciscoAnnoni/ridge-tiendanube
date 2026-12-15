@@ -318,10 +318,11 @@
   #rdgSticky{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(8,12,17,.96);backdrop-filter:blur(8px);border-top:1px solid #1f2a36;
     display:flex;align-items:center;gap:12px;padding:10px 14px;transform:translateY(110%);transition:transform .35s;font-family:'Barlow',sans-serif;color:#eef2f6}
   #rdgSticky.on{transform:none}
-  /* Opaca y con el mismo color extendido hacia abajo: al mover la barra de Safari no queda un hueco transparente. */
-  #rdgSticky{background:#080c11;box-shadow:0 160px 0 0 #080c11;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  /* Opaca y 120 px más larga hacia abajo, fuera de la pantalla: Chrome en iPhone esconde su barra al bajar
+     y deja la nuestra más arriba; lo que asoma debajo es la misma barra, no la página. */
+  #rdgSticky{background:#080c11;bottom:-120px;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
   /* En compu el contenido va en la misma columna que la página (1152 px, 48 px de margen). */
-  @media(min-width:768px){#rdgSticky{padding:12px max(72px, calc((100% - 1152px) / 2 + 48px))}}
+  @media(min-width:768px){#rdgSticky{padding:12px max(72px, calc((100% - 1152px) / 2 + 48px)) 132px}}
   #rdgSticky img{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#fff;flex:none}
   #rdgSticky .t{flex:1;min-width:0;line-height:1.2}
   #rdgSticky .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

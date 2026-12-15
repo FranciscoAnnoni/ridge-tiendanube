@@ -156,10 +156,11 @@
     font-size: 11px; color: var(--r-ink-2); text-align: left;
   }
   /* La barra fija llega hasta el borde y es opaca: no se ve el texto de atrás.
-     La sombra sólida de 160 px rellena debajo cuando Safari mueve su barra.
+     Sigue 120 px por debajo de la pantalla: cuando Chrome en iPhone esconde su barra,
+     lo que asoma debajo es la misma barra y no la página.
      +2vh abajo: botón y texto de stock suben y no quedan bajo el botón de WhatsApp. */
   .template-product .product-actions {
-    bottom: -2px !important; padding-bottom: calc(max(env(safe-area-inset-bottom), 12px) + 2px + 2vh) !important;
-    background: #0f1722 !important; box-shadow: 0 -8px 16px rgba(8, 12, 17, 0.6), 0 160px 0 0 #0f1722;
+    bottom: -120px !important; padding-bottom: calc(max(env(safe-area-inset-bottom), 12px) + 120px + 2vh) !important;
+    background: #0f1722 !important; box-shadow: 0 -8px 16px rgba(8, 12, 17, 0.6);
   }
 }
