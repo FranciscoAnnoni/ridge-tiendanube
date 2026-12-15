@@ -288,3 +288,10 @@ a { color: inherit; }
   .btn-whatsapp { right: max(16px, calc((100% - 1152px) / 2 - 16px)) !important; transition: bottom 0.35s; }
   body:has(#rdgSticky.on) .btn-whatsapp { bottom: 88px !important; }
 }
+
+/* Celu: el WhatsApp flotante aparece recién al scrollear (html.ridge-scrolled,
+   ver scrollBand en ridge.js), así no tapa la compra en la primera pantalla. */
+@media (max-width: 767px) {
+  .btn-whatsapp { transition: opacity 0.3s, transform 0.3s; }
+  html:not(.ridge-scrolled) .btn-whatsapp { opacity: 0; transform: translateY(16px); pointer-events: none; }
+}

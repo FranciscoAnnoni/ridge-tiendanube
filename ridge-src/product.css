@@ -165,14 +165,24 @@
   }
 }
 
-/* Celu: brillo que cruza el botón de la barra fija cada 3,33 s, para que se note
+/* Celu: brillo que cruza el botón de la barra fija cada 3 s, para que se note
    (elegido en el prototipo, rama prototype/boton-agregar, efecto 6). */
 @media (max-width: 767px) {
   .template-product .product-actions .js-addtocart:not([disabled]) {
     background-image: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.35) 42%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.35) 58%, transparent 68%) !important;
     background-size: 250% 100% !important; background-repeat: no-repeat !important;
-    animation: ridge-shine 3.33s ease-in-out infinite;
+    animation: ridge-shine 3s ease-in-out infinite;
   }
 }
 @keyframes ridge-shine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { .template-product .product-actions .js-addtocart { animation: none !important; } }
+
+/* Celu: foto principal 10 % más chica y sin la fila de miniaturas (se pasa con
+   el dedo; queda el contador "1 / 3"), así el botón de compra entra en la
+   primera pantalla sin scrollear. */
+@media (max-width: 767px) {
+  .template-product .js-product-images { width: 90%; margin-left: auto !important; margin-right: auto !important; }
+  .template-product .js-product-images-thumbs { display: none !important; }
+  .template-product #single-product { padding-top: 12px !important; }
+  .template-product .js-product-images .product-images-slider { margin-bottom: 8px !important; }
+}
