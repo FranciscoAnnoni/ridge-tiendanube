@@ -329,6 +329,10 @@
   #rdgSticky .t span{font-size:13px;color:#e9a23b;font-weight:600}
   #rdgSticky .t s{color:#6b7884;font-size:12px;margin-right:6px}
   #rdgSticky button{background:#e9a23b;color:#0b1016;border:0;border-radius:8px;padding:12px 16px;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:17px;text-transform:uppercase;cursor:pointer;flex:none}
+  /* Brillo que cruza el botón cada 3,33 s, solo en celu. */
+  @media(max-width:767px){#rdgSticky button{background-image:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.35) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.35) 58%,transparent 68%);background-size:250% 100%;background-repeat:no-repeat;animation:rdgShine 3.33s ease-in-out infinite}}
+  @keyframes rdgShine{0%,55%{background-position:130% 0}100%{background-position:-30% 0}}
+  @media(prefers-reduced-motion:reduce){#rdgSticky button{animation:none}}
   `;
   var st = document.getElementById('ridge-landing-css');
   if (!st) { st = document.createElement('style'); st.id = 'ridge-landing-css'; document.head.appendChild(st); }
@@ -369,18 +373,6 @@
     '<div class="mq"><div class="mq-in">'+ (function(){var t='<span>2,1 m extensible</span><i>✦</i><span>8 mosquetones</span><i>✦</i><span>Resiste UV</span><i>✦</i><span>Sin herramientas</span><i>✦</i><span>Envío a todo el país</span><i>✦</i>';return t+t+t;})() +'</div></div>'+
     igHtml+
 
-    '<section class="hero rv">'+
-      '<p class="eyebrow">Ridge 4x4 Accessories</p>'+
-      '<h2 class="h">La carga <span class="acc">quieta</span>.<br>Vos, tranquilo.</h2>'+
-      '<div class="bar"></div>'+
-      '<p class="sub">Red elástica para caja, portaequipaje o trailer. Se engancha en minutos y no deja que nada se vuele.</p>'+
-      '<div class="chips">'+
-        '<div class="chip"><b>2,1×2,1 m</b><span>estirada</span></div>'+
-        '<div class="chip"><b>8</b><span>mosquetones</span></div>'+
-        '<div class="chip"><b>UV</b><span>sol y lluvia</span></div>'+
-        '<div class="chip"><b>0</b><span>herramientas</span></div>'+
-      '</div>'+
-    '</section>'+
 
 
     (RIDGE.resenas.length ?
@@ -447,26 +439,6 @@
       : '<div class="img-card"><img loading="lazy" src="'+RIDGE.img.kit+'" alt="Contenido del kit RIDGE"></div>')+
     '</div></section>'+
 
-    '<section class="rv">'+
-      '<h3 class="h t2">Donde la <span class="acc">necesites</span></h3>'+
-      '<div class="bar"></div>'+
-      '<div class="uses">'+
-        '<div class="use"><span class="ic">🛻</span>Caja de pickup</div>'+
-        '<div class="use"><span class="ic">⛰️</span>Portaequipaje</div>'+
-        '<div class="use"><span class="ic">🚚</span>Trailer</div>'+
-        '<div class="use"><span class="ic">🚙</span>SUV / baúl</div>'+
-      '</div>'+
-    '</section>'+
-
-    '<section class="rv">'+
-      '<h3 class="h t2">Lista en <span class="acc">minutos</span></h3>'+
-      '<div class="bar"></div>'+
-      '<div class="steps">'+
-        '<div class="step">Desplegala sobre la carga</div>'+
-        '<div class="step">Enganchá los mosquetones</div>'+
-        '<div class="step">Estirá y listo</div>'+
-      '</div>'+
-    '</section>'+
 
 
     (rel.length ?
@@ -594,7 +566,6 @@
     var byTitle = function(t){ for (var i=0;i<secs.length;i++){ var h = secs[i].querySelector('h2,h3'); if (h && h.textContent.toLowerCase().indexOf(t) === 0) return secs[i]; } return null; };
     var order = [
       byTitle('mirala'),
-      R.querySelector(':scope > .hero'),
       byTitle('qué incluye'),
       byTitle('de 1,2 m'),
       byTitle('diseñada'),

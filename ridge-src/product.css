@@ -164,3 +164,15 @@
     background: #0f1722 !important; box-shadow: 0 -8px 16px rgba(8, 12, 17, 0.6);
   }
 }
+
+/* Celu: brillo que cruza el botón de la barra fija cada 3,33 s, para que se note
+   (elegido en el prototipo, rama prototype/boton-agregar, efecto 6). */
+@media (max-width: 767px) {
+  .template-product .product-actions .js-addtocart:not([disabled]) {
+    background-image: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.35) 42%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.35) 58%, transparent 68%) !important;
+    background-size: 250% 100% !important; background-repeat: no-repeat !important;
+    animation: ridge-shine 3.33s ease-in-out infinite;
+  }
+}
+@keyframes ridge-shine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .template-product .product-actions .js-addtocart { animation: none !important; } }
