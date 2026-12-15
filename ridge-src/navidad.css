@@ -158,3 +158,28 @@ html:not(.xmas) .x-gift { display: none; }
 /* Sin stock: sin marco ni moño (la card va en blanco y negro). */
 .xmas .ridge-locked .product-item-image-container::after,
 .xmas .ridge-locked .product-item-image-container::before { content: none; }
+
+/* Botón "Ver" del listado: borde de bastón de caramelo que avanza y copito al lado. */
+.xmas .ridge-ver {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(var(--r-surface), var(--r-surface)) padding-box,
+    repeating-linear-gradient(-45deg, var(--x-red) 0 8px, var(--x-snow) 8px 16px) 0 0 / 22.63px 22.63px border-box;
+  animation: x-cane-border 1.4s linear infinite;
+  gap: 8px; transition: transform 0.15s;
+}
+.xmas .ridge-ver::before {
+  content: "❄"; font-size: 14px; line-height: 1; color: var(--x-snow);
+  animation: x-flake-spin 6s linear infinite;
+}
+.xmas .ridge-ver:hover {
+  background:
+    linear-gradient(var(--x-red), var(--x-red)) padding-box,
+    repeating-linear-gradient(-45deg, var(--x-red) 0 8px, var(--x-snow) 8px 16px) 0 0 / 22.63px 22.63px border-box;
+}
+.xmas .ridge-ver:active { transform: scale(0.97); }
+@keyframes x-cane-border { to { background-position: 0 0, 22.63px 0; } }
+@keyframes x-flake-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .xmas .ridge-ver, .xmas .ridge-ver::before { animation: none; } }
+/* El moño va arriba a la derecha: a la izquierda lo tapaba la etiqueta "-X%". */
+.xmas .js-item-product .product-item-image-container::before { left: auto; right: -4px; transform: rotate(18deg); }
